@@ -3,7 +3,8 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
-## Unreleased
+## 0.1.6 - 2026-11-29
+
 
 - Grammar: `%%` now emits one literal percent sign, so `%%{WORD}` matches the text
   `%{WORD}` instead of expanding a reference. A lone `%` stays literal as before.
