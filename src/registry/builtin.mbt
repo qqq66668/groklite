@@ -53,5 +53,6 @@ pub fn builtin() -> Registry {
   registry.add("EMAILADDRESS", "[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+")
   registry.add("TZ", "(UTC|[+-][0-9]{2}:?[0-9]{2})")
   registry.add("SYSLOGHOST", "%{IPORHOST}")
+  registry.add("CJK", "[\u{3400}-\u{4DBF}\u{4E00}-\u{9FFF}]+")
   registry
 }

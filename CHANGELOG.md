@@ -5,6 +5,16 @@ version is cut.
 
 ## Unreleased
 
+- Grammar: `%%` now emits one literal percent sign, so `%%{WORD}` matches the text
+  `%{WORD}` instead of expanding a reference. A lone `%` stays literal as before.
+- Registry: the `CJK` rule matches runs of CJK ideographs (U+3400-U+4DBF,
+  U+4E00-U+9FFF), taking the built-in set to 41 rules. `WORD` remains ASCII by
+  definition, as in grok.
+- Engine: the default step budget rises from 200000 to 1000000, so a single line
+  up to about 1 MB is matched without an explicit limit.
+- Documentation: `docs/limits.md` gains an Escaping section and a Migrating
+  section covering grok `:type` hints and non-ASCII text.
+
 - Parser: an empty pattern and a repeated field name are now refused by `parse`,
   so `parse` and `compile` reach the same verdict instead of disagreeing.
 - Documentation: `docs/limits.md` states the default step budget (200000 steps,

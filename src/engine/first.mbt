@@ -59,5 +59,5 @@ pub fn match_first(
   programs : Array[@compile.Program],
   line : String,
 ) -> Result[FirstMatch, MatchError] {
-  match_first_with_limit(programs, line, 200000)
+  match_first_with_limit(programs, line, 1000000)
 }

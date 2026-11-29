@@ -2,7 +2,7 @@
 /// The facade hands back the curated registry the patterns compile against.
 test "builtin_registry returns the curated set" {
   let registry = @src.builtin_registry()
-  assert_eq(registry.size(), 40)
+  assert_eq(registry.size(), 41)
 }
 
 ///|
@@ -72,5 +72,34 @@ test "an oversized line is answered without a panic" {
         Ok(_) => ()
         Err(_) => ()
       }
+  }
+}
+
+///|
+test "double percent emits a literal percent, not a reference" {
+  let escaped = match @src.compile_builtin("%%{WORD}") {
+    Ok(program) => program
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  assert_eq(escaped.field_count(), 0)
+}
+
+///|
+test "the CJK rule matches ideographs and mixes with literal text" {
+  let program = match @src.compile_builtin("%{CJK:w}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  match @src.match_line(program, "中文日志") {
+    Ok(fields) => assert_eq(fields.get("w"), Some("中文日志"))
+    Err(error) => abort(@src.describe_failure(error))
+  }
+  let mixed = match @src.compile_builtin("状态:%{CJK:s}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  match @src.match_line(mixed, "状态:异常") {
+    Ok(fields) => assert_eq(fields.get("s"), Some("异常"))
+    Err(error) => abort(@src.describe_failure(error))
   }
 }

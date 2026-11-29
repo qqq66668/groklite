@@ -105,12 +105,7 @@ fn expand_body(
           name_buf = StringBuilder()
           ref_offset = offset - 1
         } else {
-          literal.write_char('%')
-          if c == '%' {
-            pending_percent = true
-          } else {
-            literal.write_char(c)
-          }
+          literal.write_char(c)
         }
       } else if c == '%' {
         pending_percent = true

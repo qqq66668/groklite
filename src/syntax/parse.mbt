@@ -57,14 +57,8 @@ pub fn parse(text : String) -> Result[Pattern, ParseError] {
           ref_offset = offset - 1
           mode = 1
         } else {
-          literal.write_char('%')
+          literal.write_char(c)
           literal_len = literal_len + 1
-          if c == '%' {
-            pending_percent = true
-          } else {
-            literal.write_char(c)
-            literal_len = literal_len + 1
-          }
         }
       } else if c == '%' {
         pending_percent = true

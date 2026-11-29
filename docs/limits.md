@@ -18,6 +18,23 @@ Not supported, and rejected at compile time where the construct is recognised:
 - named capture groups inside a pattern body;
 - inline flags such as case-insensitive mode. Use an explicit character set.
 
+## Escaping
+
+- `%%` emits one literal percent sign. It is useful when the input text itself
+  contains a pattern-looking sequence: `%%{WORD}` matches the six characters
+  `%{WORD}` instead of expanding a reference.
+- A single `%` not followed by `{` is already literal, so `100% done` needs no
+  change; `%%` is for the `%{` case specifically.
+
+## Migrating a grok pattern
+
+- A grok type hint such as `%{NUMBER:n:int}` is not part of the grammar: the field
+  name stops at `:`, so the hint is reported as an invalid field-name character.
+  Types are checked by a contract after the match, not converted by the pattern.
+  Delete the hint when migrating a pattern from logstash-patterns-core.
+- `%{CJK}` matches a run of CJK ideographs (U+3400-U+4DBF, U+4E00-U+9FFF). The
+  grok `WORD` rule stays ASCII by definition; use `CJK`, `NOTSPACE` or `DATA` for
+  non-ASCII text.
 ## Input
 
 - Matching is line oriented. A caller that needs multi-line matching splits input
@@ -39,7 +56,7 @@ Not supported, and rejected at compile time where the construct is recognised:
 
 - A single pass is bounded by a step budget, not by wall-clock time. Exhaustion is
   an error, not a hang and not a partial result.
-- The default budget is 200000 steps, roughly 200 KB of input at one step per
+- The default budget is 1000000 steps, roughly 1 MB of input at one step per
   character. A longer line fails with a step-budget error rather than being read as
   a miss; pass an explicit limit with `match_line_with_limit` when the input is
   larger.

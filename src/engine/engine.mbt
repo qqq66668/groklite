@@ -545,7 +545,7 @@ pub fn match_line(
   program : @compile.Program,
   line : String,
 ) -> Result[Fields, MatchError] {
-  match_line_with_limit(program, line, 200000)
+  match_line_with_limit(program, line, 1000000)
 }
 
 ///|
