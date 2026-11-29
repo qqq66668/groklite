@@ -39,6 +39,14 @@ Not supported, and rejected at compile time where the construct is recognised:
 
 - A single pass is bounded by a step budget, not by wall-clock time. Exhaustion is
   an error, not a hang and not a partial result.
+- The default budget is 200000 steps, roughly 200 KB of input at one step per
+  character. A longer line fails with a step-budget error rather than being read as
+  a miss; pass an explicit limit with `match_line_with_limit` when the input is
+  larger.
+- A grok type hint such as `%{NUMBER:n:int}` is not part of the grammar: the field
+  name stops at `:`, so the hint is reported as an invalid field-name character.
+  Types are checked by a contract after the match, not converted by the pattern;
+  delete the hint when migrating a pattern from logstash-patterns-core.
 - A repetition whose body consumes no characters is not repeated, so a starred empty
   group cannot loop forever.
 - Matching is whole-line. A pattern that matches only a prefix reports no match; a

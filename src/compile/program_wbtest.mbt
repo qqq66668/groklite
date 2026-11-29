@@ -67,7 +67,10 @@ test "the same field twice is refused at compile time" {
   let registry = @registry.empty()
   registry.add("A", "a")
   let error = expect_compile_error(registry, "%{A:s} %{A:s}")
-  assert_eq(describe_compile_error(error), "duplicate field: s")
+  assert_eq(
+    describe_compile_error(error),
+    "pattern: pattern error at offset 0: duplicate field: s\n  %{A:s} %{A:s}\n  ^",
+  )
 }
 
 ///|
@@ -102,7 +105,10 @@ test "a malformed rule body is reported at its offset" {
 ///|
 test "an empty pattern is refused" {
   let error = expect_compile_error(@registry.builtin(), "")
-  assert_eq(describe_compile_error(error), "empty pattern")
+  assert_eq(
+    describe_compile_error(error),
+    "pattern: pattern error at offset 0: empty pattern\n  \n  ^",
+  )
 }
 
 ///|

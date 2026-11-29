@@ -5,6 +5,12 @@ version is cut.
 
 ## Unreleased
 
+- Parser: an empty pattern and a repeated field name are now refused by `parse`,
+  so `parse` and `compile` reach the same verdict instead of disagreeing.
+- Documentation: `docs/limits.md` states the default step budget (200000 steps,
+  roughly 200 KB of input per line) and explains that a grok type hint such as
+  `%{NUMBER:n:int}` is outside the grammar and should be dropped when migrating.
+
 Nothing yet.
 
 ## 0.1.5 - 2026-11-18

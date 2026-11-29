@@ -6,6 +6,8 @@ pub enum ParseErrorKind {
   InvalidNameChar
   EmptyField
   InvalidFieldChar
+  EmptyPattern
+  DuplicateField(String)
 }
 
 ///|
@@ -24,6 +26,8 @@ fn headline(kind : ParseErrorKind) -> String {
     InvalidNameChar => "pattern name contains a character outside A-Z a-z 0-9 _"
     EmptyField => "empty field name"
     InvalidFieldChar => "field name contains a character outside A-Z a-z 0-9 _"
+    EmptyPattern => "empty pattern"
+    DuplicateField(name) => "duplicate field: " + name
   }
 }
 

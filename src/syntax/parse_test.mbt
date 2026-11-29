@@ -79,3 +79,35 @@ test "a character outside the name set is reported where it appears" {
     "pattern error at offset 7: pattern name contains a character outside A-Z a-z 0-9 _\n  %{LIVES-9}\n         ^",
   )
 }
+
+///|
+test "an empty pattern text is refused by the parser, not by the compiler" {
+  match @syntax.parse("") {
+    Ok(_) => abort("an empty pattern parsed")
+    Err(error) =>
+      assert_eq(
+        @syntax.describe_error(error),
+        "pattern error at offset 0: empty pattern\n  \n  ^",
+      )
+  }
+}
+
+///|
+test "the same field twice is refused by the parser" {
+  match @syntax.parse("%{WORD:s} %{WORD:s}") {
+    Ok(_) => abort("a duplicate field parsed")
+    Err(error) =>
+      assert_eq(
+        @syntax.describe_error(error),
+        "pattern error at offset 0: duplicate field: s\n  %{WORD:s} %{WORD:s}\n  ^",
+      )
+  }
+}
+
+///|
+test "the same field twice across different rules is still refused" {
+  match @syntax.parse("%{IP:client} %{WORD:client}") {
+    Ok(_) => abort("a duplicate field parsed")
+    Err(_) => ()
+  }
+}

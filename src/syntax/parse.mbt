@@ -127,5 +127,34 @@ pub fn parse(text : String) -> Result[Pattern, ParseError] {
   if literal_len > 0 {
     segments.push(Literal(literal.to_string()))
   }
+  if segments.length() == 0 {
+    return Err({ kind: EmptyPattern, offset: 0, source: text, })
+  }
+  let seen : Array[String] = []
+  for segment in segments {
+    match segment {
+      Ref(reference) =>
+        match reference.field {
+          Some(field) => {
+            let mut duplicate = false
+            for seen_name in seen {
+              if seen_name == field {
+                duplicate = true
+              }
+            }
+            if duplicate {
+              return Err({
+                kind: DuplicateField(field),
+                offset: 0,
+                source: text,
+              })
+            }
+            seen.push(field)
+          }
+          None => ()
+        }
+      Literal(_) => ()
+    }
+  }
   Ok({ segments, })
 }
