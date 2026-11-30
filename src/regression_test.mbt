@@ -214,3 +214,70 @@ test "a quoted field is not flagged as a greedy prefix" {
     }
   }
 }
+
+///|
+/// A character range written backwards can never match, because the engine
+/// compares code points. Accepting it meant the pattern silently failed on every
+/// line instead of telling the author the range was wrong.
+test "a reversed character range is rejected" {
+  let rejected : Array[String] = ["[z-a]", "[9-0]", "[Z-A]"]
+  for body in rejected {
+    let registry = @src.builtin_registry()
+    registry.add("T", body)
+    match @src.compile(registry, "%{T:x}") {
+      Ok(_) => abort("expected " + body + " to be rejected")
+      Err(_) => ()
+    }
+  }
+  let accepted : Array[String] = ["[a-z]", "[A-Za-z0-9_]", "[+-]", "[ 0-9]"]
+  for body in accepted {
+    let registry = @src.builtin_registry()
+    registry.add("T", body)
+    match @src.compile(registry, "%{T:x}") {
+      Ok(_) => ()
+      Err(error) => abort(body + " -> " + @src.describe_compile_error(error))
+    }
+  }
+}
+
+///|
+/// An empty class matches nothing, and its negated form matches everything. Both
+/// are silent, so they are reported as a malformed class instead.
+test "an empty character class is rejected" {
+  let rejected : Array[String] = ["[]", "[^]"]
+  for body in rejected {
+    let registry = @src.builtin_registry()
+    registry.add("T", body)
+    match @src.compile(registry, "%{T:x}") {
+      Ok(_) => abort("expected " + body + " to be rejected")
+      Err(_) => ()
+    }
+  }
+}
+
+///|
+/// A control escape spells the character it names. Before this, a backslash-t was
+/// the letter t, so a pattern for a tab separated line matched the wrong lines and
+/// reported success.
+test "a control escape spells its character" {
+  // The pattern spells the escape; the line carries the character it names.
+  let slash_t = "\\t"
+  let tab = "\t"
+  let cases : Array[(String, Bool)] = [
+    ("a" + tab + "b", true),
+    ("atb", false),
+    ("a" + slash_t + "b", false),
+  ]
+  let registry = @src.builtin_registry()
+  registry.add("TAB", "a" + slash_t + "b")
+  let program = match @src.compile(registry, "%{TAB:x}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  for pair in cases {
+    match @src.match_line(program, pair.0) {
+      Ok(_) => if !pair.1 { abort("should not match the literal spelling") }
+      Err(_) => if pair.1 { abort("should match its control character") }
+    }
+  }
+}

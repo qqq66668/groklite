@@ -29,6 +29,12 @@ pub enum RuleError {
   BadRepeat(Int32)
   TrailingEscape(Int32)
   EmptyRule(Int32)
+  /// A character class with no members. `[]` matches nothing, which is almost
+  /// never what a pattern author meant, and `[^]` silently matches everything.
+  EmptyClass(Int32)
+  /// A range written backwards, such as `[z-a]`. The engine compares code points,
+  /// so a reversed range can never match and the pattern silently fails forever.
+  ReversedRange(Int32)
 }
 
 ///|
@@ -243,7 +249,21 @@ fn parse_escape(
     if is_shorthand(escaped) {
       Ok({ node: Shorthand(escaped), next: start + 2, })
     } else {
-      Ok({ node: Literal(escaped), next: start + 2, })
+      // The four control escapes every pattern dialect spells with a backslash.
+      // Without this, `\t` silently becomes the letter t, which matched "atb"
+      // instead of "a<TAB>b" and produced a wrong result rather than an error.
+      let resolved = if escaped == 't' {
+        '\u{9}'
+      } else if escaped == 'n' {
+        '\u{A}'
+      } else if escaped == 'r' {
+        '\u{D}'
+      } else if escaped == '0' {
+        '\u{0}'
+      } else {
+        escaped
+      }
+      Ok({ node: Literal(resolved), next: start + 2, })
     }
   }
 }
@@ -308,8 +328,15 @@ fn parse_class(
     } else if index + 2 < len &&
       chars[index + 1] == '-' &&
       chars[index + 2] != ']' {
-      items.push(Range(chars[index], chars[index + 2]))
-      index = index + 3
+      let low = chars[index]
+      let high = chars[index + 2]
+      if low > high {
+        failure = Some(ReversedRange(index))
+        done = true
+      } else {
+        items.push(Range(low, high))
+        index = index + 3
+      }
     } else {
       items.push(Single(chars[index]))
       index = index + 1
@@ -317,7 +344,12 @@ fn parse_class(
   }
   match failure {
     Some(error) => Err(error)
-    None => Ok({ node: Class(negated, items), next: close_at + 1, })
+    None =>
+      if items.length() == 0 {
+        Err(EmptyClass(start))
+      } else {
+        Ok({ node: Class(negated, items), next: close_at + 1, })
+      }
   }
 }
 
@@ -468,5 +500,9 @@ pub fn describe_rule_error(error : RuleError) -> String {
     BadRepeat(offset) => "malformed repetition at offset " + offset.to_string()
     TrailingEscape(offset) => "trailing escape at offset " + offset.to_string()
     EmptyRule(offset) => "empty rule body at offset " + offset.to_string()
+    EmptyClass(offset) =>
+      "empty character class at offset " + offset.to_string()
+    ReversedRange(offset) =>
+      "character range runs backwards at offset " + offset.to_string()
   }
 }

@@ -25,6 +25,14 @@ version is cut.
 - Grammar: a repetition count that does not fit a 32-bit integer is rejected.
   `a{2147483648}` used to wrap to a negative minimum, which the engine reads as
   "any count at all", so the pattern matched lines it should not.
+- Grammar: a character range written backwards (`[z-a]`) is rejected. The engine
+  compares code points, so such a range could never match and the pattern silently
+  failed on every line.
+- Grammar: an empty character class (`[]` or `[^]`) is rejected. The first matches
+  nothing and the second matches everything, both without saying so.
+- Grammar: `\t`, `\n`, `\r` and `\0` name the characters they spell. They used to
+  be the letters t, n, r and 0, so a pattern for a tab separated line matched the
+  wrong text and reported success.
 - Analysis: a negated class that excludes at least one character no longer counts
   as "can consume anything". A following literal made of an excluded character
   stops the repetition at once, so `%{QUOTEDSTRING}` and `%{QS}` are not flagged.

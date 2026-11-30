@@ -18,6 +18,11 @@ Not supported, and rejected at compile time where the construct is recognised:
 - named capture groups inside a pattern body;
 - inline flags such as case-insensitive mode. Use an explicit character set.
 
+Two structural mistakes are rejected rather than accepted silently: a character
+range that runs backwards (`[z-a]`), which could never match because ranges are
+compared by code point, and a character class with no members (`[]`, `[^]`), which
+would match nothing and everything respectively while looking deliberate.
+
 ## Escaping
 
 - `%%` emits one literal percent sign. It is useful when the input text itself
@@ -25,6 +30,10 @@ Not supported, and rejected at compile time where the construct is recognised:
   `%{WORD}` instead of expanding a reference.
 - A single `%` not followed by `{` is already literal, so `100% done` needs no
   change; `%%` is for the `%{` case specifically.
+- A backslash escape names one character. `\t`, `\n`, `\r` and `\0` are the tab,
+  newline, carriage return and NUL characters; `\d`, `\w` and `\s` (with their
+  negations) are the shorthand classes; anything else is that character literally,
+  so `\.` and `\*` mean a dot and a star.
 
 ## Migrating a grok pattern
 
