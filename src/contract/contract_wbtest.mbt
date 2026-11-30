@@ -25,7 +25,10 @@ test "a required field that is absent is reported" {
   spec.require("status")
   let found = validate(fields_of("%{WORD:method}", "GET"), spec)
   assert_eq(found.length(), 1)
-  assert_eq(describe_violation(found[0]), "missing required field: status")
+  assert_eq(
+    describe_violation(found[0]),
+    "field status is not declared by the pattern",
+  )
 }
 
 ///|
@@ -177,6 +180,69 @@ test "a declared field with an empty value is checked, not reported as unknown" 
   let found = validate(fields_of("%{DATA:a}", ""), spec)
   assert_eq(found.length(), 1)
   assert_eq(describe_violation(found[0]), "field a is shorter than 3: ")
+}
+
+///|
+/// One contract is often shared by several patterns of a stream, and the narrower
+/// ones leave fields out. A field marked optional is skipped when the pattern does
+/// not produce it, and checked normally when it does.
+test "an optional field is skipped when the pattern does not produce it" {
+  let spec = contract()
+  spec.one_of("method", ["GET"])
+  spec.between("status", 100, 599)
+  spec.optional("status")
+  assert_eq(validate(fields_of("%{WORD:method}", "GET"), spec).length(), 0)
+  let found = validate(
+    fields_of("%{WORD:method} %{NUMBER:status}", "GET 900"),
+    spec,
+  )
+  assert_eq(found.length(), 1)
+  assert_eq(
+    describe_violation(found[0]),
+    "field status is out of range 100..599: 900",
+  )
+}
+
+///|
+/// A cross-field comparison honours the same declaration.
+test "a cross-field comparison skips an optional field the pattern omits" {
+  let spec = contract()
+  spec.greater_or_equal("lo", "absent")
+  spec.optional("absent")
+  assert_eq(validate(fields_of("%{NUMBER:lo}", "10"), spec).length(), 0)
+  let strict = contract()
+  strict.greater_or_equal("lo", "absent")
+  let found = validate(fields_of("%{NUMBER:lo}", "10"), strict)
+  assert_eq(found.length(), 1)
+  assert_eq(
+    describe_violation(found[0]),
+    "field absent is not declared by the pattern",
+  )
+}
+
+///|
+/// One fact, one message: a field the pattern does not produce is reported the
+/// same way whether a bound or a comparison named it.
+test "a field the pattern does not produce is reported the same way everywhere" {
+  let bound = contract()
+  bound.min_length("absent", 1)
+  let cross = contract()
+  cross.greater_or_equal("absent", "other")
+  let required = contract()
+  required.require("absent")
+  let fields = fields_of("%{WORD:method}", "GET")
+  assert_eq(
+    describe_violation(validate(fields, bound)[0]),
+    "field absent is not declared by the pattern",
+  )
+  assert_eq(
+    describe_violation(validate(fields, cross)[0]),
+    "field absent is not declared by the pattern",
+  )
+  assert_eq(
+    describe_violation(validate(fields, required)[0]),
+    "field absent is not declared by the pattern",
+  )
 }
 
 ///|

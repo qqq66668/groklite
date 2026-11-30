@@ -127,16 +127,19 @@ would match nothing and everything respectively while looking deliberate.
   an integer check reports whether the text parses, it does not rewrite the map.
 - A cross-field comparison runs only when both sides parse as integers; a
   non-integer side is reported, not skipped silently.
-- A check that names a field the pattern does not declare is reported. The field
-  table holds exactly the fields the pattern declares, so a name outside it is a
-  mistake in the contract, not a field that happens to be missing from a line.
-  Every check reports it: a length bound, a range, an enumeration, an integer
-  check and a cross-field comparison alike. Passing it quietly would make a typo
-  look like a validated line.
+- A check that names a field the pattern does not produce is reported. The field
+  table holds exactly the fields the pattern declares, so a name outside it means
+  the contract and the pattern disagree. Every check reports it the same way: a
+  length bound, a range, an enumeration, an integer check, `require` and a
+  cross-field comparison alike. Passing it quietly would make a typo look like a
+  validated line.
+- One contract is often shared by several patterns of one stream, and the
+  narrower patterns leave fields out. `optional` marks such a field: it is skipped
+  when the pattern does not produce it and checked normally when it does. Without
+  it, a shared contract reports every field a narrower pattern happens to omit.
 - A field the pattern does declare is always in the table, even when its capture
   is empty, so an empty value is checked against the bounds rather than reported
-  as an unknown field. Only `require` reports a field as missing, and it does so
-  for a name outside the table as well as for a value that is absent.
+  as an unknown field.
 ## Numbers and streams
 
 - A field is read as a signed 32-bit integer. A magnitude that does not fit is

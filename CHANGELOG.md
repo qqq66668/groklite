@@ -22,11 +22,17 @@ version is cut.
 - Accessors: `Analysis::issue_at`, `Analysis::field_bound`, `Program::field_at` and
   `Pattern::segment_at` report an out-of-range index instead of aborting the host,
   matching `field_name` and `value_at`.
-- Contract: a check that names a field the pattern does not declare is reported as
+- Contract: `optional` marks a field that some patterns do not produce. One
+  contract is often shared by several patterns of a stream, and the narrower ones
+  leave fields out; such a field is skipped when the pattern omits it and checked
+  normally when it is there.
+- Contract: a check that names a field the pattern does not produce is reported as
   `UnknownField`, whichever check mentions it. The field table holds exactly the
   fields the pattern declares, so such a name is a mistake in the contract. Only
   `require` and the cross-field comparison reported it before; a length bound, a
   range, an enumeration or an integer check passed such a line silently.
+- Contract: `Missing` is gone. A field the pattern does not produce is one fact
+  and now has one message, whether a bound, `require` or a comparison named it.
 - Benchmarks: an unknown stage name is refused with a non-zero exit. It used to
   fall into the `all` branch and print six stages of numbers, so a timer that asked
   for a misspelled stage recorded a figure belonging to no single stage.

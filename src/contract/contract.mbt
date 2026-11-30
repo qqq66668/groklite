@@ -10,9 +10,15 @@ pub enum Check {
 
 ///|
 /// One declared field and the checks that apply to it.
+///
+/// `optional` marks a field that some patterns do not produce. The same contract
+/// is often used for several patterns of one stream, and a field that one of them
+/// leaves out is not a mistake. A field that is neither required nor optional is
+/// reported when the pattern does not produce it.
 pub struct FieldContract {
   field : String
   required : Bool
+  optional : Bool
   checks : Array[Check]
 }
 
@@ -33,10 +39,11 @@ pub struct Contract {
 ///|
 /// One violation found by validation.
 pub enum Violation {
-  Missing(String)
-  /// A check named a field the pattern does not declare. The field table holds
-  /// exactly the fields the pattern declares, so a name outside it is a mistake
-  /// in the contract rather than a field that happens to be absent from a line.
+  /// A check named a field the pattern does not produce. The field table holds
+  /// exactly the fields the pattern declares, so a name outside it means the
+  /// contract and the pattern disagree. A field marked optional is skipped
+  /// instead, because one contract is often shared by several patterns of a
+  /// stream and the narrower ones leave fields out.
   UnknownField(String)
   NotAnInteger(String, String)
   OutOfInt32(String, String)
@@ -80,7 +87,12 @@ fn ensure_entry(contract : Contract, field : String) -> Int32 {
   if at >= 0 {
     at
   } else {
-    let fresh : FieldContract = { field, required: false, checks: [], }
+    let fresh : FieldContract = {
+      field,
+      required: false,
+      optional: false,
+      checks: [],
+    }
     contract.fields.push(fresh)
     contract.fields.length() - 1
   }
@@ -94,6 +106,26 @@ pub fn Contract::require(self : Contract, field : String) -> Unit {
   self.fields[at] = {
     field: entry.field,
     required: true,
+    optional: entry.optional,
+    checks: entry.checks,
+  }
+}
+
+///|
+/// Mark the field as one that some patterns do not produce.
+///
+/// A contract is often shared by several patterns of one stream, and a field that
+/// one of them leaves out is not a mistake in the contract. Such a field is
+/// skipped when the pattern does not produce it, and checked normally when it
+/// does. Without this, a shared contract reports every field a narrower pattern
+/// happens to omit.
+pub fn Contract::optional(self : Contract, field : String) -> Unit {
+  let at = ensure_entry(self, field)
+  let entry = self.fields[at]
+  self.fields[at] = {
+    field: entry.field,
+    required: entry.required,
+    optional: true,
     checks: entry.checks,
   }
 }
@@ -110,6 +142,7 @@ fn add_check(contract : Contract, field : String, check : Check) -> Unit {
   contract.fields[at] = {
     field: entry.field,
     required: entry.required,
+    optional: entry.optional,
     checks: next,
   }
 }
@@ -159,6 +192,17 @@ pub fn Contract::max_length(
   most : Int32,
 ) -> Unit {
   add_check(self, field, MaxLength(most))
+}
+
+///|
+/// Whether the contract marks this field as one that some patterns do not produce.
+fn is_optional(contract : Contract, field : String) -> Bool {
+  let at = find_field(contract, field)
+  if at < 0 {
+    false
+  } else {
+    contract.fields[at].optional
+  }
 }
 
 ///|
@@ -285,8 +329,10 @@ fn check_value(
 /// Validate a matched field table against a contract.
 ///
 /// Declared fields are checked in declaration order, then every cross-field
-/// comparison. A missing optional field is skipped; a missing required field yields
-/// one violation and suppresses that field's own per-value checks.
+/// comparison. A field the pattern does not produce yields one violation and
+/// suppresses that field's own per-value checks. A field marked optional is
+/// skipped instead, because one contract is often shared by several patterns of a
+/// stream and the narrower ones leave fields out.
 pub fn validate(
   fields : @engine.Fields,
   contract : Contract,
@@ -298,8 +344,8 @@ pub fn validate(
     match fields.get(entry.field) {
       None =>
         if entry.required {
-          out.push(Missing(entry.field))
-        } else {
+          out.push(UnknownField(entry.field))
+        } else if !entry.optional {
           out.push(UnknownField(entry.field))
         }
       Some(value) => {
@@ -320,10 +366,16 @@ pub fn validate(
     // contract names a field the pattern never produces, which is a mistake in
     // the contract and would otherwise pass validation for every line.
     match fields.get(cross.left) {
-      None => out.push(Missing(cross.left))
+      None =>
+        if !is_optional(contract, cross.left) {
+          out.push(UnknownField(cross.left))
+        }
       Some(left_text) =>
         match fields.get(cross.right) {
-          None => out.push(Missing(cross.right))
+          None =>
+            if !is_optional(contract, cross.right) {
+              out.push(UnknownField(cross.right))
+            }
           Some(right_text) =>
             match parse_integer(left_text) {
               NotANumber => out.push(NotAnInteger(cross.left, left_text))
@@ -356,7 +408,6 @@ pub fn validate(
 /// Render a violation as one stable line.
 pub fn describe_violation(violation : Violation) -> String {
   match violation {
-    Missing(field) => "missing required field: " + field
     UnknownField(field) => "field " + field + " is not declared by the pattern"
     NotAnInteger(field, value) =>
       "field " + field + " is not an integer: " + value
