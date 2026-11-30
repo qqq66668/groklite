@@ -117,6 +117,28 @@ test "the integer check reads the signed 32-bit minimum" {
 }
 
 ///|
+/// A greedy prefix followed by a literal is the shape that once failed as if the
+/// line did not match; the static analysis names it now.
+test "analysis names a greedy prefix before a literal" {
+  let flagged : Array[String] = [
+    "%{DATA:a}x", "%{GREEDYDATA:a}xyz", "a%{GREEDYDATA:b}x",
+  ]
+  let clean : Array[String] = ["%{DATA:a}%{DATA:b}", "x%{DATA:a}", "%{WORD:a}x"]
+  for pattern in flagged {
+    match @src.compile_builtin(pattern) {
+      Ok(program) => assert_eq(@src.analyze(program).issue_count() > 0, true)
+      Err(error) => abort(pattern + " -> " + @src.describe_compile_error(error))
+    }
+  }
+  for pattern in clean {
+    match @src.compile_builtin(pattern) {
+      Ok(program) => assert_eq(@src.analyze(program).issue_count(), 0)
+      Err(error) => abort(pattern + " -> " + @src.describe_compile_error(error))
+    }
+  }
+}
+
+///|
 /// Every accessor outside its table reports a value instead of aborting the host.
 test "accessors outside their table report a value" {
   let program = match @src.compile_builtin("%{WORD:a}") {

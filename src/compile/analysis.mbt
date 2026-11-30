@@ -5,6 +5,11 @@ pub enum Issue {
   AnchorFollowedByConsumer(Int32)
   AnchorStartAfterConsumer(Int32)
   DuplicateBranch(Int32)
+  /// An unbounded repetition that can consume anything is followed by an
+  /// instruction that only matches specific text. The engine has to try every
+  /// stop of the repetition before the tail can match, which is the shape that
+  /// once made a long line fail as if it had not matched at all.
+  GreedyPrefixBeforeLiteral(Int32)
 }
 
 ///|
@@ -222,6 +227,64 @@ fn steps_of(instr : Instr) -> Int32? {
 }
 
 ///|
+/// Whether an instruction is an unbounded repetition over something that can
+/// consume any character. Such a prefix is the one whose every stop the engine
+/// must try before a following literal can be checked.
+fn consumes_anything(instr : Instr) -> Bool {
+  match instr {
+    Repeat(inner, _, high) =>
+      if high < 0 {
+        match inner {
+          AnyChar => true
+          Class(negated, _) => negated
+          Repeat(_, _, _) => consumes_anything(inner)
+          Capture(_, within) => consumes_anything(within)
+          _ => false
+        }
+      } else {
+        false
+      }
+    Capture(_, inner) => consumes_anything(inner)
+    _ => false
+  }
+}
+
+///|
+/// Whether an instruction can only match one particular text, which is what makes
+/// a greedy prefix expensive: the tail cannot narrow the stop it needs.
+fn demands_literal(instr : Instr) -> Bool {
+  match instr {
+    Char(_) => true
+    Class(false, items) => {
+      let mut index = 0
+      let mut single = false
+      while index < items.length() {
+        match items[index] {
+          Single(_) => single = true
+          Range(_, _) => single = false
+          ClassShorthand(_) => single = false
+        }
+        index = index + 1
+      }
+      single && items.length() == 1
+    }
+    Seq(items) => {
+      let mut index = 0
+      let mut found = false
+      while index < items.length() {
+        if demands_literal(items[index]) {
+          found = true
+        }
+        index = index + 1
+      }
+      found
+    }
+    Capture(_, inner) => demands_literal(inner)
+    _ => false
+  }
+}
+
+///|
 fn collect_issues(instr : Instr, issues : Array[Issue]) -> Unit {
   match instr {
     Char(_) => ()
@@ -257,6 +320,19 @@ fn collect_issues(instr : Instr, issues : Array[Issue]) -> Unit {
             }
           }
           _ => ()
+        }
+        if consumes_anything(item) {
+          let mut later = index + 1
+          let mut fixed = false
+          while later < items.length() {
+            if demands_literal(items[later]) {
+              fixed = true
+            }
+            later = later + 1
+          }
+          if fixed {
+            issues.push(GreedyPrefixBeforeLiteral(index))
+          }
         }
         if item_low > 0 {
           consumed_before = true
@@ -361,5 +437,9 @@ pub fn describe_issue(issue : Issue) -> String {
       " follows a consuming instruction"
     DuplicateBranch(at) =>
       "alternation branch " + at.to_string() + " repeats an earlier branch"
+    GreedyPrefixBeforeLiteral(at) =>
+      "instruction " +
+      at.to_string() +
+      " is an unbounded repetition that can consume anything and is followed by a literal; every stop is tried before the tail can match"
   }
 }

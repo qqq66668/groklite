@@ -22,6 +22,9 @@ version is cut.
 - Accessors: `Analysis::issue_at`, `Analysis::field_bound`, `Program::field_at` and
   `Pattern::segment_at` report an out-of-range index instead of aborting the host,
   matching `field_name` and `value_at`.
+- Analysis: a new finding names a greedy, unbounded repetition that is followed by
+  a literal. That is the shape whose every stop the engine must try before the tail
+  can match, and the one that used to fail on a long line as if it had not matched.
 - README: the capability list said 16 built-in rules while the rule table said 42;
   both now name the shipped count.
 
