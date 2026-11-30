@@ -281,3 +281,72 @@ test "a control escape spells its character" {
     }
   }
 }
+
+///|
+/// A cross-field comparison that names a field the pattern never produces is a
+/// mistake in the contract, not a line that happens to be missing it. It used to
+/// pass validation without a word.
+test "a cross-field comparison reports a field the pattern does not declare" {
+  let program = match @src.compile_builtin("%{NUMBER:lo}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let fields = match @src.match_line(program, "10") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+  let missing_right = @src.contract()
+  missing_right.greater_or_equal("lo", "absent")
+  assert_eq(@src.validate(fields, missing_right).length(), 1)
+  let missing_left = @src.contract()
+  missing_left.greater_or_equal("absent", "lo")
+  assert_eq(@src.validate(fields, missing_left).length(), 1)
+  let declared = @src.contract()
+  declared.greater_or_equal("lo", "lo")
+  assert_eq(@src.validate(fields, declared).length(), 0)
+}
+
+///|
+/// A slot outside the table and a slot with no upper bound both report none from
+/// field_bound, so has_slot tells them apart.
+test "has_slot separates an absent slot from an unbounded one" {
+  let program = match @src.compile_builtin("%{STATUS:code} %{DATA:rest}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let analysis = @src.analyze(program)
+  assert_true(analysis.has_slot(0))
+  assert_true(analysis.has_slot(1))
+  assert_false(analysis.has_slot(2))
+  assert_false(analysis.has_slot(-1))
+  // STATUS is exactly three digits; DATA is an unbounded repetition.
+  assert_eq(analysis.field_bound(0), Some(3))
+  assert_eq(analysis.field_bound(1), None)
+  assert_eq(analysis.field_bound(2), None)
+}
+
+///|
+/// A limit that is not a usable budget is reported as a bad argument. Calling it an
+/// exhausted budget sent the caller to raise a number that was already wrong.
+test "a non-positive step limit is rejected as an argument" {
+  let program = match @src.compile_builtin("%{WORD:a}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let rejected : Array[Int32] = [0, -1, -1000]
+  for limit in rejected {
+    match @src.match_line_with_limit(program, "abc", limit) {
+      Ok(_) => abort("expected limit " + limit.to_string() + " to be rejected")
+      Err(error) =>
+        assert_eq(
+          @src.describe_match_error(error),
+          "the step limit must be positive, got " + limit.to_string(),
+        )
+    }
+  }
+  match @src.match_line_with_limit(program, "abc", 1000000) {
+    Ok(_) => ()
+    Err(error) =>
+      abort("a usable limit should match: " + @src.describe_match_error(error))
+  }
+}

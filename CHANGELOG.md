@@ -25,6 +25,14 @@ version is cut.
 - Grammar: a repetition count that does not fit a 32-bit integer is rejected.
   `a{2147483648}` used to wrap to a negative minimum, which the engine reads as
   "any count at all", so the pattern matched lines it should not.
+- Contract: a cross-field comparison that names a field the pattern does not
+  declare now reports `Missing`. It used to return no violation at all, so a typo
+  in a contract name validated every line silently.
+- Engine: a step limit of zero or less is reported as `BadLimit` instead of an
+  exhausted budget, which used to send the caller to raise a number that was
+  already invalid.
+- Analysis: `has_slot` distinguishes a slot outside the field table from a slot
+  with no upper bound, which `field_bound` reported as the same `None`.
 - Grammar: a character range written backwards (`[z-a]`) is rejected. The engine
   compares code points, so such a range could never match and the pattern silently
   failed on every line.

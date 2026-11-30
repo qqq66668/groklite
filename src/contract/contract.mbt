@@ -306,11 +306,15 @@ pub fn validate(
   let mut cross_index = 0
   while cross_index < contract.crosses.length() {
     let cross = contract.crosses[cross_index]
+    // A side that is not in the field table is not "absent from this line": every
+    // field the pattern declares is in the table, empty or not. It means the
+    // contract names a field the pattern never produces, which is a mistake in
+    // the contract and would otherwise pass validation for every line.
     match fields.get(cross.left) {
-      None => ()
+      None => out.push(Missing(cross.left))
       Some(left_text) =>
         match fields.get(cross.right) {
-          None => ()
+          None => out.push(Missing(cross.right))
           Some(right_text) =>
             match parse_integer(left_text) {
               NotANumber => out.push(NotAnInteger(cross.left, left_text))

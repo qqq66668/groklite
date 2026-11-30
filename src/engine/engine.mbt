@@ -110,6 +110,10 @@ pub enum MatchError {
   /// budget. A caller that sees this must not be told to raise the budget: the
   /// answer is unknown, not "too expensive".
   BranchOverflow(Int32, MatchFailure)
+  /// The limit the caller passed is not a usable budget. Reporting this as an
+  /// exhausted budget would send the caller to raise a number that is already
+  /// wrong, so it is its own failure.
+  BadLimit(Int32)
 }
 
 ///|
@@ -511,7 +515,11 @@ pub fn match_line_with_limit(
   line : String,
   limit : Int32,
 ) -> Result[Fields, MatchError] {
-  match_line_prepared(program, normalize_text(line), limit)
+  if limit <= 0 {
+    Err(BadLimit(limit))
+  } else {
+    match_line_prepared(program, normalize_text(line), limit)
+  }
 }
 
 ///|
@@ -592,6 +600,8 @@ pub fn describe_match_error(error : MatchError) -> String {
       "search was truncated at " +
       limit.to_string() +
       " branches; the line may match a pattern this engine cannot decide"
+    BadLimit(limit) =>
+      "the step limit must be positive, got " + limit.to_string()
   }
 }
 
@@ -627,5 +637,7 @@ pub fn describe_failure(error : MatchError) -> String {
       failure.line_length.to_string() +
       " while trying " +
       failure.expected
+    BadLimit(limit) =>
+      "the step limit must be positive, got " + limit.to_string()
   }
 }

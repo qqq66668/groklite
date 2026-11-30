@@ -49,6 +49,15 @@ pub fn Analysis::structure_steps(self : Analysis) -> Int32? {
 }
 
 ///|
+/// Whether the program declares a field at this slot.
+///
+/// `field_bound` returns none both for an unbounded slot and for a slot that is
+/// not in the table, so a caller that must tell the two apart asks this first.
+pub fn Analysis::has_slot(self : Analysis, slot : Int32) -> Bool {
+  slot >= 0 && slot < self.field_max.length()
+}
+
+///|
 /// Maximum capture length of one field slot, or none when unbounded.
 /// An out-of-range slot is reported as none, not as a fatal index.
 pub fn Analysis::field_bound(self : Analysis, slot : Int32) -> Int32? {

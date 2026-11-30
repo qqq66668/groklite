@@ -70,6 +70,9 @@ would match nothing and everything respectively while looking deliberate.
   single repetition over a long line is never truncated. When it is hit the match
   fails with a branch-overflow error, which is distinct from a step-budget error:
   the answer is unknown, and raising the budget cannot help.
+- A step limit must be positive. Zero or a negative number is rejected as an
+  argument rather than reported as an exhausted budget, because telling a caller to
+  raise a limit that is already invalid sends them the wrong way.
 - The default budget is 1000000 steps, roughly 1 MB of input at one step per
   character. A longer line fails with a step-budget error rather than being read as
   a miss; pass an explicit limit with `match_line_with_limit` when the input is
@@ -119,6 +122,10 @@ would match nothing and everything respectively while looking deliberate.
   an integer check reports whether the text parses, it does not rewrite the map.
 - A cross-field comparison runs only when both sides parse as integers; a
   non-integer side is reported, not skipped silently.
+- A cross-field comparison that names a field the pattern does not declare is
+  reported as a missing field. Every field a pattern declares is in the table,
+  empty or not, so an absent name is a mistake in the contract, and passing it
+  quietly would make a typo look like a validated line.
 ## Numbers and streams
 
 - A field is read as a signed 32-bit integer. A magnitude that does not fit is

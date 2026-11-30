@@ -53,6 +53,10 @@ pub fn match_first_with_limit(
             outcome = Err(BranchOverflow(limit, failure))
             decided = true
           }
+          BadLimit(limit) => {
+            outcome = Err(BadLimit(limit))
+            decided = true
+          }
           NoMatch(failure) => {
             saw_miss = true
             if failure.furthest > deepest.furthest {
