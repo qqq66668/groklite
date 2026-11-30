@@ -33,6 +33,19 @@ syslog family. Nothing in the recording is typed by hand.
 moon add qqq66668/groklite
 ```
 
+Check the version the install landed on:
+
+```
+grep groklite moon.mod        # import { "qqq66668/groklite@0.1.7" }
+```
+
+`moon add` records an exact version, and it refreshes the registry index first.
+When that refresh cannot reach the registry -- an offline machine, or a proxy
+that blocks the index -- it keeps going and pins the newest version it has
+cached instead. The install still succeeds, so the line above is the only place
+that tells the two apart. Run `moon update` to refresh the index and, if the
+pinned version is older than the latest, `moon add --upgrade` to move to it.
+
 The module has one package with public exports, `qqq66668/groklite/src`. A consumer
 declares it in `moon.pkg`:
 
