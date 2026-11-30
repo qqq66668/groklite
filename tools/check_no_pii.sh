@@ -64,6 +64,17 @@ if [ -f .pii-blocklist ]; then
   done < .pii-blocklist
 fi
 
+# The published package must carry the project and nothing else. A release
+# script once sat in the repository and was published with it, so a file that is
+# not part of the library is refused rather than shipped.
+strays=$(git ls-files | grep -vE '^(src|examples|benchmarks|docs|tools|\.github)/' | grep -vE '^(README\.md|CHANGELOG\.md|CONTRIBUTING\.md|LICENSE|justfile|moon\.mod|\.gitignore|\.gitattributes|\.editorconfig)$' || true)
+if [ -n "$strays" ]; then
+  echo 'hygiene: file outside the published set' >&2
+  echo "$strays" >&2
+  echo >&2
+  status=1
+fi
+
 if [ "$status" -eq 0 ]; then
   echo 'hygiene: clean'
 fi

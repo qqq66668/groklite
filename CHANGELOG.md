@@ -5,6 +5,8 @@ version is cut.
 
 ## Unreleased
 
+## 0.1.7 - 2026-11-30
+
 - Engine: the branch ceiling that keeps a backtracking search bounded now scales
   with the line length instead of a fixed 64, and truncation is reported as its own
   `BranchOverflow` error. Previously any pattern with a greedy prefix and a
@@ -40,8 +42,8 @@ version is cut.
   `a{2147483648}` used to wrap to a negative minimum, which the engine reads as
   "any count at all", so the pattern matched lines it should not.
 - Contract: a cross-field comparison that names a field the pattern does not
-  declare now reports `Missing`. It used to return no violation at all, so a typo
-  in a contract name validated every line silently.
+  declare is reported. It used to return no violation at all, so a typo in a
+  contract name validated every line silently.
 - Engine: a step limit of zero or less is reported as `BadLimit` instead of an
   exhausted budget, which used to send the caller to raise a number that was
   already invalid.
@@ -63,6 +65,9 @@ version is cut.
   can match, and the one that used to fail on a long line as if it had not matched.
 - README: the capability list said 16 built-in rules while the rule table said 42;
   both now name the shipped count.
+- Release: the repository hygiene gate now refuses a file outside the published set.
+  A release script once sat in the repository and was published with the library;
+  the gate names the files the package may carry so that cannot happen again.
 
 ## 0.1.6 - 2026-11-29
 
