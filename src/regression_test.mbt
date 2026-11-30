@@ -158,3 +158,53 @@ test "accessors outside their table report a value" {
     Err(error) => abort(@src.describe_error(error))
   }
 }
+
+///|
+/// A bounded repetition whose count does not fit a 32-bit integer is rejected.
+/// Letting it wrap turned {2147483648} into a negative minimum, which the engine
+/// reads as "any count at all", so the pattern matched lines it must not.
+test "a repetition count that overflows is rejected" {
+  let rejected : Array[String] = [
+    "a{2147483648}", "a{99999999999}", "a{1,2147483648}", "a{0,99999999999}",
+  ]
+  for body in rejected {
+    let registry = @src.builtin_registry()
+    registry.add("T", body)
+    match @src.compile(registry, "%{T:x}") {
+      Ok(_) => abort("expected " + body + " to be rejected")
+      Err(_) => ()
+    }
+  }
+  let accepted : Array[String] = ["a{2}", "a{0,99999}", "a{2147483647}"]
+  for body in accepted {
+    let registry = @src.builtin_registry()
+    registry.add("T", body)
+    match @src.compile(registry, "%{T:x}") {
+      Ok(_) => ()
+      Err(error) => abort(body + " -> " + @src.describe_compile_error(error))
+    }
+  }
+}
+
+///|
+/// A negated character class excludes something, so a following literal made of an
+/// excluded character stops the repetition at once. That is the cheapest case, and
+/// flagging it would warn on every use of the quoted-string rules.
+test "a quoted field is not flagged as a greedy prefix" {
+  let clean : Array[String] = [
+    "%{QUOTEDSTRING:a}", "%{QS:a} %{QS:b}", "%{DATA:a}%{DATA:b}", "%{WORD:a}x",
+  ]
+  for pattern in clean {
+    match @src.compile_builtin(pattern) {
+      Ok(program) => assert_eq(@src.analyze(program).issue_count(), 0)
+      Err(error) => abort(pattern + " -> " + @src.describe_compile_error(error))
+    }
+  }
+  let flagged : Array[String] = ["%{DATA:a}x", "%{GREEDYDATA:a}xyz"]
+  for pattern in flagged {
+    match @src.compile_builtin(pattern) {
+      Ok(program) => assert_true(@src.analyze(program).issue_count() > 0)
+      Err(error) => abort(pattern + " -> " + @src.describe_compile_error(error))
+    }
+  }
+}

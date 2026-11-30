@@ -22,6 +22,12 @@ version is cut.
 - Accessors: `Analysis::issue_at`, `Analysis::field_bound`, `Program::field_at` and
   `Pattern::segment_at` report an out-of-range index instead of aborting the host,
   matching `field_name` and `value_at`.
+- Grammar: a repetition count that does not fit a 32-bit integer is rejected.
+  `a{2147483648}` used to wrap to a negative minimum, which the engine reads as
+  "any count at all", so the pattern matched lines it should not.
+- Analysis: a negated class that excludes at least one character no longer counts
+  as "can consume anything". A following literal made of an excluded character
+  stops the repetition at once, so `%{QUOTEDSTRING}` and `%{QS}` are not flagged.
 - Analysis: a new finding names a greedy, unbounded repetition that is followed by
   a literal. That is the shape whose every stop the engine must try before the tail
   can match, and the one that used to fail on a long line as if it had not matched.

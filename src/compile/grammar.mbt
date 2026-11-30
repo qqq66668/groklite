@@ -332,6 +332,12 @@ fn parse_bounded(
   let mut low = 0
   let mut low_digits = 0
   while index < len && is_digit_char(chars[index]) {
+    // A count that does not fit an Int32 is not a repeat anyone can satisfy, and
+    // letting it wrap would silently turn {2147483648} into a negative minimum,
+    // which the engine reads as "any count at all".
+    if low > 214748364 || (low == 214748364 && chars[index].to_int() - 48 > 7) {
+      return Err(BadRepeat(start))
+    }
     low = low * 10 + (chars[index].to_int() - 48)
     low_digits = low_digits + 1
     index = index + 1
@@ -346,6 +352,10 @@ fn parse_bounded(
     let mut high_digits = 0
     high = 0
     while index < len && is_digit_char(chars[index]) {
+      if high > 214748364 ||
+        (high == 214748364 && chars[index].to_int() - 48 > 7) {
+        return Err(BadRepeat(start))
+      }
       high = high * 10 + (chars[index].to_int() - 48)
       high_digits = high_digits + 1
       index = index + 1

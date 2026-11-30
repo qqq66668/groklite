@@ -236,7 +236,11 @@ fn consumes_anything(instr : Instr) -> Bool {
       if high < 0 {
         match inner {
           AnyChar => true
-          Class(negated, _) => negated
+          // A negated class that excludes at least one character is not
+          // "anything": a following literal made of an excluded character stops
+          // the repetition immediately, which is the cheapest case there is.
+          // Only an empty negated class really matches every character.
+          Class(negated, items) => negated && items.length() == 0
           Repeat(_, _, _) => consumes_anything(inner)
           Capture(_, within) => consumes_anything(within)
           _ => false

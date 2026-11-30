@@ -103,7 +103,7 @@ Six capabilities, each covered by tests and exercised by the examples:
    match, so a stream that mixes formats needs one pass instead of one branch per
    format.
 
-65 tests cover those paths: unit tests beside each package, a corpus table that
+131 tests cover those paths: unit tests beside each package, a corpus table that
 drives the public facade, and the two examples continuous integration executes.
 
 ## Run the example
