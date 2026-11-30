@@ -286,8 +286,15 @@ fn cap_branches(
 ///|
 /// The branch ceiling for one input: every position the search can stop at, plus
 /// one, so a single repetition is never truncated.
-fn branch_limit(input : Array[Char]) -> Int32 {
-  input.length() + 2
+///
+/// `width` counts how many sources contribute to the set. A sequence adds one
+/// item at a time and stays within one repetition's stops, but an alternation
+/// collects the stops of every branch, so its ceiling grows with the number of
+/// branches. With a fixed ceiling the tail branches were dropped, and the branch
+/// that could answer the line was often among them: a pattern that matches
+/// reported "cannot decide" about a line it could have matched.
+fn branch_limit(input : Array[Char], width : Int32) -> Int32 {
+  (input.length() + 1) * width + 1
 }
 
 ///|
@@ -370,7 +377,7 @@ fn seq_ends(
         })
       }
     }
-    current = cap_branches(next, overflow, branch_limit(input))
+    current = cap_branches(next, overflow, branch_limit(input, 1))
   }
   current
 }
@@ -391,7 +398,7 @@ fn alt_ends(
       out.push(piece)
     }
   }
-  cap_branches(out, overflow, branch_limit(input))
+  cap_branches(out, overflow, branch_limit(input, items.length()))
 }
 
 ///|
@@ -432,7 +439,7 @@ fn repeat_ends(
     if next.length() == 0 {
       going = false
     } else {
-      frontier = cap_branches(next, overflow, branch_limit(input))
+      frontier = cap_branches(next, overflow, branch_limit(input, 1))
       if count >= low {
         for branch in frontier {
           results.push(branch)
@@ -554,7 +561,7 @@ fn match_line_prepared(
       if budget[0] > budget[1] {
         Err(StepBudget(step_limit, failure_of(input, probe)))
       } else if overflow[0] > 0 {
-        Err(BranchOverflow(branch_limit(input), failure_of(input, probe)))
+        Err(BranchOverflow(branch_limit(input, 1), failure_of(input, probe)))
       } else {
         Err(NoMatch(failure_of(input, probe)))
       }

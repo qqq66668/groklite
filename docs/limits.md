@@ -66,10 +66,11 @@ would match nothing and everything respectively while looking deliberate.
 - A single pass is bounded by a step budget, not by wall-clock time. Exhaustion is
   an error, not a hang and not a partial result.
 - A second, separate limit bounds how many partial matches are kept at once. It is
-  derived from the line length (positions plus one), not a fixed constant, so a
-  single repetition over a long line is never truncated. When it is hit the match
-  fails with a branch-overflow error, which is distinct from a step-budget error:
-  the answer is unknown, and raising the budget cannot help.
+  derived from the line length and the number of branches that feed the set, not
+  a fixed constant, so a single repetition over a long line is never truncated
+  and an alternation of nullable branches keeps every branch. When it is hit the
+  match fails with a branch-overflow error, which is distinct from a step-budget
+  error: the answer is unknown, and raising the budget cannot help.
 - A step limit must be positive. Zero or a negative number is rejected as an
   argument rather than reported as an exhausted budget, because telling a caller to
   raise a limit that is already invalid sends them the wrong way.

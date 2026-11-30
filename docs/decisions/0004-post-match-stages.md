@@ -20,7 +20,7 @@ needs information a compiled matcher does not expose:
 
 1. `analysis` walks the instruction tree. A regular-expression binding hands over a
    compiled object; the tree is not yours to inspect. Length bounds, a structural
-   step count and four pattern defects are only computable with the tree.
+   step count and five pattern defects are only computable with the tree.
 2. `contract` validates field values after the match. Matching answers "does the text
    have this shape"; it cannot answer "is this status a real status, is this byte
    count non-negative, is the end after the start".

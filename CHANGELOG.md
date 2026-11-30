@@ -5,6 +5,16 @@ version is cut.
 
 ## Unreleased
 
+## 0.1.10 - 2026-11-30
+
+- Engine: an alternation of nullable branches no longer loses the branch that could
+  answer the line. The branch ceiling counted the stops of one repetition, but an
+  alternation collects the stops of every branch, so the tail branches were
+  dropped and a pattern that matched reported that it could not decide. The
+  ceiling now scales with the number of branches that feed the set.
+- Docs: the analysis findings are five, not four; the greedy-prefix finding is
+  listed with the others.
+
 ## 0.1.9 - 2026-11-30
 
 - Docs: the install section now names the way to check whether the pinned version

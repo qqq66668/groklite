@@ -59,10 +59,11 @@ Three stages surround matching and none of them depends on the matcher internals
   state machine over one line at a time, so a caller can stream input through it
   without buffering the whole file.
 - `analysis` walks the compiled instruction tree and reports length bounds, a step
-  bound and four defects: an unbounded repetition over a nullable body, an end
-  anchor followed by a consumer, a start anchor after a consumer, and a repeated
-  alternation branch. These need the tree, which is why they belong to this
-  repository rather than to a matcher dependency.
+  bound and five defects: an unbounded repetition over a nullable body, an end
+  anchor followed by a consumer, a start anchor after a consumer, a repeated
+  alternation branch, and a greedy repetition followed by a literal. These need
+  the tree, which is why they belong to this repository rather than to a matcher
+  dependency.
 - `contract` validates a field table against declared checks. It reads only the
   field map, so it works with any producer of that map.
 

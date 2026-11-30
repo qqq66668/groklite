@@ -350,3 +350,53 @@ test "a non-positive step limit is rejected as an argument" {
       abort("a usable limit should match: " + @src.describe_match_error(error))
   }
 }
+
+///|
+/// An alternation collects the stops of every branch, so its ceiling has to grow
+/// with the number of branches. With a fixed ceiling the tail branches were
+/// dropped, and the branch that could answer the line was often among them: a
+/// pattern that matched reported that it could not decide.
+test "an alternation of nullable branches still matches" {
+  let registry = @src.builtin_registry()
+  let mut body = ""
+  let mut index = 0
+  while index < 6 {
+    if index > 0 {
+      body = body + "|"
+    }
+    body = body + "(?:a*)"
+    index = index + 1
+  }
+  body = body + "b"
+  registry.add("T", body)
+  match @src.compile(registry, "%{T:x}") {
+    Ok(program) =>
+      match @src.match_line(program, "aaab") {
+        Ok(fields) => assert_eq(@src.field_value(fields, "x"), Some("aaab"))
+        Err(error) => abort("should match: " + @src.describe_match_error(error))
+      }
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+}
+
+///|
+/// A single repetition over a long line still finds its stop, which was the case
+/// the branch ceiling was first written for.
+test "a long line with one repetition still matches" {
+  match @src.compile_builtin("%{DATA:a}x%{DATA:b}") {
+    Ok(program) =>
+      for length in [63, 64, 65, 1000] {
+        match @src.match_line(program, "x" + "y".repeat(length)) {
+          Ok(fields) => assert_eq(@src.field_value(fields, "a"), Some(""))
+          Err(error) =>
+            abort(
+              "length " +
+              (length + 1).to_string() +
+              " failed: " +
+              @src.describe_match_error(error),
+            )
+        }
+      }
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+}
