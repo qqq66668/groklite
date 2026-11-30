@@ -22,7 +22,12 @@ pub fn builtin() -> Registry {
   registry.add("TIME", "[0-9]{2}:[0-9]{2}:[0-9]{2}")
   registry.add("SYSLOGTIMESTAMP", "%{MONTH} +%{MONTHDAY} %{TIME}")
   registry.add("PROG", "[A-Za-z0-9_.-]+")
-  registry.add("SYSLOGBASE", "%{SYSLOGTIMESTAMP} %{HOST} %{PROG}")
+  // A real RFC 3164 prefix carries the process name with an optional pid and a
+  // trailing colon ("sshd[1234]:", "kernel:"). Without those two pieces the
+  // composite below only matches a synthetic line, which is what this rule
+  // exists to fix.
+  registry.add("SYSLOGPROG", "%{PROG}(?:\\[[0-9]+\\])?:?")
+  registry.add("SYSLOGBASE", "%{SYSLOGTIMESTAMP} %{HOST} %{SYSLOGPROG}")
   registry.add("DATA", ".*")
   registry.add("GREEDYDATA", ".*")
   registry.add("QS", "\"[^\"]*\"")

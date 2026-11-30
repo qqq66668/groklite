@@ -32,6 +32,10 @@ pub fn match_first_with_limit(
   let mut outcome : Result[FirstMatch, MatchError] = Err(
     NoMatch({ furthest: 0, line_length: 0, expected: "", }),
   )
+  // Keep the deepest failure so a caller that tried several programs learns
+  // where the closest one got, instead of a zeroed placeholder.
+  let mut deepest = { furthest: 0, line_length: 0, expected: "", }
+  let mut saw_miss = false
   let mut decided = false
   while index < programs.length() && !decided {
     match match_line_with_limit(programs[index], line, step_limit) {
@@ -45,12 +49,25 @@ pub fn match_first_with_limit(
             outcome = Err(StepBudget(limit, failure))
             decided = true
           }
-          NoMatch(_) => ()
+          BranchOverflow(limit, failure) => {
+            outcome = Err(BranchOverflow(limit, failure))
+            decided = true
+          }
+          NoMatch(failure) => {
+            saw_miss = true
+            if failure.furthest > deepest.furthest {
+              deepest = failure
+            }
+          }
         }
     }
     index = index + 1
   }
-  outcome
+  if saw_miss && !decided {
+    Err(NoMatch(deepest))
+  } else {
+    outcome
+  }
 }
 
 ///|

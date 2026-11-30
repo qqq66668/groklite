@@ -16,6 +16,14 @@ build:
 test:
     moon test
 
+# Run every benchmark stage once, so a stage that panics fails here.
+bench:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for stage in noop parse compile match analysis validate assemble; do
+        moon run benchmarks -- "$stage"
+    done
+
 # Refuse machine paths, personal identifiers and credentials in tracked files.
 hygiene:
     bash tools/check_no_pii.sh

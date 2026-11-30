@@ -2,7 +2,7 @@
 /// The facade hands back the curated registry the patterns compile against.
 test "builtin_registry returns the curated set" {
   let registry = @src.builtin_registry()
-  assert_eq(registry.size(), 41)
+  assert_eq(registry.size(), 42)
 }
 
 ///|

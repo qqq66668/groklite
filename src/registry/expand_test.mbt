@@ -1,6 +1,6 @@
 ///|
-test "the built-in registry ships forty curated patterns" {
-  assert_eq(@registry.builtin().size(), 41)
+test "the built-in registry ships forty-two curated patterns" {
+  assert_eq(@registry.builtin().size(), 42)
 }
 
 ///|

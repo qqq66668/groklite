@@ -3,6 +3,20 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
+## Unreleased
+
+- Engine: the branch ceiling that keeps a backtracking search bounded now scales
+  with the line length instead of a fixed 64, and truncation is reported as its own
+  `BranchOverflow` error. Previously any pattern with a greedy prefix and a
+  following literal failed on a line of 64 characters or more, and the failure was
+  reported as a step-budget exhaustion that raising the budget could not fix.
+- Engine: `field_name` and `value_at` return the empty string for an index outside
+  the field table instead of aborting the host process.
+- Registry: the new `SYSLOGPROG` rule reads the `prog[pid]:` prefix a real RFC 3164
+  line carries, and `SYSLOGBASE` uses it. The built-in set is 42 rules.
+- Engine: `match_first` keeps the deepest failure across the programs it tried, so a
+  caller that matched none of them still learns where the closest one stopped.
+
 ## 0.1.6 - 2026-11-29
 
 

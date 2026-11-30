@@ -28,14 +28,27 @@ pub fn Fields::size(self : Fields) -> Int32 {
 
 ///|
 /// The field name at one index, in pattern order.
+///
+/// An index outside the table returns the empty string rather than aborting the
+/// host: a bounds failure here is a caller bug, but it is reported as data, not
+/// as a process kill, because a log pipeline must not die on one bad index.
 pub fn Fields::name_at(self : Fields, index : Int32) -> String {
-  self.names[index]
+  if index < 0 || index >= self.names.length() {
+    ""
+  } else {
+    self.names[index]
+  }
 }
 
 ///|
-/// The value captured for the field at one index.
+/// The value captured for the field at one index, or the empty string when the
+/// index is outside the table.
 pub fn Fields::value_at(self : Fields, index : Int32) -> String {
-  self.values[index]
+  if index < 0 || index >= self.values.length() {
+    ""
+  } else {
+    self.values[index]
+  }
 }
 
 ///|
@@ -93,6 +106,10 @@ pub fn MatchFailure::expected(self : MatchFailure) -> String {
 pub enum MatchError {
   NoMatch(MatchFailure)
   StepBudget(Int32, MatchFailure)
+  /// The search was cut short by the branch ceiling rather than by the step
+  /// budget. A caller that sees this must not be told to raise the budget: the
+  /// answer is unknown, not "too expensive".
+  BranchOverflow(Int32, MatchFailure)
 }
 
 ///|
@@ -236,15 +253,23 @@ fn spend(budget : Array[Int32]) -> Unit {
 }
 
 ///|
+/// Truncate a branch set to `limit` entries and remember that it happened.
+///
+/// The limit is derived from the input length by the caller: a single repetition
+/// over a line of L characters can stop at L+1 positions, so a fixed ceiling below
+/// that silently drops the shortest stop, which is exactly the branch a pattern
+/// like `%{DATA:a}x` needs on a long line. Truncation is recorded separately from
+/// step exhaustion so a caller is never told to raise a budget that cannot help.
 fn cap_branches(
   branches : Array[Branch],
   overflow : Array[Int32],
+  limit : Int32,
 ) -> Array[Branch] {
-  if branches.length() > 64 {
+  if branches.length() > limit {
     overflow[0] = overflow[0] + 1
     let kept : Array[Branch] = []
     let mut index = 0
-    while index < 64 {
+    while index < limit {
       kept.push(branches[index])
       index = index + 1
     }
@@ -252,6 +277,13 @@ fn cap_branches(
   } else {
     branches
   }
+}
+
+///|
+/// The branch ceiling for one input: every position the search can stop at, plus
+/// one, so a single repetition is never truncated.
+fn branch_limit(input : Array[Char]) -> Int32 {
+  input.length() + 2
 }
 
 ///|
@@ -278,7 +310,6 @@ fn ends_of(
   note_progress(probe, pos, instr)
   let nothing : Array[Branch] = []
   if budget[0] > budget[1] {
-    overflow[0] = overflow[0] + 1
     return nothing
   }
   let len = input.length()
@@ -335,7 +366,7 @@ fn seq_ends(
         })
       }
     }
-    current = cap_branches(next, overflow)
+    current = cap_branches(next, overflow, branch_limit(input))
   }
   current
 }
@@ -356,7 +387,7 @@ fn alt_ends(
       out.push(piece)
     }
   }
-  cap_branches(out, overflow)
+  cap_branches(out, overflow, branch_limit(input))
 }
 
 ///|
@@ -397,7 +428,7 @@ fn repeat_ends(
     if next.length() == 0 {
       going = false
     } else {
-      frontier = cap_branches(next, overflow)
+      frontier = cap_branches(next, overflow, branch_limit(input))
       if count >= low {
         for branch in frontier {
           results.push(branch)
@@ -512,8 +543,10 @@ fn match_line_prepared(
   }
   match chosen {
     None =>
-      if overflow[0] > 0 {
+      if budget[0] > budget[1] {
         Err(StepBudget(step_limit, failure_of(input, probe)))
+      } else if overflow[0] > 0 {
+        Err(BranchOverflow(branch_limit(input), failure_of(input, probe)))
       } else {
         Err(NoMatch(failure_of(input, probe)))
       }
@@ -555,6 +588,10 @@ pub fn describe_match_error(error : MatchError) -> String {
     NoMatch(_) => "line does not match the pattern"
     StepBudget(limit, _) =>
       "pattern exceeded the step budget of " + limit.to_string() + " steps"
+    BranchOverflow(limit, _) =>
+      "search was truncated at " +
+      limit.to_string() +
+      " branches; the line may match a pattern this engine cannot decide"
   }
 }
 
@@ -576,6 +613,15 @@ pub fn describe_failure(error : MatchError) -> String {
       "step budget of " +
       limit.to_string() +
       " exhausted at position " +
+      failure.furthest.to_string() +
+      " of " +
+      failure.line_length.to_string() +
+      " while trying " +
+      failure.expected
+    BranchOverflow(limit, failure) =>
+      "search truncated at " +
+      limit.to_string() +
+      " branches near position " +
       failure.furthest.to_string() +
       " of " +
       failure.line_length.to_string() +

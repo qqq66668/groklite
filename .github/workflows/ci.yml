@@ -34,7 +34,11 @@ jobs:
       - name: example record pipeline
         run: moon run examples/record_pipeline
       - name: benchmark harness
-        run: moon run benchmarks -- noop
+        run: |
+          set -euo pipefail
+          for stage in noop parse compile match analysis validate assemble; do
+            moon run benchmarks -- "$stage"
+          done
       - name: install Node for the js target
         uses: actions/setup-node@v4
         with:

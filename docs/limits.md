@@ -56,6 +56,11 @@ Not supported, and rejected at compile time where the construct is recognised:
 
 - A single pass is bounded by a step budget, not by wall-clock time. Exhaustion is
   an error, not a hang and not a partial result.
+- A second, separate limit bounds how many partial matches are kept at once. It is
+  derived from the line length (positions plus one), not a fixed constant, so a
+  single repetition over a long line is never truncated. When it is hit the match
+  fails with a branch-overflow error, which is distinct from a step-budget error:
+  the answer is unknown, and raising the budget cannot help.
 - The default budget is 1000000 steps, roughly 1 MB of input at one step per
   character. A longer line fails with a step-budget error rather than being read as
   a miss; pass an explicit limit with `match_line_with_limit` when the input is
@@ -135,7 +140,7 @@ Not supported, and rejected at compile time where the construct is recognised:
   line closes a record instead of starting a new one.
 ## Rule set scope
 
-- The built-in registry ships 40 curated rules. They cover the families the
+- The built-in registry ships 42 curated rules. They cover the families the
   bundled corpus exercises: access logs, RFC 3164 syslog, and the common field
   shapes (free text, quoted fields, numbers, addresses, timestamps, levels, ids).
 - The set is curated, not a copy: it does not claim equivalence with the upstream

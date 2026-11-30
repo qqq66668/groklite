@@ -215,7 +215,7 @@ pattern carries a corpus line; anything else is not shipped.
 Apache-2.0. See `LICENSE`.
 ## Built-in rules
 
-40 rules ship with the library. Bodies live in `src/registry/builtin.mbt` and every
+42 rules ship with the library. Bodies live in `src/registry/builtin.mbt` and every
 one has a corpus line asserting it matches its own sample.
 
 | Family | Rules |
