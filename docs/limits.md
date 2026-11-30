@@ -97,7 +97,12 @@ would match nothing and everything respectively while looking deliberate.
 
 - `moon run benchmarks -- <stage>` runs one stage per process: `noop`, `parse`,
   `compile`, `match`, `analysis`, `validate`, `assemble`. `noop` exists so an
-  external timer can be read net of process startup.
+  external timer can be read net of process startup. `all` runs the short form of
+  every stage in one process, and no argument does the same.
+- A stage name the harness does not know is an error: it prints one line and exits
+  non-zero. It used to fall into the `all` branch, print six stages of numbers and
+  exit zero, so a timer that asked for `analisys` recorded a figure that belonged
+  to no stage at all.
 - The harness is a debug wasm build, one machine, run once, without warm-up. A
   reading from it orders the stages against each other; it is not a throughput
   claim about any other machine, which is why this file still publishes none.

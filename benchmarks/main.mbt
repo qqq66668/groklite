@@ -131,12 +131,18 @@ fn main {
     bench_assemble(1000, 500)
   } else if stage == "noop" {
     println("stage noop ops=0")
-  } else {
+  } else if stage == "all" {
     bench_parse(2000)
     bench_compile(500)
     bench_match(2000)
     bench_analysis(2000)
     bench_validate(2000)
     bench_assemble(200, 50)
+  } else {
+    // A misspelled stage used to fall into the "all" branch above, which printed
+    // six lines of numbers and exited zero. An external timer read that as the one
+    // stage it asked for, so the wrong figure was recorded with no signal at all.
+    println("unknown benchmark stage: " + stage)
+    @env.exit(1)
   }
 }

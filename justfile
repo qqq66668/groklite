@@ -23,6 +23,11 @@ bench:
     for stage in noop parse compile match analysis validate assemble; do
         moon run benchmarks -- "$stage"
     done
+    # An unknown stage must be refused, not silently run as "all".
+    if moon run benchmarks -- not_a_stage; then
+        echo "an unknown stage must fail" >&2
+        exit 1
+    fi
 
 # Refuse machine paths, personal identifiers and credentials in tracked files.
 hygiene:

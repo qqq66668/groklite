@@ -22,6 +22,9 @@ version is cut.
 - Accessors: `Analysis::issue_at`, `Analysis::field_bound`, `Program::field_at` and
   `Pattern::segment_at` report an out-of-range index instead of aborting the host,
   matching `field_name` and `value_at`.
+- Benchmarks: an unknown stage name is refused with a non-zero exit. It used to
+  fall into the `all` branch and print six stages of numbers, so a timer that asked
+  for a misspelled stage recorded a figure belonging to no single stage.
 - Grammar: a repetition count that does not fit a 32-bit integer is rejected.
   `a{2147483648}` used to wrap to a negative minimum, which the engine reads as
   "any count at all", so the pattern matched lines it should not.
