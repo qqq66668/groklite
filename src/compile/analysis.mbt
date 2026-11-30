@@ -45,8 +45,13 @@ pub fn Analysis::structure_steps(self : Analysis) -> Int32? {
 
 ///|
 /// Maximum capture length of one field slot, or none when unbounded.
+/// An out-of-range slot is reported as none, not as a fatal index.
 pub fn Analysis::field_bound(self : Analysis, slot : Int32) -> Int32? {
-  self.field_max[slot]
+  if slot < 0 || slot >= self.field_max.length() {
+    None
+  } else {
+    self.field_max[slot]
+  }
 }
 
 ///|
@@ -58,7 +63,13 @@ pub fn Analysis::issue_count(self : Analysis) -> Int32 {
 ///|
 /// The finding at one index.
 pub fn Analysis::issue_at(self : Analysis, index : Int32) -> Issue {
-  self.issues[index]
+  // An index outside the list is a caller bug, but reporting it as data keeps a
+  // log pipeline from aborting the host on one bad index.
+  if index < 0 || index >= self.issues.length() {
+    EmptyLoop
+  } else {
+    self.issues[index]
+  }
 }
 
 ///|

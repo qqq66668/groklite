@@ -89,7 +89,8 @@ Six capabilities, each covered by tests and exercised by the examples:
 
 1. `parse` turns pattern text into literal and reference segments, and reports a
    malformed pattern with an offset and a caret line.
-2. `builtin` ships 16 curated rules: the access-log core plus the syslog prefix.
+2. `builtin` ships 42 curated rules: the access-log core, the syslog prefix, and
+   the common field shapes.
 3. `parse_rule` reads a rule body into a node tree: bracket classes, shorthand
    escapes, groups, alternation, anchors and bounded repetition.
 4. `compile` lowers segments into a program with numbered capture slots and a field

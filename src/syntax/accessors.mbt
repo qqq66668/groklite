@@ -1,7 +1,15 @@
 ///|
-/// The segment at an index. Out-of-range indices are a programming error.
+/// The segment at an index.
+///
+/// An index outside the pattern yields an empty literal, which matches the empty
+/// string. Reporting it as data keeps a caller that walked past the end from
+/// aborting the host process.
 pub fn Pattern::segment_at(self : Pattern, index : Int32) -> Segment {
-  self.segments[index]
+  if index < 0 || index >= self.segments.length() {
+    Literal("")
+  } else {
+    self.segments[index]
+  }
 }
 
 ///|

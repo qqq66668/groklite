@@ -32,7 +32,11 @@ pub fn Program::field_count(self : Program) -> Int32 {
 ///|
 /// The field name attached to one slot.
 pub fn Program::field_at(self : Program, index : Int32) -> String {
-  self.fields[index]
+  if index < 0 || index >= self.fields.length() {
+    ""
+  } else {
+    self.fields[index]
+  }
 }
 
 ///|

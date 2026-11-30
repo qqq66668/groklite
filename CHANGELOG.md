@@ -16,6 +16,14 @@ version is cut.
   line carries, and `SYSLOGBASE` uses it. The built-in set is 42 rules.
 - Engine: `match_first` keeps the deepest failure across the programs it tried, so a
   caller that matched none of them still learns where the closest one stopped.
+- Contract: an integer field equal to the signed 32-bit minimum (-2147483648) is
+  read as that value. The magnitude was accumulated against the positive maximum,
+  so the one legal negative value below -2147483647 was reported as too large.
+- Accessors: `Analysis::issue_at`, `Analysis::field_bound`, `Program::field_at` and
+  `Pattern::segment_at` report an out-of-range index instead of aborting the host,
+  matching `field_name` and `value_at`.
+- README: the capability list said 16 built-in rules while the rule table said 42;
+  both now name the shipped count.
 
 ## 0.1.6 - 2026-11-29
 

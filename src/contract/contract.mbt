@@ -192,30 +192,37 @@ fn parse_integer(text : String) -> ParsedInt {
   if index >= total {
     return NotANumber
   }
-  let mut value : Int32 = 0
+  // Accumulate the magnitude as a 64-bit value, then range-check it against the
+  // signed 32-bit interval. Doing the check while accumulating cannot represent
+  // -2147483648, whose magnitude is one larger than the positive maximum: the
+  // value would be reported as too large although it is a legal Int32.
+  let mut magnitude : Int64 = 0
   let mut overflow = false
   while index < total {
     let code = chars[index].to_int()
     if code < 48 || code > 57 {
       return NotANumber
     }
-    let digit = code - 48
-    if value > 214748364 {
-      overflow = true
-    } else if value == 214748364 && digit > 7 {
-      overflow = true
-    }
     if !overflow {
-      value = value * 10 + digit
+      magnitude = magnitude * 10 + (code - 48).to_int64()
+      if magnitude > 2147483648L {
+        overflow = true
+      }
     }
     index = index + 1
   }
   if overflow {
     TooLarge
   } else if negative {
-    Fits(-value)
+    if magnitude > 2147483648L {
+      TooLarge
+    } else {
+      Fits((-magnitude).to_int())
+    }
+  } else if magnitude > 2147483647L {
+    TooLarge
   } else {
-    Fits(value)
+    Fits(magnitude.to_int())
   }
 }
 

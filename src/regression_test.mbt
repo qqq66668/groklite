@@ -83,3 +83,56 @@ test "a field index outside the table yields the empty string" {
     Err(error) => abort(@src.describe_compile_error(error))
   }
 }
+
+///|
+/// A signed 32-bit minimum is a legal value, not an overflow. Accumulating the
+/// magnitude against the positive maximum used to reject it.
+test "the integer check reads the signed 32-bit minimum" {
+  let program = match @src.compile_builtin("%{NOTSPACE:n}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let accepted : Array[String] = ["-2147483648", "-2147483647", "2147483647"]
+  let rejected : Array[String] = ["-2147483649", "2147483648"]
+  for text in accepted {
+    match @src.match_line(program, text) {
+      Ok(fields) => {
+        let spec = @src.contract()
+        spec.is_integer("n")
+        assert_eq(@src.validate(fields, spec).length(), 0)
+      }
+      Err(error) => abort(text + " -> " + @src.describe_match_error(error))
+    }
+  }
+  for text in rejected {
+    match @src.match_line(program, text) {
+      Ok(fields) => {
+        let spec = @src.contract()
+        spec.is_integer("n")
+        assert_eq(@src.validate(fields, spec).length(), 1)
+      }
+      Err(error) => abort(text + " -> " + @src.describe_match_error(error))
+    }
+  }
+}
+
+///|
+/// Every accessor outside its table reports a value instead of aborting the host.
+test "accessors outside their table report a value" {
+  let program = match @src.compile_builtin("%{WORD:a}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  assert_eq(program.field_at(9), "")
+  assert_eq(program.field_at(-1), "")
+  let analysis = @src.analyze(program)
+  assert_eq(analysis.field_bound(9), None)
+  match @src.parse("%{WORD:a}") {
+    Ok(pattern) =>
+      match pattern.segment_at(9) {
+        Literal(text) => assert_eq(text, "")
+        Ref(_) => abort("expected the empty literal")
+      }
+    Err(error) => abort(@src.describe_error(error))
+  }
+}
