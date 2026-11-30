@@ -43,8 +43,29 @@ grep groklite moon.mod        # import { "qqq66668/groklite@0.1.8" }
 When that refresh cannot reach the registry -- an offline machine, or a proxy
 that blocks the index -- it keeps going and pins the newest version it has
 cached instead. The install still succeeds, so the line above is the only place
-that tells the two apart. Run `moon update` to refresh the index and, if the
-pinned version is older than the latest, `moon add --upgrade` to move to it.
+that tells the two apart.
+
+To find out whether the pinned version is behind, ask the registry directly:
+
+```
+MOON_REGISTRY_API=1 moon update
+# qqq66668/groklite@0.1.8: latest 0.1.8
+```
+
+This mode queries the registry over its API instead of cloning the index, so it
+works where a plain `moon update` cannot: the index is a git repository, and a
+machine that cannot reach it -- an offline one, or one whose proxy blocks the
+clone -- keeps an index that is exactly then most likely to be stale. The API
+mode marks an outdated pin with `(update available)`.
+
+A plain `moon update` clones the index and therefore refreshes the local copy
+as well, which is what `moon add --upgrade` reads. When the clone works, that is
+the shorter path:
+
+```
+moon update
+moon add --upgrade qqq66668/groklite
+```
 
 The module has one package with public exports, `qqq66668/groklite/src`. A consumer
 declares it in `moon.pkg`:

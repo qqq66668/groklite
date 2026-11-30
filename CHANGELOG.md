@@ -5,6 +5,14 @@ version is cut.
 
 ## Unreleased
 
+## 0.1.9 - 2026-11-30
+
+- Docs: the install section now names the way to check whether the pinned version
+  is behind. `moon update` clones the registry index, so a machine that cannot
+  reach that git repository keeps an index that is exactly then most likely to
+  be stale; `MOON_REGISTRY_API=1 moon update` queries the registry over its API
+  and reports `(update available)` instead.
+
 ## 0.1.8 - 2026-11-30
 
 - Docs: the install section now says how to check which version an install landed
