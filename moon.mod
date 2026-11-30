@@ -1,6 +1,6 @@
 name = "qqq66668/groklite"
 
-version = "0.1.10"
+version = "0.1.11"
 
 readme = "README.md"
 

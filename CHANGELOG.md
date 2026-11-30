@@ -5,6 +5,13 @@ version is cut.
 
 ## Unreleased
 
+## 0.1.11 - 2026-11-30
+
+- Engine: the branch ceiling no longer wraps. It multiplies the line length by the
+  number of branches, and the product can exceed the 32-bit range; a wrapped
+  negative ceiling would truncate every branch and leave the search with nothing.
+  The product is checked with a division first and saturates instead.
+
 ## 0.1.10 - 2026-11-30
 
 - Engine: an alternation of nullable branches no longer loses the branch that could

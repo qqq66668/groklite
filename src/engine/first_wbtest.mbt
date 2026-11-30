@@ -61,3 +61,33 @@ test "a budget failure stops the search instead of counting as a miss" {
       )
   }
 }
+
+///|
+/// The branch ceiling multiplies the line length by the number of branches. The
+/// product can exceed the 32-bit range, and a wrapped negative ceiling would
+/// truncate every branch and leave the search with nothing to work on.
+test "the branch ceiling never wraps negative" {
+  // 30000 characters times 100000 branches exceeds the 32-bit range.
+  let input : Array[Char] = []
+  let mut index = 0
+  while index < 30000 {
+    input.push('a')
+    index = index + 1
+  }
+  let width = 100000
+  assert_true(input.length() + 1 > 2147483646 / width)
+  let ceiling = branch_limit(input, width)
+  assert_true(ceiling > 0)
+  assert_eq(ceiling, 2147483647)
+}
+
+///|
+/// A ceiling that fits stays exact.
+test "the branch ceiling is exact when it fits" {
+  let input : Array[Char] = []
+  input.push('a')
+  input.push('b')
+  assert_eq(branch_limit(input, 0), 1)
+  assert_eq(branch_limit(input, 1), 4)
+  assert_eq(branch_limit(input, 10), 31)
+}

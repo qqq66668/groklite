@@ -294,7 +294,17 @@ fn cap_branches(
 /// that could answer the line was often among them: a pattern that matches
 /// reported "cannot decide" about a line it could have matched.
 fn branch_limit(input : Array[Char], width : Int32) -> Int32 {
-  (input.length() + 1) * width + 1
+  // The product is computed with a division first: a multiplication that exceeds
+  // the 32-bit range wraps to a negative number, and a negative ceiling would
+  // truncate every branch and leave the search with nothing to work on.
+  let stops = input.length() + 1
+  if width <= 0 {
+    1
+  } else if stops > 2147483646 / width {
+    2147483647
+  } else {
+    stops * width + 1
+  }
 }
 
 ///|
