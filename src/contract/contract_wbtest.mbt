@@ -131,10 +131,52 @@ test "a negative byte count violates a non-negative range" {
 }
 
 ///|
-test "an optional field that is absent is skipped silently" {
+/// The field table holds exactly the fields the pattern declares, so a name
+/// outside it is a mistake in the contract. Every check reports it, not only the
+/// ones that mark a field required.
+test "a check that names a field the pattern does not declare is reported" {
   let spec = contract()
   spec.min_length("absent", 10)
-  assert_eq(validate(fields_of("%{WORD:method}", "GET"), spec).length(), 0)
+  let found = validate(fields_of("%{WORD:method}", "GET"), spec)
+  assert_eq(found.length(), 1)
+  assert_eq(
+    describe_violation(found[0]),
+    "field absent is not declared by the pattern",
+  )
+}
+
+///|
+/// The same name is reported whichever check mentions it.
+test "every check reports a field the pattern does not declare" {
+  let cases : Array[(Contract, String)] = []
+  let _ = cases
+  let integer_spec = contract()
+  integer_spec.is_integer("absent")
+  let range_spec = contract()
+  range_spec.between("absent", 0, 10)
+  let set_spec = contract()
+  set_spec.one_of("absent", ["x"])
+  let short_spec = contract()
+  short_spec.min_length("absent", 1)
+  let long_spec = contract()
+  long_spec.max_length("absent", 1)
+  let fields = fields_of("%{WORD:method}", "GET")
+  assert_eq(validate(fields, integer_spec).length(), 1)
+  assert_eq(validate(fields, range_spec).length(), 1)
+  assert_eq(validate(fields, set_spec).length(), 1)
+  assert_eq(validate(fields, short_spec).length(), 1)
+  assert_eq(validate(fields, long_spec).length(), 1)
+}
+
+///|
+/// A field the pattern does declare is checked against its value, even when that
+/// value is empty. An empty capture is present, not absent.
+test "a declared field with an empty value is checked, not reported as unknown" {
+  let spec = contract()
+  spec.min_length("a", 3)
+  let found = validate(fields_of("%{DATA:a}", ""), spec)
+  assert_eq(found.length(), 1)
+  assert_eq(describe_violation(found[0]), "field a is shorter than 3: ")
 }
 
 ///|

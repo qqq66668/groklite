@@ -34,6 +34,10 @@ pub struct Contract {
 /// One violation found by validation.
 pub enum Violation {
   Missing(String)
+  /// A check named a field the pattern does not declare. The field table holds
+  /// exactly the fields the pattern declares, so a name outside it is a mistake
+  /// in the contract rather than a field that happens to be absent from a line.
+  UnknownField(String)
   NotAnInteger(String, String)
   OutOfInt32(String, String)
   OutOfRange(String, String, Int32, Int32)
@@ -292,7 +296,12 @@ pub fn validate(
   while index < contract.fields.length() {
     let entry = contract.fields[index]
     match fields.get(entry.field) {
-      None => if entry.required { out.push(Missing(entry.field)) }
+      None =>
+        if entry.required {
+          out.push(Missing(entry.field))
+        } else {
+          out.push(UnknownField(entry.field))
+        }
       Some(value) => {
         let mut check_index = 0
         while check_index < entry.checks.length() {
@@ -348,6 +357,7 @@ pub fn validate(
 pub fn describe_violation(violation : Violation) -> String {
   match violation {
     Missing(field) => "missing required field: " + field
+    UnknownField(field) => "field " + field + " is not declared by the pattern"
     NotAnInteger(field, value) =>
       "field " + field + " is not an integer: " + value
     OutOfInt32(field, value) =>
