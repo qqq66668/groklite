@@ -36,7 +36,7 @@ moon add qqq66668/groklite
 Check the version the install landed on:
 
 ```
-grep groklite moon.mod        # import { "qqq66668/groklite@0.1.7" }
+grep groklite moon.mod        # import { "qqq66668/groklite@0.1.8" }
 ```
 
 `moon add` records an exact version, and it refreshes the registry index first.

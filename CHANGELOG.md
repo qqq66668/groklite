@@ -5,6 +5,14 @@ version is cut.
 
 ## Unreleased
 
+## 0.1.8 - 2026-11-30
+
+- Docs: the install section now says how to check which version an install landed
+  on. `moon add` refreshes the registry index first, but when the refresh cannot
+  reach the registry it keeps going and pins the newest version it has cached, so
+  the install succeeds either way. The version is written into `moon.mod`, and
+  that one line is what tells the two apart.
+
 ## 0.1.7 - 2026-11-30
 
 - Engine: the branch ceiling that keeps a backtracking search bounded now scales
