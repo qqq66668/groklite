@@ -5,6 +5,16 @@ version is cut.
 
 ## Unreleased
 
+## 0.2.1 - 2026-12-07
+
+- Examples: `nginx_to_json` now holds its fields to a contract, so the access-log
+  case shows a clean line passing and an impossible status being rejected instead
+  of only printing fields.
+- Examples: `syslog_to_json` pushes lines through `feed` and flushes with
+  `finish`, so the streaming path the README describes is the one the example
+  runs. Its output is unchanged.
+- Docs: the README snippets for both examples match the new output.
+
 ## 0.2.0 - 2026-12-07
 
 - Engine: the branch ceiling is now derived from the number of source branches

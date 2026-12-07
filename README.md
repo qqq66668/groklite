@@ -102,8 +102,9 @@ fn main {
 }
 ```
 
-It prints `404`. Those are the same three calls `examples/nginx_to_json` makes,
-and continuous integration runs that example, so the shape of the call stays honest.
+It prints `404`. Those are the same three calls `examples/nginx_to_json` opens
+with -- it then holds the fields to a contract -- and continuous integration runs
+that example, so the shape of the call stays honest.
 
 ## Shape
 
@@ -158,12 +159,21 @@ examples continuous integration executes.
 moon run examples/nginx_to_json
 ```
 
-It prints the three fields of one access-log line:
+It parses one access-log line into four fields, then holds them to a contract. The
+first line passes; the second carries a status no server sends, and the contract
+rejects it before it can reach a warehouse:
 
 ```
 client=10.0.0.7
 method=GET
 status=404
+bytes=1234
+violations=0
+client=10.0.0.7
+method=GET
+status=999
+bytes=1234
+violation=field status is out of range 100..599: 999
 ```
 
 The same example runs in continuous integration, so this snippet is verified output, not
@@ -175,8 +185,9 @@ returns the first that matches the whole line, or one failure for the whole list
 budget failure stops the search instead of being read as a miss.
 ## A second format
 
-A stream rarely carries one format. `examples/syslog_to_json` compiles two patterns and
-tries them in order, printing the fields of the first one that matches the whole line:
+A stream rarely carries one format. `examples/syslog_to_json` pushes lines through
+`feed`, flushes the last record with `finish`, and tries two compiled patterns in
+order, printing the fields of the first one that matches the whole record:
 
 ```
 moon run examples/syslog_to_json
