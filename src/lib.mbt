@@ -56,6 +56,18 @@ pub fn compile(
 }
 
 ///|
+/// Compile pattern text and refuse any construct the static analysis flags.
+///
+/// The default `compile` stays lenient for compatibility; this entry point is the
+/// opt-in strict mode.
+pub fn compile_strict(
+  registry : @registry.Registry,
+  pattern_text : String,
+) -> Result[@compile.Program, @compile.CompileError] {
+  @compile.compile_strict(registry, pattern_text)
+}
+
+///|
 /// Render a compile failure as one stable line.
 pub fn describe_compile_error(error : @compile.CompileError) -> String {
   @compile.describe_compile_error(error)
@@ -73,6 +85,14 @@ pub fn compile_builtin(
   pattern_text : String,
 ) -> Result[@compile.Program, @compile.CompileError] {
   @engine.compile_builtin(pattern_text)
+}
+
+///|
+/// Compile pattern text against the curated registry in strict mode.
+pub fn compile_builtin_strict(
+  pattern_text : String,
+) -> Result[@compile.Program, @compile.CompileError] {
+  @engine.compile_builtin_strict(pattern_text)
 }
 
 ///|
@@ -95,6 +115,68 @@ pub fn match_line_with_limit(
 }
 
 ///|
+/// Match one line with an explicit step budget and branch ceiling.
+pub fn match_line_with_limits(
+  program : @compile.Program,
+  line : String,
+  step_limit : Int32,
+  branch_cap : Int32,
+) -> Result[@engine.Fields, @engine.MatchError] {
+  @engine.match_line_with_limits(program, line, step_limit, branch_cap)
+}
+
+///|
+/// Match one line with an explicit branch ceiling and the default step budget.
+pub fn match_line_with_branch_limit(
+  program : @compile.Program,
+  line : String,
+  branch_cap : Int32,
+) -> Result[@engine.Fields, @engine.MatchError] {
+  @engine.match_line_with_branch_limit(program, line, branch_cap)
+}
+
+///|
+/// Match the longest prefix of one line against a compiled program.
+pub fn match_prefix(
+  program : @compile.Program,
+  line : String,
+) -> Result[@engine.Fields, @engine.MatchError] {
+  @engine.match_prefix(program, line)
+}
+
+///|
+/// Match the longest prefix with an explicit step budget.
+pub fn match_prefix_with_limit(
+  program : @compile.Program,
+  line : String,
+  step_limit : Int32,
+) -> Result[@engine.Fields, @engine.MatchError] {
+  @engine.match_prefix_with_limit(program, line, step_limit)
+}
+
+///|
+/// Match the longest prefix with an explicit branch ceiling and the default step
+/// budget.
+pub fn match_prefix_with_branch_limit(
+  program : @compile.Program,
+  line : String,
+  branch_cap : Int32,
+) -> Result[@engine.Fields, @engine.MatchError] {
+  @engine.match_prefix_with_branch_limit(program, line, branch_cap)
+}
+
+///|
+/// Match the longest prefix with explicit step and branch ceilings.
+pub fn match_prefix_with_limits(
+  program : @compile.Program,
+  line : String,
+  step_limit : Int32,
+  branch_cap : Int32,
+) -> Result[@engine.Fields, @engine.MatchError] {
+  @engine.match_prefix_with_limits(program, line, step_limit, branch_cap)
+}
+
+///|
 /// The value of a named field, or none when the pattern does not declare it.
 pub fn field_value(fields : @engine.Fields, name : String) -> String? {
   fields.get(name)
@@ -104,6 +186,42 @@ pub fn field_value(fields : @engine.Fields, name : String) -> String? {
 /// Number of fields in one match result.
 pub fn field_total(fields : @engine.Fields) -> Int32 {
   fields.size()
+}
+
+///|
+/// Whether this match produced the named field.
+pub fn field_present(fields : @engine.Fields, name : String) -> Bool {
+  fields.has(name)
+}
+
+///|
+/// Names of the declared fields that did not participate in this match.
+pub fn absent_fields(fields : @engine.Fields) -> Array[String] {
+  fields.absent_fields()
+}
+
+///|
+/// How many characters of the line the match consumed.
+pub fn matched_length(fields : @engine.Fields) -> Int32 {
+  fields.matched_length()
+}
+
+///|
+/// Instructions visited by the search that produced this table.
+pub fn steps_used(fields : @engine.Fields) -> Int32 {
+  fields.steps_used()
+}
+
+///|
+/// Whether a match error means "the answer is unknown" rather than a miss.
+pub fn match_error_is_incomplete(error : @engine.MatchError) -> Bool {
+  error.is_incomplete()
+}
+
+///|
+/// Kept and dropped branch counts of a truncated search, if it was truncated.
+pub fn match_error_branch_counts(error : @engine.MatchError) -> (Int32, Int32)? {
+  error.branch_counts()
 }
 
 ///|
@@ -125,6 +243,17 @@ pub fn match_first(
   line : String,
 ) -> Result[@engine.FirstMatch, @engine.MatchError] {
   @engine.match_first(programs, line)
+}
+
+///|
+/// Try compiled programs in order, with explicit step and branch ceilings.
+pub fn match_first_with_limits(
+  programs : Array[@compile.Program],
+  line : String,
+  step_limit : Int32,
+  branch_cap : Int32,
+) -> Result[@engine.FirstMatch, @engine.MatchError] {
+  @engine.match_first_with_limits(programs, line, step_limit, branch_cap)
 }
 
 ///|
@@ -153,6 +282,15 @@ pub fn first_fields(hit : @engine.FirstMatch) -> @engine.Fields {
 /// Analyse a compiled program without running it.
 pub fn analyze(program : @compile.Program) -> @compile.Analysis {
   @compile.analyze(program)
+}
+
+///|
+/// Analyse a compiled program for an input of a known length.
+pub fn analyze_for(
+  program : @compile.Program,
+  input_length : Int32,
+) -> @compile.Analysis {
+  @compile.analyze_for(program, input_length)
 }
 
 ///|

@@ -119,26 +119,38 @@ and `docs/limits.md` states what the library refuses to do.
 
 ## What works today
 
-Six capabilities, each covered by tests and exercised by the examples:
+Nine capabilities, each covered by tests and exercised by the examples:
 
 1. `parse` turns pattern text into literal and reference segments, and reports a
-   malformed pattern with an offset and a caret line.
+   malformed pattern with an offset and a caret line. A trailing `?` on a field
+   name marks that field optional; `%{NAME:field}` stays required.
 2. `builtin` ships 42 curated rules: the access-log core, the syslog prefix, and
    the common field shapes.
 3. `parse_rule` reads a rule body into a node tree: bracket classes, shorthand
    escapes, groups, alternation, anchors and bounded repetition.
 4. `compile` lowers segments into a program with numbered capture slots and a field
    table, refusing a duplicate field, an unknown rule and a malformed body at
-   compile time.
+   compile time. `compile_strict` additionally refuses any construct the static
+   analysis flags.
 5. `match_line` runs a program over one line and returns a field table. Matching is
-   whole-line: a partial match is a failure, not a best-effort result. Every pass is
-   bounded by a step budget, and running out is reported rather than hidden.
+   whole-line by default, equivalent to an implicit `^...$`: a partial match is a
+   failure, not a best-effort result. `match_prefix` is the separate opt-in prefix
+   entry point. Every pass is bounded by a step budget, and running out is reported
+   rather than hidden.
 6. `match_first` tries compiled programs in order and reports the first whole-line
    match, so a stream that mixes formats needs one pass instead of one branch per
    format.
+7. A match table separates an absent optional field (`None`) from a present empty
+   capture (`Some("")`); `absent_fields` lists what the chosen path skipped.
+8. `analyze` and `analyze_for` report width, step and per-field bounds, sharing one
+   instruction semantics with the engine. The result is a necessary condition, not
+   a guarantee that a line matches; `docs/limits.md` states the boundary.
+9. A truncated search is reported as `BranchOverflow` with kept and dropped counts,
+   never as a miss; `match_line_with_limits` can raise the branch ceiling and retry.
 
-142 tests cover those paths: unit tests beside each package, a corpus table that
-drives the public facade, and the two examples continuous integration executes.
+159 tests cover those paths: unit tests beside each package, a corpus table that
+drives the public facade, a deterministic differential property test, and the two
+examples continuous integration executes.
 
 ## Run the example
 

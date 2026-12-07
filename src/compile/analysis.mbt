@@ -17,7 +17,8 @@ pub enum Issue {
 ///
 /// Bounds are expressed in characters. `None` means the program is not bounded on
 /// that axis, which happens as soon as an unbounded repetition over a body that
-/// consumes at least one character appears.
+/// consumes at least one character appears. `analyze_for` resolves such a bound
+/// against a concrete input length; `analyze` keeps it open.
 pub struct Analysis {
   min_length : Int32
   max_length : Int32?
@@ -41,9 +42,10 @@ pub fn Analysis::max_chars(self : Analysis) -> Int32? {
 ///|
 /// Instruction visits in the compiled tree, or none when unbounded.
 ///
-/// This counts the tree, not the engine's dynamic work: a backtracking search visits
-/// more instructions than the tree contains, so this number compares patterns and is
-/// not a budget to hand to `match_line_with_limit`.
+/// This counts every node the engine visits, including sequence, alternation,
+/// repetition and capture nodes. It is produced by the same `instr_steps`
+/// function the engine's per-visit cost comes from, so a measured run and this
+/// figure are the same quantity, not two independent estimates.
 pub fn Analysis::structure_steps(self : Analysis) -> Int32? {
   self.structure
 }
@@ -87,18 +89,6 @@ pub fn Analysis::issue_at(self : Analysis, index : Int32) -> Issue {
 }
 
 ///|
-fn add_max(left : Int32?, right : Int32?) -> Int32? {
-  match left {
-    None => None
-    Some(l) =>
-      match right {
-        None => None
-        Some(r) => Some(l + r)
-      }
-  }
-}
-
-///|
 fn pick_max(left : Int32?, right : Int32?) -> Int32? {
   match left {
     None => None
@@ -111,62 +101,11 @@ fn pick_max(left : Int32?, right : Int32?) -> Int32? {
 }
 
 ///|
-fn width_of(instr : Instr) -> (Int32, Int32?) {
-  match instr {
-    Char(_) => (1, Some(1))
-    AnyChar => (1, Some(1))
-    Shorthand(_) => (1, Some(1))
-    Class(_, _) => (1, Some(1))
-    AnchorStart => (0, Some(0))
-    AnchorEnd => (0, Some(0))
-    Capture(_, inner) => width_of(inner)
-    Seq(items) => {
-      let mut low = 0
-      let mut high : Int32? = Some(0)
-      for item in items {
-        let (item_low, item_high) = width_of(item)
-        low = low + item_low
-        high = add_max(high, item_high)
-      }
-      (low, high)
-    }
-    Alt(items) =>
-      if items.length() == 0 {
-        (0, Some(0))
-      } else {
-        let mut low = 0
-        let mut high : Int32? = Some(0)
-        let mut first = true
-        for item in items {
-          let (item_low, item_high) = width_of(item)
-          if first {
-            low = item_low
-            high = item_high
-            first = false
-          } else {
-            if item_low < low {
-              low = item_low
-            }
-            high = pick_max(high, item_high)
-          }
-        }
-        (low, high)
-      }
-    Repeat(inner, low, high) => {
-      let (inner_low, inner_high) = width_of(inner)
-      let least = low * inner_low
-      match inner_high {
-        None => (least, None)
-        Some(w) =>
-          if w == 0 {
-            (least, Some(0))
-          } else if high < 0 {
-            (least, None)
-          } else {
-            (least, Some(high * w))
-          }
-      }
-    }
+fn add_clamped(left : Int32, right : Int32) -> Int32 {
+  if right > 0 && left > 2147483647 - right {
+    2147483647
+  } else {
+    left + right
   }
 }
 
@@ -200,38 +139,6 @@ fn nullable(instr : Instr) -> Bool {
       any
     }
     Repeat(inner, low, _) => low == 0 || nullable(inner)
-  }
-}
-
-///|
-fn steps_of(instr : Instr) -> Int32? {
-  match instr {
-    Char(_) => Some(1)
-    AnyChar => Some(1)
-    Shorthand(_) => Some(1)
-    Class(_, _) => Some(1)
-    AnchorStart => Some(1)
-    AnchorEnd => Some(1)
-    Capture(_, inner) => steps_of(inner)
-    Seq(items) => {
-      let mut total : Int32? = Some(0)
-      for item in items {
-        total = add_max(total, steps_of(item))
-      }
-      total
-    }
-    Alt(items) => {
-      let mut total : Int32? = Some(0)
-      for item in items {
-        total = add_max(total, steps_of(item))
-      }
-      total
-    }
-    Repeat(inner, _, high) =>
-      match steps_of(inner) {
-        None => None
-        Some(s) => if high < 0 { None } else { Some(high * s) }
-      }
   }
 }
 
@@ -312,7 +219,7 @@ fn collect_issues(instr : Instr, issues : Array[Issue]) -> Unit {
       let mut index = 0
       while index < items.length() {
         let item = items[index]
-        let (item_low, _) = width_of(item)
+        let (item_low, _) = instr_width(item)
         match item {
           AnchorStart =>
             if consumed_before {
@@ -322,7 +229,7 @@ fn collect_issues(instr : Instr, issues : Array[Issue]) -> Unit {
             let mut later = index + 1
             let mut bad = false
             while later < items.length() {
-              let (later_low, _) = width_of(items[later])
+              let (later_low, _) = instr_width(items[later])
               if later_low > 0 {
                 bad = true
               }
@@ -383,7 +290,8 @@ fn collect_issues(instr : Instr, issues : Array[Issue]) -> Unit {
 }
 
 ///|
-fn collect_fields(instr : Instr, bounds : Array[Int32?]) -> Unit {
+/// Static per-slot maximum capture width.
+fn collect_field_max(instr : Instr, bounds : Array[Int32?]) -> Unit {
   match instr {
     Char(_) => ()
     AnyChar => ()
@@ -392,19 +300,105 @@ fn collect_fields(instr : Instr, bounds : Array[Int32?]) -> Unit {
     AnchorStart => ()
     AnchorEnd => ()
     Capture(slot, inner) => {
-      let (_, inner_high) = width_of(inner)
+      let (_, inner_high) = instr_width(inner)
       bounds[slot] = pick_max(bounds[slot], inner_high)
-      collect_fields(inner, bounds)
+      collect_field_max(inner, bounds)
     }
     Seq(items) =>
       for item in items {
-        collect_fields(item, bounds)
+        collect_field_max(item, bounds)
       }
     Alt(items) =>
       for item in items {
-        collect_fields(item, bounds)
+        collect_field_max(item, bounds)
       }
-    Repeat(inner, _, _) => collect_fields(inner, bounds)
+    Repeat(inner, _, _) => collect_field_max(inner, bounds)
+  }
+}
+
+///|
+/// Per-slot maximum width for a concrete input length.
+///
+/// A capture cannot consume characters that the rest of its sequence must still
+/// match. The caller passes how many characters remain for the whole subtree;
+/// a sequence subtracts the minimum widths before and after each item, and an
+/// unbounded capture is capped by what is left instead of staying `None`.
+fn collect_field_available(
+  instr : Instr,
+  available : Int32,
+  bounds : Array[Int32?],
+) -> Unit {
+  match instr {
+    Char(_) => ()
+    AnyChar => ()
+    Shorthand(_) => ()
+    Class(_, _) => ()
+    AnchorStart => ()
+    AnchorEnd => ()
+    Capture(slot, inner) => {
+      let (_, inner_high) = instr_width(inner)
+      let resolved = match inner_high {
+        None => available
+        Some(width) => if width > available { available } else { width }
+      }
+      bounds[slot] = pick_max(bounds[slot], Some(resolved))
+      collect_field_available(inner, resolved, bounds)
+    }
+    Seq(items) => {
+      let mut index = 0
+      while index < items.length() {
+        let mut before = 0
+        let mut cursor = 0
+        while cursor < index {
+          before = add_clamped(before, instr_width(items[cursor]).0)
+          cursor = cursor + 1
+        }
+        let mut after = 0
+        cursor = index + 1
+        while cursor < items.length() {
+          after = add_clamped(after, instr_width(items[cursor]).0)
+          cursor = cursor + 1
+        }
+        let used = add_clamped(before, after)
+        let room = if used >= available { 0 } else { available - used }
+        collect_field_available(items[index], room, bounds)
+        index = index + 1
+      }
+    }
+    Alt(items) =>
+      for item in items {
+        collect_field_available(item, available, bounds)
+      }
+    Repeat(inner, _, _) => collect_field_available(inner, available, bounds)
+  }
+}
+
+///|
+fn initial_bounds(program : Program) -> Array[Int32?] {
+  let bounds : Array[Int32?] = []
+  let mut slot = 0
+  while slot < program.fields.length() {
+    bounds.push(Some(0))
+    slot = slot + 1
+  }
+  bounds
+}
+
+///|
+fn analyse_with(
+  program : Program,
+  max_length : Int32?,
+  field_max : Array[Int32?],
+) -> Analysis {
+  let (low, _) = instr_width(program.instr)
+  let issues : Array[Issue] = []
+  collect_issues(program.instr, issues)
+  {
+    min_length: low,
+    max_length,
+    structure: instr_steps(program.instr),
+    field_max,
+    issues,
   }
 }
 
@@ -415,24 +409,33 @@ fn collect_fields(instr : Instr, bounds : Array[Int32?]) -> Unit {
 /// how long a match can be, how large the compiled structure is, how long each field
 /// can be, and whether the pattern contains a construct that cannot do what it looks
 /// like it does.
+///
+/// These are necessary conditions, not a guarantee that a line matches: see
+/// `docs/limits.md`. A caller that needs input-aware bounds calls `analyze_for`.
 pub fn analyze(program : Program) -> Analysis {
-  let (low, high) = width_of(program.instr)
-  let bounds : Array[Int32?] = []
-  let mut slot = 0
-  while slot < program.fields.length() {
-    bounds.push(Some(0))
-    slot = slot + 1
+  let bounds = initial_bounds(program)
+  collect_field_max(program.instr, bounds)
+  let (_, high) = instr_width(program.instr)
+  analyse_with(program, high, bounds)
+}
+
+///|
+/// Analyse a compiled program for an input of a known length.
+///
+/// An unbounded maximum resolves to the input length, and a field bound subtracts
+/// what the rest of its sequence must still consume. The result still describes
+/// what is possible, not what this particular line does: a pattern can be
+/// satisfiable by the bounds and still reject the line.
+pub fn analyze_for(program : Program, input_length : Int32) -> Analysis {
+  let length = if input_length < 0 { 0 } else { input_length }
+  let bounds = initial_bounds(program)
+  collect_field_available(program.instr, length, bounds)
+  let (_, high) = instr_width(program.instr)
+  let resolved = match high {
+    None => Some(length)
+    Some(width) => Some(if width > length { length } else { width })
   }
-  collect_fields(program.instr, bounds)
-  let issues : Array[Issue] = []
-  collect_issues(program.instr, issues)
-  {
-    min_length: low,
-    max_length: high,
-    structure: steps_of(program.instr),
-    field_max: bounds,
-    issues,
-  }
+  analyse_with(program, resolved, bounds)
 }
 
 ///|

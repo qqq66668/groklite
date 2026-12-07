@@ -35,6 +35,7 @@ pub fn parse(text : String) -> Result[Pattern, ParseError] {
   let mut literal_len = 0
   let mut name_len = 0
   let mut field_len = 0
+  let mut field_optional = false
   let mut mode = 0
   let mut pending_percent = false
   let mut ref_offset = 0
@@ -54,6 +55,7 @@ pub fn parse(text : String) -> Result[Pattern, ParseError] {
           field_buf = StringBuilder()
           name_len = 0
           field_len = 0
+          field_optional = false
           ref_offset = offset - 1
           mode = 1
         } else {
@@ -71,7 +73,9 @@ pub fn parse(text : String) -> Result[Pattern, ParseError] {
         if name_len == 0 {
           return Err({ kind: EmptyName, offset: ref_offset + 2, source: text, })
         }
-        segments.push(Ref({ name: name_buf.to_string(), field: None, }))
+        segments.push(
+          Ref({ name: name_buf.to_string(), field: None, optional: false, }),
+        )
         name_buf = StringBuilder()
         name_len = 0
         mode = 0
@@ -87,21 +91,56 @@ pub fn parse(text : String) -> Result[Pattern, ParseError] {
       } else {
         return Err({ kind: InvalidNameChar, offset, source: text, })
       }
+    } else if mode == 2 {
+      if c == '}' {
+        if field_len == 0 {
+          return Err({ kind: EmptyField, offset: colon_offset, source: text, })
+        }
+        segments.push(
+          Ref({
+            name: name_buf.to_string(),
+            field: Some(field_buf.to_string()),
+            optional: false,
+          }),
+        )
+        name_buf = StringBuilder()
+        field_buf = StringBuilder()
+        name_len = 0
+        field_len = 0
+        mode = 0
+      } else if c == '?' {
+        // A trailing question mark is the only spelling of an optional field.
+        // It cannot be part of a name, so it is accepted here and the next
+        // character must close the reference.
+        if field_len == 0 {
+          return Err({ kind: EmptyField, offset: colon_offset, source: text, })
+        }
+        field_optional = true
+        mode = 3
+      } else if is_name_char(c) {
+        field_buf.write_char(c)
+        field_len = field_len + 1
+      } else {
+        return Err({ kind: InvalidFieldChar, offset, source: text, })
+      }
     } else if c == '}' {
+      // Mode 3: the `?` has been read, so only the closing brace is legal.
       if field_len == 0 {
         return Err({ kind: EmptyField, offset: colon_offset, source: text, })
       }
       segments.push(
-        Ref({ name: name_buf.to_string(), field: Some(field_buf.to_string()), }),
+        Ref({
+          name: name_buf.to_string(),
+          field: Some(field_buf.to_string()),
+          optional: field_optional,
+        }),
       )
       name_buf = StringBuilder()
       field_buf = StringBuilder()
       name_len = 0
       field_len = 0
+      field_optional = false
       mode = 0
-    } else if is_name_char(c) {
-      field_buf.write_char(c)
-      field_len = field_len + 1
     } else {
       return Err({ kind: InvalidFieldChar, offset, source: text, })
     }

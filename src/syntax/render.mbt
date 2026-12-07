@@ -2,7 +2,13 @@
 /// Render one reference in a stable form.
 fn render_reference(reference : PatternRef) -> String {
   match reference.field {
-    Some(field) => "ref(" + reference.name + ":" + field + ")"
+    Some(field) =>
+      "ref(" +
+      reference.name +
+      ":" +
+      field +
+      (if reference.optional { "?" } else { "" }) +
+      ")"
     None => "ref(" + reference.name + ")"
   }
 }

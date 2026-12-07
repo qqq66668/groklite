@@ -22,11 +22,14 @@ pub fn FirstMatch::first_matched_fields(self : FirstMatch) -> Fields {
 ///
 /// A step budget failure stops the search rather than being read as a miss: a
 /// caller who asked for a match wants to know that a pattern was abandoned, not
-/// that the line looked like none of them.
-pub fn match_first_with_limit(
+/// that the line looked like none of them. The same applies to a branch
+/// truncation, which is reported with its kept and dropped counts so the caller
+/// can raise the ceiling and retry.
+pub fn match_first_with_limits(
   programs : Array[@compile.Program],
   line : String,
   step_limit : Int32,
+  branch_cap : Int32,
 ) -> Result[FirstMatch, MatchError] {
   let mut index = 0
   let mut outcome : Result[FirstMatch, MatchError] = Err(
@@ -38,7 +41,8 @@ pub fn match_first_with_limit(
   let mut saw_miss = false
   let mut decided = false
   while index < programs.length() && !decided {
-    match match_line_with_limit(programs[index], line, step_limit) {
+    match
+      match_line_with_limits(programs[index], line, step_limit, branch_cap) {
       Ok(fields) => {
         outcome = Ok({ index, fields, })
         decided = true
@@ -49,8 +53,8 @@ pub fn match_first_with_limit(
             outcome = Err(StepBudget(limit, failure))
             decided = true
           }
-          BranchOverflow(limit, failure) => {
-            outcome = Err(BranchOverflow(limit, failure))
+          BranchOverflow(keep, drop, failure) => {
+            outcome = Err(BranchOverflow(keep, drop, failure))
             decided = true
           }
           BadLimit(limit) => {
@@ -72,6 +76,17 @@ pub fn match_first_with_limit(
   } else {
     outcome
   }
+}
+
+///|
+/// Try programs in order with an explicit step budget and the default branch
+/// ceiling.
+pub fn match_first_with_limit(
+  programs : Array[@compile.Program],
+  line : String,
+  step_limit : Int32,
+) -> Result[FirstMatch, MatchError] {
+  match_first_with_limits(programs, line, step_limit, 0)
 }
 
 ///|

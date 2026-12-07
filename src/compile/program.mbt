@@ -18,9 +18,13 @@ pub enum Instr {
 
 ///|
 /// A compiled pattern: one instruction tree plus the field table.
+///
+/// `optional` is aligned with `fields`: a true entry means the field may be
+/// absent from a match, which only `%{NAME:field?}` produces.
 pub struct Program {
   instr : Instr
   fields : Array[String]
+  optional : Array[Bool]
 }
 
 ///|
@@ -40,6 +44,16 @@ pub fn Program::field_at(self : Program, index : Int32) -> String {
 }
 
 ///|
+/// Whether the field at one slot may be absent from a match.
+pub fn Program::is_optional_field(self : Program, index : Int32) -> Bool {
+  if index < 0 || index >= self.optional.length() {
+    false
+  } else {
+    self.optional[index]
+  }
+}
+
+///|
 /// Why a pattern could not be compiled.
 pub enum CompileError {
   PatternBad(@syntax.ParseError)
@@ -47,6 +61,10 @@ pub enum CompileError {
   RuleBad(RuleError)
   DuplicateField(String)
   EmptyPattern
+  /// Strict mode found a construct the analysis flags. The default mode reports
+  /// the same findings through `analyze` and still compiles, so existing callers
+  /// keep working; strict mode turns them into a refusal.
+  StaticIssues(Array[Issue])
 }
 
 ///|
@@ -102,6 +120,7 @@ fn place_capture(
   node : Node,
   out : Array[Instr],
   fields : Array[String],
+  optional : Array[Bool],
 ) -> Result[Unit, CompileError] {
   match reference.ref_field() {
     None => {
@@ -114,7 +133,16 @@ fn place_capture(
       } else {
         let slot = fields.length()
         fields.push(field)
-        out.push(Capture(slot, lower(node)))
+        optional.push(reference.ref_optional())
+        let body = lower(node)
+        if reference.ref_optional() {
+          // `%{NAME:field?}` may be skipped. A zero-or-one repetition gives the
+          // engine both paths; the capture span is absent on the skip path, which
+          // is what lets the field table tell "absent" from "present but empty".
+          out.push(Repeat(Capture(slot, body), 0, 1))
+        } else {
+          out.push(Capture(slot, body))
+        }
         Ok(())
       }
   }
@@ -126,13 +154,14 @@ fn emit_reference(
   reference : @syntax.PatternRef,
   out : Array[Instr],
   fields : Array[String],
+  optional : Array[Bool],
 ) -> Result[Unit, CompileError] {
   match @registry.resolve(registry, reference.ref_name()) {
     Err(error) => Err(RegistryBad(error))
     Ok(body) =>
       match parse_rule(body) {
         Err(error) => Err(RuleBad(error))
-        Ok(node) => place_capture(reference, node, out, fields)
+        Ok(node) => place_capture(reference, node, out, fields, optional)
       }
   }
 }
@@ -143,13 +172,15 @@ fn emit_segment(
   segment : @syntax.Segment,
   out : Array[Instr],
   fields : Array[String],
+  optional : Array[Bool],
 ) -> Result[Unit, CompileError] {
   match segment {
     @syntax.Literal(text) => {
       emit_literal(text, out)
       Ok(())
     }
-    @syntax.Ref(reference) => emit_reference(registry, reference, out, fields)
+    @syntax.Ref(reference) =>
+      emit_reference(registry, reference, out, fields, optional)
   }
 }
 
@@ -172,12 +203,19 @@ pub fn compile(
       } else {
         let instrs : Array[Instr] = []
         let fields : Array[String] = []
+        let optional : Array[Bool] = []
         let mut index = 0
         let mut failed = false
         let mut failure : CompileError? = None
         while index < total && !failed {
           match
-            emit_segment(registry, pattern.segment_at(index), instrs, fields) {
+            emit_segment(
+              registry,
+              pattern.segment_at(index),
+              instrs,
+              fields,
+              optional,
+            ) {
             Err(error) => {
               failure = Some(error)
               failed = true
@@ -194,9 +232,39 @@ pub fn compile(
             } else {
               Seq(instrs)
             }
-            Ok({ instr, fields, })
+            Ok({ instr, fields, optional, })
           }
         }
+      }
+    }
+  }
+}
+
+///|
+/// Compile pattern text and refuse any construct the static analysis flags.
+///
+/// The default `compile` keeps the historical behaviour: findings are available
+/// through `analyze`, but compilation succeeds. A caller that wants the stronger
+/// guarantee asks for this entry point instead, and gets one hard error listing
+/// the findings rather than a program that "runs but is not sound".
+pub fn compile_strict(
+  registry : @registry.Registry,
+  pattern_text : String,
+) -> Result[Program, CompileError] {
+  match compile(registry, pattern_text) {
+    Err(error) => Err(error)
+    Ok(program) => {
+      let report = analyze(program)
+      if report.issue_count() > 0 {
+        let issues : Array[Issue] = []
+        let mut index = 0
+        while index < report.issue_count() {
+          issues.push(report.issue_at(index))
+          index = index + 1
+        }
+        Err(StaticIssues(issues))
+      } else {
+        Ok(program)
       }
     }
   }
@@ -278,6 +346,18 @@ pub fn describe_compile_error(error : CompileError) -> String {
     RuleBad(inner) => "rule: " + describe_rule_error(inner)
     DuplicateField(field) => "duplicate field: " + field
     EmptyPattern => "empty pattern"
+    StaticIssues(issues) =>
+      if issues.length() == 0 {
+        "static analysis refused the pattern"
+      } else {
+        "static analysis: " +
+        describe_issue(issues[0]) +
+        (if issues.length() > 1 {
+          " (and " + (issues.length() - 1).to_string() + " more)"
+        } else {
+          ""
+        })
+      }
   }
 }
 

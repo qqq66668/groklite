@@ -380,6 +380,327 @@ test "an alternation of nullable branches still matches" {
 }
 
 ///|
+/// Regression: an earlier alternation branch can explode into many stops. The
+/// ceiling must not be smaller than the sum of the branches that feed it, or the
+/// later branch that actually answers the line is dropped with the tail.
+test "a nested alternation keeps the branch that matches" {
+  let registry = @src.builtin_registry()
+  registry.add("TAIL", "(?:(?:a*|a*|a*)|.*)x")
+  let program = match @src.compile(registry, "%{TAIL:v}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  match @src.match_line(program, "aaabx") {
+    Ok(fields) => assert_eq(@src.field_value(fields, "v"), Some("aaabx"))
+    Err(error) =>
+      abort("the tail branch was lost: " + @src.describe_match_error(error))
+  }
+}
+
+///|
+/// Regression: a truncated search is not a miss. It reports the branches it kept
+/// and dropped, and a caller that raises the ceiling can get the answer.
+test "a truncated search is incomplete and retryable" {
+  let program = match @src.compile_builtin("%{DATA:a}x") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  match @src.match_line_with_limits(program, "abx", 1000000, 1) {
+    Ok(_) => abort("expected the search to be truncated")
+    Err(error) => {
+      assert_true(@src.match_error_is_incomplete(error))
+      match @src.match_error_branch_counts(error) {
+        Some(counts) => {
+          assert_eq(counts.0, 1)
+          assert_true(counts.1 > 0)
+        }
+        None =>
+          abort("a truncated search must report its kept and dropped counts")
+      }
+    }
+  }
+  match @src.match_line_with_limits(program, "abx", 1000000, 0) {
+    Ok(fields) => assert_eq(@src.field_value(fields, "a"), Some("ab"))
+    Err(error) =>
+      abort(
+        "raising the ceiling should match: " + @src.describe_match_error(error),
+      )
+  }
+}
+
+///|
+/// The multi-program helper forwards the branch ceiling and reports the same
+/// retryable incompleteness instead of pretending every program missed.
+test "the first-match helper keeps a truncation retryable" {
+  let program = match @src.compile_builtin("%{DATA:a}x") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let programs : Array[@compile.Program] = [program]
+  match @src.match_first_with_limits(programs, "abx", 1000000, 1) {
+    Ok(_) => abort("expected the helper to report a truncation")
+    Err(error) => assert_true(@src.match_error_is_incomplete(error))
+  }
+  match @src.match_first_with_limits(programs, "abx", 1000000, 0) {
+    Ok(hit) =>
+      assert_eq(@src.field_value(@src.first_fields(hit), "a"), Some("ab"))
+    Err(error) =>
+      abort(
+        "raising the ceiling should match: " + @src.describe_match_error(error),
+      )
+  }
+}
+
+///|
+/// Regression: a required field is the default, an explicit `?` makes it
+/// optional, and the field table separates "absent" from "present but empty".
+test "an optional field may be absent while a required one may not" {
+  let registry = @src.builtin_registry()
+  let optional = match @src.compile(registry, "x%{IP:ip?}y") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  match @src.match_line(optional, "xy") {
+    Ok(fields) => {
+      assert_eq(@src.field_value(fields, "ip"), None)
+      assert_false(fields.has("ip"))
+      assert_eq(fields.absent_fields().length(), 1)
+      assert_eq(fields.absent_fields()[0], "ip")
+    }
+    Err(error) =>
+      abort(
+        "the optional field blocked the line: " +
+        @src.describe_match_error(error),
+      )
+  }
+  match @src.match_line(optional, "x1.2.3.4y") {
+    Ok(fields) => assert_eq(@src.field_value(fields, "ip"), Some("1.2.3.4"))
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+  let empty = match @src.compile(registry, "x%{DATA:d}y") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  match @src.match_line(empty, "xy") {
+    Ok(fields) => {
+      assert_eq(@src.field_value(fields, "d"), Some(""))
+      assert_true(fields.has("d"))
+      assert_eq(fields.absent_fields().length(), 0)
+    }
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+  let required = match @src.compile(registry, "x%{IP:ip}y") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  match @src.match_line(required, "xy") {
+    Ok(_) => abort("a required field was allowed to vanish")
+    Err(_) => ()
+  }
+}
+
+///|
+/// Regression: whole-line matching is the default; a prefix match is a separate
+/// call and reports how much of the line it consumed.
+test "whole-line matching is the default and prefix matching is opt-in" {
+  let program = match @src.compile_builtin("%{WORD:w}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  match @src.match_line(program, "abc def") {
+    Ok(_) => abort("a prefix must not pass as a whole-line match")
+    Err(_) => ()
+  }
+  match @src.match_prefix(program, "abc def") {
+    Ok(fields) => {
+      assert_eq(@src.field_value(fields, "w"), Some("abc"))
+      assert_eq(fields.matched_length(), 3)
+    }
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+}
+
+///|
+/// Regression: the analysis and the engine must share one width and step
+/// definition. A literal run visits its sequence node too, and an input-aware
+/// bound resolves an unbounded repeat and subtracts the suffix it must leave.
+test "the analysis shares the engine's width and step semantics" {
+  let literal = match @src.compile_builtin("hi") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let report = @src.analyze(literal)
+  match @src.match_line(literal, "hi") {
+    Ok(fields) => {
+      assert_eq(report.min_chars(), 2)
+      assert_eq(report.max_chars(), Some(2))
+      assert_eq(report.structure_steps(), Some(fields.steps_used()))
+    }
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+  let data = match @src.compile_builtin("%{DATA:d}x") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  assert_eq(@src.analyze(data).max_chars(), None)
+  let resolved = @src.analyze_for(data, 5)
+  assert_eq(resolved.max_chars(), Some(5))
+  assert_eq(resolved.field_bound(0), Some(4))
+}
+
+///|
+/// Regression: a finding is a warning in the default mode and a hard error in
+/// the strict mode, so a caller that wants the guarantee can ask for it.
+test "strict compilation refuses a flagged pattern while the default accepts it" {
+  let registry = @src.builtin_registry()
+  match @src.compile(registry, "%{DATA:a}x") {
+    Ok(_) => ()
+    Err(error) =>
+      abort(
+        "the default mode should stay compatible: " +
+        @src.describe_compile_error(error),
+      )
+  }
+  match @src.compile_strict(registry, "%{DATA:a}x") {
+    Ok(_) => abort("a flagged pattern compiled in strict mode")
+    Err(_) => ()
+  }
+  match @src.compile_strict(registry, "%{WORD:a}") {
+    Ok(_) => ()
+    Err(error) =>
+      abort(
+        "a clean pattern was refused: " + @src.describe_compile_error(error),
+      )
+  }
+}
+
+///|
+/// One step of the differential generator.
+fn diff_step(state : Int32) -> Int32 {
+  (state * 37 + 11) % 1009
+}
+
+///|
+/// One deterministic pattern from a fixed segment alphabet.
+fn diff_pattern(state : Int32, serial : Int32) -> String {
+  let pieces : Array[String] = [
+    "a", "-", "x", " ", "%{WORD:f", "%{NUMBER:f", "%{STATUS:f", "%{DATA:f",
+  ]
+  let mut seed = state
+  let count = seed % 4 + 1
+  let mut text = ""
+  let mut index = 0
+  while index < count {
+    seed = diff_step(seed)
+    let piece = pieces[seed % pieces.length()]
+    text = text + piece
+    if piece == "a" || piece == "-" || piece == "x" || piece == " " {
+      ()
+    } else {
+      text = text + serial.to_string() + "}"
+    }
+    index = index + 1
+  }
+  text
+}
+
+///|
+/// One deterministic input line from a fixed alphabet.
+fn diff_line(state : Int32) -> String {
+  let alphabet = "ab01- x.:"
+  let chars : Array[Char] = []
+  for c in alphabet {
+    chars.push(c)
+  }
+  let mut seed = state
+  let length = seed % 9
+  let sb : StringBuilder = StringBuilder()
+  let mut index = 0
+  while index < length {
+    seed = diff_step(seed)
+    sb.write_char(chars[seed % chars.length()])
+    index = index + 1
+  }
+  sb.to_string()
+}
+
+///|
+/// Check one compiled program against one line and return whether it matched.
+fn diff_check(program : @compile.Program, line : String) -> Bool raise {
+  let report = @src.analyze(program)
+  let resolved = @src.analyze_for(program, line.length())
+  match @src.match_line(program, line) {
+    Err(_) => false
+    Ok(fields) => {
+      let width = fields.matched_length()
+      assert_true(report.min_chars() <= width)
+      match report.max_chars() {
+        Some(high) => assert_true(width <= high)
+        None => assert_true(width <= line.length())
+      }
+      match resolved.max_chars() {
+        Some(high) => assert_true(width <= high)
+        None => abort("an input-aware analysis must resolve the maximum")
+      }
+      let mut slot = 0
+      while slot < @src.field_total(fields) {
+        let name = @src.field_name(fields, slot)
+        match @src.field_value(fields, name) {
+          Some(value) => {
+            match report.field_bound(slot) {
+              Some(bound) => assert_true(value.length() <= bound)
+              None => ()
+            }
+            match resolved.field_bound(slot) {
+              Some(bound) => assert_true(value.length() <= bound)
+              None => ()
+            }
+          }
+          None => ()
+        }
+        slot = slot + 1
+      }
+      match report.structure_steps() {
+        Some(budget) => assert_true(fields.steps_used() <= budget * 8 + 16)
+        None => ()
+      }
+      true
+    }
+  }
+}
+
+///|
+/// Differential property: for random patterns and inputs, the static bounds must
+/// contain every real match, the input-aware field bound must contain the field
+/// text, and the static step count must be the right order of magnitude.
+test "analysis bounds contain real matches on generated input" {
+  let mut seed = 17
+  let mut cases = 0
+  let mut matched = 0
+  while cases < 120 {
+    seed = diff_step(seed)
+    let pattern = diff_pattern(seed, cases)
+    let line = diff_line(seed + cases)
+    cases = cases + 1
+    match @src.compile_builtin(pattern) {
+      Err(_) => ()
+      Ok(program) => {
+        let candidates : Array[String] = [
+          line, "a", "ab", "a-b", "a 01", "01", "-1", "x", " ", "404", "abc def",
+        ]
+        for candidate in candidates {
+          if diff_check(program, candidate) {
+            matched = matched + 1
+          }
+        }
+      }
+    }
+  }
+  assert_true(cases >= 120)
+  assert_true(matched > 0)
+}
+
+///|
 /// A single repetition over a long line still finds its stop, which was the case
 /// the branch ceiling was first written for.
 test "a long line with one repetition still matches" {

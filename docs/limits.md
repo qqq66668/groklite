@@ -60,17 +60,83 @@ would match nothing and everything respectively while looking deliberate.
   re-keys the result.
 - A line that fails to match returns an error, never a partial map. There is no
   best-effort mode.
+- `match_line` is whole-line by default, equivalent to an implicit `^...$`. The
+  explicit `match_prefix` entry point returns the longest prefix instead, and its
+  field table reports `matched_length`. Whole-line matching is not a separate
+  pattern transform: the compiled instruction tree stays unchanged, so `analyze`
+  sees the same tree the engine runs.
+- A declared field is not necessarily present in a given match. `%{NAME:field}` is
+  required; `%{NAME:field?}` is optional and is skipped when the rule does not
+  match at that position (a zero-or-one repetition). `Fields::get` returns `None`
+  for an absent field and `Some("")` for a present but empty capture.
+  `Fields::absent_fields` lists the declared fields the chosen path skipped, and
+  `Fields::has` reports participation rather than declaration. A required field
+  that is missing on every complete path makes the match fail.
+- A caller that wants to accept only a complete format asserts
+  `absent_fields().length() == 0`; a caller that wants optional fields to be
+  reported rather than silently treated as empty reads the same list.
+
+## Anchoring, prefixes and optional fields
+
+- The default entry point cannot accept a prefix as a full line. This is what
+  stops a pattern whose trailing `.*` can match the empty string from "parsing"
+  every line by leaving the tail empty. A caller that really wants a prefix asks
+  for it with `match_prefix`, which is a separate call rather than a flag on the
+  default one.
+- The optional marker belongs to the field, not to the rule body: `%{QS:q?}` may
+  skip the whole quoted-string reference. A `?` inside a rule body is still the
+  regex quantifier (`a?`), and the two are parsed by different parsers.
+- An optional field that was skipped is absent, not empty. It is not put in the
+  field table's present set, `get` returns `None`, and `absent_fields` names it.
+  A present capture of the empty string remains `Some("")`; the two cases are
+  deliberately different because a log format often treats "field missing" and
+  "field present but blank" differently.
+
+## Static analysis
+
+- **Analysis is a necessary but not a sufficient condition.** `analyze` computes
+  width, step and field bounds and reports five structural findings. A pattern can
+  pass every bound and every finding and still reject a particular line: the
+  bounds describe what is possible, not what this input does, and a pattern can be
+  satisfiable in principle while the line's actual characters do not arrange
+  themselves into a match. Never treat a clean `analyze` report as proof that a
+  line will match.
+- `analyze_for(program, input_length)` resolves an unbounded maximum against a
+  concrete input length and subtracts what the rest of a sequence must still
+  consume from a field's bound. It is still a necessary-condition report: the
+  actual line can be shorter than the maximum and can fail for character reasons
+  the width algebra cannot see.
+- `structure_steps` and `Fields::steps_used` are the same quantity: every
+  instruction visit costs one, counted by the shared `instr_step_cost` function.
+  `structure_steps` is the static count for the whole tree; a backtracking search
+  can visit a node more than once, so a measured run is bounded by, not equal to,
+  the static figure when branches multiply.
+- The findings are warnings in the default `compile`. `compile_strict` /
+  `compile_builtin_strict` turn any finding into a `StaticIssues` compile error.
+  Strict mode is opt-in because a pattern that is merely expensive is still a
+  pattern existing callers may rely on.
 
 ## Performance
 
 - A single pass is bounded by a step budget, not by wall-clock time. Exhaustion is
   an error, not a hang and not a partial result.
 - A second, separate limit bounds how many partial matches are kept at once. It is
-  derived from the line length and the number of branches that feed the set, not
-  a fixed constant, so a single repetition over a long line is never truncated
-  and an alternation of nullable branches keeps every branch. When it is hit the
-  match fails with a branch-overflow error, which is distinct from a step-budget
-  error: the answer is unknown, and raising the budget cannot help.
+  derived per construct: the number of source branches times the largest number of
+  stops one source can produce, multiplied with a division guard so the 32-bit
+  product saturates instead of wrapping negative. The old fixed "line length times
+  top-level branch count" still underestimated a nested alternation whose branches
+  each produced several stops, and the branch that could finish the line was
+  dropped with the tail. When the ceiling is hit the match returns
+  `BranchOverflow(keep, drop, failure)`, not `NoMatch`: the answer is unknown, the
+  error carries how many branches were kept and dropped, and a caller can raise the
+  branch ceiling with `match_line_with_limits` and retry. This is distinct from a
+  step-budget error, where raising the branch ceiling cannot help.
+- A step-budget error and a branch-overflow error are never collapsed into a
+  "does not match" result. `MatchError::is_incomplete` tells the unknown-answer
+  case apart, and `MatchError::branch_counts` exposes the kept/dropped counts.
+- To shorten the default budget for one call, pass an explicit step limit; to
+  shorten or lengthen the branch ceiling, pass the fourth argument of
+  `match_line_with_limits`. A ceiling of zero or less means "use the derived one".
 - A step limit must be positive. Zero or a negative number is rejected as an
   argument rather than reported as an exhausted budget, because telling a caller to
   raise a limit that is already invalid sends them the wrong way.
@@ -84,8 +150,9 @@ would match nothing and everything respectively while looking deliberate.
   delete the hint when migrating a pattern from logstash-patterns-core.
 - A repetition whose body consumes no characters is not repeated, so a starred empty
   group cannot loop forever.
-- Matching is whole-line. A pattern that matches only a prefix reports no match; a
-  caller that wants a prefix match anchors the pattern itself.
+- Matching is whole-line by default. A pattern that matches only a prefix reports
+  no match; a caller that wants a prefix match calls `match_prefix`, which returns
+  the longest prefix and its `matched_length`.
 - No throughput figure is published. A number would describe one machine and one
   backend, while this repository tests several targets rather than one measurement
   host, so a figure in this file could not be reproduced from the repository.
@@ -146,9 +213,12 @@ would match nothing and everything respectively while looking deliberate.
 - A field is read as a signed 32-bit integer. A magnitude that does not fit is
   reported, never wrapped; wrapping would let an out-of-range value satisfy a
   range check.
-- `structure_steps` counts instruction visits in the compiled tree. A backtracking
-  search can visit more instructions than the tree contains, so the number compares
-  patterns and is not a budget for the engine.
+- `structure_steps` counts instruction visits in the compiled tree with the same
+  per-visit cost the engine spends (`instr_step_cost`). A backtracking search can
+  visit more instructions than the tree contains, so the number compares patterns
+  and is not a budget for the engine; for a bounded pattern the measured
+  `Fields::steps_used` is the same order of magnitude, not necessarily the same
+  number.
 - Stream assembly holds one record in memory at a time. A record that never ends
   (no blank line, no new header) grows without bound; that is the caller's input,
   not a library limit.

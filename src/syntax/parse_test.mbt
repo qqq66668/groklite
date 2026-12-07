@@ -35,6 +35,28 @@ test "reference without a field" {
 }
 
 ///|
+test "a trailing question mark marks a field optional" {
+  let pattern = expect_pattern("%{WORD:word?}")
+  assert_eq(@syntax.render_pattern(pattern), "ref(WORD:word?)")
+  match pattern.segment_at(0) {
+    Ref(reference) => {
+      assert_eq(reference.ref_field(), Some("word"))
+      assert_true(reference.ref_optional())
+    }
+    Literal(_) => abort("expected a reference")
+  }
+}
+
+///|
+test "only the closing brace may follow an optional marker" {
+  let error = expect_error("%{WORD:word?x}")
+  assert_eq(
+    @syntax.describe_error(error),
+    "pattern error at offset 12: field name contains a character outside A-Z a-z 0-9 _\n  %{WORD:word?x}\n              ^",
+  )
+}
+
+///|
 test "literals and references keep their order" {
   let pattern = expect_pattern("from %{IP:client} took %{NUMBER:ms}ms")
   assert_eq(pattern.segment_count(), 5)

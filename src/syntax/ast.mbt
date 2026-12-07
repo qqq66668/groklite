@@ -11,9 +11,14 @@ pub enum Segment {
 
 ///|
 /// A reference to a named rule, written `%{NAME}` or `%{NAME:field}`.
+///
+/// A field is required by default. Writing `%{NAME:field?}` marks it optional:
+/// the reference may be skipped when the rule does not match here, and the field
+/// table then reports the field as absent rather than as an empty value.
 pub struct PatternRef {
   name : String
   field : String?
+  optional : Bool
 }
 
 ///|

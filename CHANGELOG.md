@@ -5,6 +5,40 @@ version is cut.
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-07
+
+- Engine: the branch ceiling is now derived from the number of source branches
+  times the largest number of stops one source can produce, not from the
+  top-level branch count times the line length. A nested alternation whose
+  earlier branches exploded into many stops no longer drops the later branch that
+  answers the line. The product uses a division guard and saturates instead of
+  wrapping negative.
+- Engine: `BranchOverflow` carries the kept and dropped counts, and
+  `match_line_with_limits` accepts a caller branch ceiling so a truncated search
+  can be retried with a larger one. `MatchError::is_incomplete` separates "the
+  answer is unknown" from "the line does not match"; a truncation is never
+  reported as `NoMatch`.
+- Engine: `match_line` is explicitly whole-line, equivalent to an implicit
+  `^...$`; `match_prefix` is the separate opt-in prefix entry point and reports
+  `matched_length`.
+- Grammar: `%{NAME:field?}` marks a field optional (a zero-or-one capture).
+  A plain field stays required. `Fields` distinguishes an absent field (`None`)
+  from a present empty capture (`Some("")`), `absent_fields` lists the fields the
+  chosen path skipped, and a required field missing from a complete path rejects
+  that path.
+- Analysis: width and step semantics now live in one shared
+  `src/compile/semantics.mbt`; `analyze` and the engine both call it, so
+  `structure_steps` counts the same per-visit cost the engine spends.
+  `analyze_for` resolves an unbounded maximum against a concrete input length and
+  subtracts the suffix a sequence must still consume from a field bound.
+- Compile: `compile_strict` / `compile_builtin_strict` turn any analysis finding
+  into a `StaticIssues` error; the default `compile` stays lenient.
+- Docs: `docs/limits.md` states that analysis is a necessary but not sufficient
+  condition and documents optional fields, anchoring and the retryable branch
+  overflow.
+- Tests: regression reproductions for all three defects, plus a deterministic
+  differential property test over generated patterns and inputs.
+
 ## 0.1.11 - 2026-11-30
 
 - Engine: the branch ceiling no longer wraps. It multiplies the line length by the

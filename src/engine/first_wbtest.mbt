@@ -75,8 +75,9 @@ test "the branch ceiling never wraps negative" {
     index = index + 1
   }
   let width = 100000
-  assert_true(input.length() + 1 > 2147483646 / width)
-  let ceiling = branch_limit(input, width)
+  let per_source = input.length() + 1
+  assert_true(width > 2147483646 / per_source)
+  let ceiling = branch_capacity(width, per_source)
   assert_true(ceiling > 0)
   assert_eq(ceiling, 2147483647)
 }
@@ -87,7 +88,8 @@ test "the branch ceiling is exact when it fits" {
   let input : Array[Char] = []
   input.push('a')
   input.push('b')
-  assert_eq(branch_limit(input, 0), 1)
-  assert_eq(branch_limit(input, 1), 4)
-  assert_eq(branch_limit(input, 10), 31)
+  let stops = input.length() + 1
+  assert_eq(branch_capacity(0, stops), 1)
+  assert_eq(branch_capacity(1, stops), 4)
+  assert_eq(branch_capacity(10, stops), 31)
 }

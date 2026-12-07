@@ -41,6 +41,27 @@ test "a named reference becomes a numbered capture" {
 }
 
 ///|
+test "an optional reference compiles to a zero-or-one capture" {
+  let registry = @registry.empty()
+  registry.add("A", "a")
+  let program = expect_compile(registry, "x%{A:first?}y")
+  assert_eq(program.field_count(), 1)
+  assert_true(program.is_optional_field(0))
+  assert_eq(
+    render_program(program),
+    "seq(ch(x) rep(0,1,cap(0,ch(a))) ch(y)) fields=[first]",
+  )
+}
+
+///|
+test "a required reference is not optional" {
+  let registry = @registry.empty()
+  registry.add("A", "a")
+  let program = expect_compile(registry, "%{A:first}")
+  assert_false(program.is_optional_field(0))
+}
+
+///|
 test "two fields are numbered in pattern order" {
   let registry = @registry.empty()
   registry.add("A", "a")

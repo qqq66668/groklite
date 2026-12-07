@@ -23,3 +23,12 @@ pub fn PatternRef::ref_name(self : PatternRef) -> String {
 pub fn PatternRef::ref_field(self : PatternRef) -> String? {
   self.field
 }
+
+///|
+/// Whether the field a reference carries may be absent from a match.
+///
+/// Only an explicit trailing `?` on the field name makes it optional; a plain
+/// field is required, which is the safe default for a log format.
+pub fn PatternRef::ref_optional(self : PatternRef) -> Bool {
+  self.optional
+}

@@ -57,6 +57,22 @@ test "an unknown rule is a compile error" {
 }
 
 ///|
+/// Strict compilation is wired through the built-in facade as well.
+test "strict builtin compilation refuses a flagged pattern" {
+  match @src.compile_builtin_strict("%{DATA:a}x") {
+    Ok(_) => abort("a flagged pattern compiled in strict mode")
+    Err(_) => ()
+  }
+  match @src.compile_builtin_strict("%{WORD:a}") {
+    Ok(_) => ()
+    Err(error) =>
+      abort(
+        "a clean pattern was refused: " + @src.describe_compile_error(error),
+      )
+  }
+}
+
+///|
 /// An oversized line is answered with a result, never with a crash.
 test "an oversized line is answered without a panic" {
   let sb : StringBuilder = StringBuilder()
