@@ -5,6 +5,19 @@ version is cut.
 
 ## Unreleased
 
+- Tests: four named regression checks now stand on their own -- all eight contract
+  violation kinds in one pass, all five static-analysis defect classes, a value
+  beyond 32 bits rejected instead of wrapped, and BOM/trailing-CR normalisation.
+  The suite is 163 tests.
+- Benchmarks: every stage prints its iteration count next to the accumulated
+  metric, so `ops=0` on a clean sample reads as "nothing found", not "stage did
+  not run".
+- CI: a job summary records the toolchain, per-target test summaries, all three
+  example outputs and all seven benchmark stages, and a new step compares the
+  example stdout with the fenced blocks in `README.md`.
+- Docs: the README names the current release, pins `moon add` output to 0.2.1,
+  and documents the third example's output.
+
 ## 0.2.1 - 2026-12-07
 
 - Examples: `nginx_to_json` now holds its fields to a contract, so the access-log

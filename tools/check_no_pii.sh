@@ -11,6 +11,14 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# The gate reads tracked content through git, which is what continuous
+# integration checks out. An unpacked release tarball has no metadata, so say
+# that instead of printing a git error and reporting a vacuous pass.
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo 'hygiene: skipped (no git metadata; run from a clone to scan tracked files)'
+    exit 0
+fi
+
 status=0
 
 scan() {

@@ -1,5 +1,7 @@
 # groklite
 
+**Current release: 0.2.1** — https://mooncakes.io/qqq66668/groklite
+
 > 中文一句话：把非结构化日志行按 grok 风格模式拆成命名字段，纯计算、无 IO、多目标可用。
 
 A log line arrives as text and is wanted as strings keyed by name. Somewhere between
@@ -36,7 +38,7 @@ moon add qqq66668/groklite
 Check the version the install landed on:
 
 ```
-grep groklite moon.mod        # import { "qqq66668/groklite@0.1.8" }
+grep groklite moon.mod        # import { "qqq66668/groklite@0.2.1" }
 ```
 
 `moon add` records an exact version, and it refreshes the registry index first.
@@ -49,7 +51,7 @@ To find out whether the pinned version is behind, ask the registry directly:
 
 ```
 MOON_REGISTRY_API=1 moon update
-# qqq66668/groklite@0.1.8: latest 0.1.8
+# qqq66668/groklite@0.2.1: latest 0.2.1
 ```
 
 This mode queries the registry over its API instead of cloning the index, so it
@@ -149,7 +151,7 @@ Nine capabilities, each covered by tests and exercised by the examples:
 9. A truncated search is reported as `BranchOverflow` with kept and dropped counts,
    never as a miss; `match_line_with_limits` can raise the branch ceiling and retry.
 
-159 tests cover those paths: unit tests beside each package, a corpus table that
+163 tests cover those paths: unit tests beside each package, a corpus table that
 drives the public facade, a deterministic differential property test, and the two
 examples continuous integration executes.
 
@@ -203,6 +205,29 @@ msg=panic
 
 Both examples run in continuous integration.
 
+## The whole pipeline in one run
+
+`examples/record_pipeline` walks the four stages on one input: assemble, analyse,
+match, validate. It prints the records the indented stack frame joins, the static
+bounds, and the contract violation an out-of-range `ms` produces:
+
+```
+moon run examples/record_pipeline
+```
+
+```
+records=2
+record 1 lines=2 first=1
+record 2 lines=1 first=4
+bounds min=5 max=unbounded issues=0
+record 1 match=failed
+record 2 fields level=WARN event=slow_query ms=1500
+record 2 violation field ms is out of range 0..1000: 1500
+```
+
+Continuous integration runs this example too, and `tools/check_example_output.sh`
+compares all three printed blocks above with the programs' actual stdout.
+
 ## Provenance
 
 The pattern syntax follows grok, the form Logstash popularised: a rule name in braces,
@@ -226,11 +251,14 @@ moon check --deny-warn
 moon test
 moon run examples/nginx_to_json
 moon run examples/syslog_to_json
+moon run examples/record_pipeline
+bash tools/check_example_output.sh
 bash tools/check_no_pii.sh
 ```
 
-Continuous integration runs the same five steps and then the suite again on each target in the matrix, so a claim that drifts away from the
-code fails the build instead of aging quietly in this file.
+Continuous integration runs those steps, compares the three example outputs with the
+blocks above, and then runs the suite again on each target in the matrix, so a claim
+that drifts away from the code fails the build instead of aging quietly in this file.
 ## Beyond matching
 
 Matching is one stage of a pipeline; the module ships the stages around it too.

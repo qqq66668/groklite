@@ -56,7 +56,10 @@ fn main {
                 Some(text) => text
                 None => ""
               }
-              parts = parts + name + "=" + value + " "
+              if i > 0 {
+                parts = parts + " "
+              }
+              parts = parts + name + "=" + value
               i = i + 1
             }
             println("record " + (r + 1).to_string() + " fields " + parts)

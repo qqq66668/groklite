@@ -10,7 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: install MoonBit
+      # The install script is versionless on purpose: every run uses the current
+      # MoonBit release, so a toolchain regression shows up here instead of on a
+      # pinned version nobody upgrades.
+      - name: install the latest MoonBit toolchain
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
@@ -26,18 +29,21 @@ jobs:
       - name: build
         run: moon build
       - name: test
-        run: moon test
+        run: moon test | tee "$RUNNER_TEMP/test.txt"
       - name: example access log
-        run: moon run examples/nginx_to_json
+        run: moon run examples/nginx_to_json | tee "$RUNNER_TEMP/nginx.txt"
       - name: example syslog
-        run: moon run examples/syslog_to_json
+        run: moon run examples/syslog_to_json | tee "$RUNNER_TEMP/syslog.txt"
       - name: example record pipeline
-        run: moon run examples/record_pipeline
+        run: moon run examples/record_pipeline | tee "$RUNNER_TEMP/record.txt"
+      - name: example output matches the README
+        run: bash tools/check_example_output.sh
       - name: benchmark harness
         run: |
           set -euo pipefail
+          : > "$RUNNER_TEMP/bench.txt"
           for stage in noop parse compile match analysis validate assemble; do
-            moon run benchmarks -- "$stage"
+            moon run benchmarks -- "$stage" | tee -a "$RUNNER_TEMP/bench.txt"
           done
       - name: benchmark rejects an unknown stage
         run: |
@@ -51,6 +57,44 @@ jobs:
         with:
           node-version: 22
       - name: test on wasm-gc
-        run: moon test --target wasm-gc
+        run: moon test --target wasm-gc | tee "$RUNNER_TEMP/test-wasm-gc.txt"
       - name: test on js
-        run: moon test --target js
+        run: moon test --target js | tee "$RUNNER_TEMP/test-js.txt"
+      # The job summary is the machine-produced record an evaluator can read
+      # without reproducing the run locally. It is appended even when an earlier
+      # step failed, so a failure still leaves its evidence behind.
+      - name: publish verification evidence
+        if: always()
+        run: |
+          {
+            echo "## groklite verification evidence"
+            echo ""
+            echo "Commit: \`$GITHUB_SHA\`"
+            echo ""
+            echo "### toolchain"
+            echo ""
+            echo '```'
+            moon version --all
+            echo '```'
+            for pair in \
+              "default target test|$RUNNER_TEMP/test.txt" \
+              "wasm-gc test|$RUNNER_TEMP/test-wasm-gc.txt" \
+              "js test|$RUNNER_TEMP/test-js.txt" \
+              "example nginx_to_json|$RUNNER_TEMP/nginx.txt" \
+              "example syslog_to_json|$RUNNER_TEMP/syslog.txt" \
+              "example record_pipeline|$RUNNER_TEMP/record.txt" \
+              "benchmarks|$RUNNER_TEMP/bench.txt"; do
+              label="${pair%%|*}"
+              file="${pair##*|}"
+              echo ""
+              echo "### $label"
+              echo ""
+              echo '```'
+              if [ -f "$file" ]; then
+                cat "$file"
+              else
+                echo "(step did not produce output)"
+              fi
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

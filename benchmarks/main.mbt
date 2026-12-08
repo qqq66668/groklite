@@ -16,7 +16,12 @@ fn bench_parse(iterations : Int32) -> Unit {
     }
     index = index + 1
   }
-  println("stage parse ops=" + ok.to_string())
+  println(
+    "stage parse ops=" +
+    ok.to_string() +
+    " iterations=" +
+    iterations.to_string(),
+  )
 }
 
 ///|
@@ -30,7 +35,12 @@ fn bench_compile(iterations : Int32) -> Unit {
     }
     index = index + 1
   }
-  println("stage compile ops=" + ok.to_string())
+  println(
+    "stage compile ops=" +
+    ok.to_string() +
+    " iterations=" +
+    iterations.to_string(),
+  )
 }
 
 ///|
@@ -49,7 +59,12 @@ fn bench_match(iterations : Int32) -> Unit {
     }
     index = index + 1
   }
-  println("stage match ops=" + ok.to_string())
+  println(
+    "stage match ops=" +
+    ok.to_string() +
+    " iterations=" +
+    iterations.to_string(),
+  )
 }
 
 ///|
@@ -65,7 +80,12 @@ fn bench_analysis(iterations : Int32) -> Unit {
     total = total + @src.analyze(program).issue_count()
     index = index + 1
   }
-  println("stage analysis ops=" + total.to_string())
+  println(
+    "stage analysis ops=" +
+    total.to_string() +
+    " iterations=" +
+    iterations.to_string(),
+  )
 }
 
 ///|
@@ -89,7 +109,12 @@ fn bench_validate(iterations : Int32) -> Unit {
     total = total + @src.validate(fields, spec).length()
     index = index + 1
   }
-  println("stage validate ops=" + total.to_string())
+  println(
+    "stage validate ops=" +
+    total.to_string() +
+    " iterations=" +
+    iterations.to_string(),
+  )
 }
 
 ///|
@@ -107,7 +132,12 @@ fn bench_assemble(pairs : Int32, iterations : Int32) -> Unit {
     total = total + @src.assemble(@src.assembler(), lines).length()
     index = index + 1
   }
-  println("stage assemble ops=" + total.to_string())
+  println(
+    "stage assemble ops=" +
+    total.to_string() +
+    " iterations=" +
+    iterations.to_string(),
+  )
 }
 
 ///|

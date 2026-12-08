@@ -701,6 +701,160 @@ test "analysis bounds contain real matches on generated input" {
 }
 
 ///|
+/// The contract reports every one of its eight violation kinds in a single
+/// validation pass, each on its own field.
+test "contract reports all eight violation kinds" {
+  let pattern = "%{NOTSPACE:word};%{NOTSPACE:num};%{NOTSPACE:huge};%{NOTSPACE:mid};%{NOTSPACE:enumv};%{NOTSPACE:long};%{NOTSPACE:big};%{NOTSPACE:small}"
+  let program = match @src.compile_builtin(pattern) {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let fields = match
+    @src.match_line(program, "abc;notnum;2147483648;300;XYZ;abcdefgh;5;10") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+  let spec = @src.contract()
+  spec.require("missing")
+  spec.min_length("word", 5)
+  spec.is_integer("num")
+  spec.between("mid", 100, 200)
+  spec.between("huge", 0, 100)
+  spec.one_of("enumv", ["A", "B"])
+  spec.max_length("long", 4)
+  spec.greater_or_equal("big", "small")
+  let problems = @src.validate(fields, spec)
+  assert_eq(problems.length(), 8)
+  assert_eq(
+    @src.describe_violation(problems[0]),
+    "field missing is not declared by the pattern",
+  )
+  assert_eq(
+    @src.describe_violation(problems[1]),
+    "field word is shorter than 5: abc",
+  )
+  assert_eq(
+    @src.describe_violation(problems[2]),
+    "field num is not an integer: notnum",
+  )
+  assert_eq(
+    @src.describe_violation(problems[3]),
+    "field mid is out of range 100..200: 300",
+  )
+  assert_eq(
+    @src.describe_violation(problems[4]),
+    "field huge does not fit a 32-bit integer: 2147483648",
+  )
+  assert_eq(
+    @src.describe_violation(problems[5]),
+    "field enumv is not one of the allowed values: XYZ",
+  )
+  assert_eq(
+    @src.describe_violation(problems[6]),
+    "field long is longer than 4: abcdefgh",
+  )
+  assert_eq(
+    @src.describe_violation(problems[7]),
+    "field big (5) must be at least field small (10)",
+  )
+}
+
+///|
+/// The static analysis names every one of its five defect classes, one pattern
+/// each, so a report that silently drops a class fails here.
+test "analysis reports all five defect classes" {
+  let registry = @src.builtin_registry()
+  registry.add("LOOP", "(?:a?)*")
+  registry.add("BADEND", "a$b")
+  registry.add("BADSTART", "a^b")
+  registry.add("DUP", "(?:ab|ab)")
+  let cases : Array[(String, String)] = [
+    ("%{LOOP:v}", "unbounded repetition over a body that can match nothing"),
+    (
+      "%{BADEND:v}", "end anchor at index 1 is followed by a consuming instruction",
+    ),
+    ("%{BADSTART:v}", "start anchor at index 1 follows a consuming instruction"),
+    ("%{DUP:v}", "alternation branch 1 repeats an earlier branch"),
+    (
+      "%{DATA:d}x", "instruction 0 is an unbounded repetition that can consume anything and is followed by a literal; every stop is tried before the tail can match",
+    ),
+  ]
+  let seen : Array[String] = []
+  for entry in cases {
+    let program = match @src.compile(registry, entry.0) {
+      Ok(ready) => ready
+      Err(error) => abort(@src.describe_compile_error(error))
+    }
+    let report = @src.analyze(program)
+    assert_eq(report.issue_count(), 1)
+    let text = @src.describe_issue(report.issue_at(0))
+    assert_eq(text, entry.1)
+    seen.push(text)
+  }
+  assert_eq(seen.length(), 5)
+}
+
+///|
+/// A magnitude beyond 32 bits is reported, not wrapped into a small integer that
+/// would then satisfy a range check. 4294967306 is 2^32 + 10, which used to
+/// satisfy `0..100` after wrapping.
+test "a contract rejects a value beyond 32 bits instead of wrapping" {
+  let program = match @src.compile_builtin("%{NOTSPACE:v}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let fields = match @src.match_line(program, "4294967306") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+  let spec = @src.contract()
+  spec.between("v", 0, 100)
+  let problems = @src.validate(fields, spec)
+  assert_eq(problems.length(), 1)
+  assert_eq(
+    @src.describe_violation(problems[0]),
+    "field v does not fit a 32-bit integer: 4294967306",
+  )
+  // The signed 32-bit minimum is a legal value, not an overflow.
+  let least = -2147483647 - 1
+  let smallest = match @src.match_line(program, "-2147483648") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+  let wide = @src.contract()
+  wide.between("v", least, 2147483647)
+  assert_eq(@src.validate(smallest, wide).length(), 0)
+}
+
+///|
+/// A leading byte-order mark and one trailing carriage return belong to the
+/// transport, not to the line. A second carriage return or an inner BOM stays
+/// content, so the normalisation cannot quietly eat real text.
+test "a leading BOM and a trailing CR are normalised away" {
+  let program = match @src.compile_builtin("%{WORD:w}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  match @src.match_line(program, "\u{FEFF}abc\u{D}") {
+    Ok(fields) => {
+      assert_eq(@src.field_value(fields, "w"), Some("abc"))
+      assert_eq(@src.matched_length(fields), 3)
+    }
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+  // Only one trailing CR is stripped; a second one is content and fails.
+  match @src.match_line(program, "abc\u{D}\u{D}") {
+    Ok(_) => abort("two carriage returns must leave one in the line")
+    Err(_) => ()
+  }
+  // A BOM in the middle is content, not a prefix marker.
+  match @src.match_line(program, "a\u{FEFF}bc") {
+    Ok(_) => abort("an inner byte-order mark must stay content")
+    Err(_) => ()
+  }
+}
+
+///|
 /// A single repetition over a long line still finds its stop, which was the case
 /// the branch ceiling was first written for.
 test "a long line with one repetition still matches" {
