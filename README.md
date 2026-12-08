@@ -1,6 +1,6 @@
 # groklite
 
-**Current release: 0.2.1** — https://mooncakes.io/qqq66668/groklite
+> Current release: 0.2.2 · 168 tests · 60 commits — https://mooncakes.io/qqq66668/groklite
 
 > 中文一句话：把非结构化日志行按 grok 风格模式拆成命名字段，纯计算、无 IO、多目标可用。
 
@@ -38,7 +38,7 @@ moon add qqq66668/groklite
 Check the version the install landed on:
 
 ```
-grep groklite moon.mod        # import { "qqq66668/groklite@0.2.1" }
+grep groklite moon.mod        # import { "qqq66668/groklite@0.2.2" }
 ```
 
 `moon add` records an exact version, and it refreshes the registry index first.
@@ -51,7 +51,7 @@ To find out whether the pinned version is behind, ask the registry directly:
 
 ```
 MOON_REGISTRY_API=1 moon update
-# qqq66668/groklite@0.2.1: latest 0.2.1
+# qqq66668/groklite@0.2.2: latest 0.2.2
 ```
 
 This mode queries the registry over its API instead of cloning the index, so it
@@ -151,8 +151,8 @@ Nine capabilities, each covered by tests and exercised by the examples:
 9. A truncated search is reported as `BranchOverflow` with kept and dropped counts,
    never as a miss; `match_line_with_limits` can raise the branch ceiling and retry.
 
-163 tests cover those paths: unit tests beside each package, a corpus table that
-drives the public facade, a deterministic differential property test, and the two
+168 tests cover those paths: unit tests beside each package, a corpus table that
+drives the public facade, a deterministic differential property test, and the three
 examples continuous integration executes.
 
 ## Run the example
@@ -242,7 +242,7 @@ No code and no pattern body is copied from that collection. Every rule here is w
 in this repository, restricted to the grammar in `docs/limits.md`, and exercised by a row
 in `src/corpus_test.mbt`. What is shared is the vocabulary, not the implementation; where
 this library refuses a construct that collection relies on, `docs/limits.md` records the
-refusal.
+refusal. The attribution and the no-NOTICE statement are in `THIRD_PARTY_NOTICES.md`.
 
 ## Verify the claims
 
@@ -302,7 +302,7 @@ pattern carries a corpus line; anything else is not shipped.
 
 ## Licence
 
-Apache-2.0. See `LICENSE`.
+Apache-2.0. See `LICENSE`; third-party attribution is in `THIRD_PARTY_NOTICES.md`.
 ## Built-in rules
 
 42 rules ship with the library. Bodies live in `src/registry/builtin.mbt` and every

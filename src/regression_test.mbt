@@ -875,3 +875,216 @@ test "a long line with one repetition still matches" {
     Err(error) => abort(@src.describe_compile_error(error))
   }
 }
+
+///|
+/// The curated registry is exactly the 42 rules the application promises; a
+/// rule silently added or dropped changes this count.
+test "the builtin registry ships 42 rules" {
+  assert_eq(@src.builtin_registry().size(), 42)
+}
+
+///|
+/// An optional field is genuinely optional: it may be absent, the absence is
+/// reported, and its value is none rather than an empty string.
+test "an optional field may be absent and is reported as absent" {
+  let program = match @src.compile_builtin("x%{IP:ip?}y") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  match @src.match_line(program, "xy") {
+    Ok(fields) => {
+      assert_eq(@src.field_value(fields, "ip"), None)
+      assert_eq(@src.absent_fields(fields).length(), 1)
+      assert_eq(@src.absent_fields(fields)[0], "ip")
+    }
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+  match @src.match_line(program, "x1.2.3.4y") {
+    Ok(fields) => {
+      assert_eq(@src.field_value(fields, "ip"), Some("1.2.3.4"))
+      assert_eq(@src.absent_fields(fields).length(), 0)
+    }
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+}
+
+///|
+/// Every one of the five static-analysis findings can be triggered by a
+/// pattern whose shape is named in the assertion, so no class is dead code.
+test "each analysis finding can be triggered" {
+  let registry = @src.builtin_registry()
+  registry.add("LOOP", "(?:a?)*")
+  registry.add("BADEND", "$a")
+  registry.add("BADSTART", "a^b")
+  registry.add("DUP", "(?:ab|ab)")
+  registry.add("GREEDY", ".*x")
+
+  let loop_program = match @src.compile(registry, "%{LOOP:v}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let loop_report = @src.analyze(loop_program)
+  assert_eq(loop_report.issue_count(), 1)
+  match loop_report.issue_at(0) {
+    @compile.EmptyLoop => ()
+    _ => abort("(?:a?)* must report EmptyLoop")
+  }
+
+  let bad_end = match @src.compile(registry, "%{BADEND:v}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let bad_end_report = @src.analyze(bad_end)
+  assert_eq(bad_end_report.issue_count(), 1)
+  match bad_end_report.issue_at(0) {
+    @compile.AnchorFollowedByConsumer(_) => ()
+    _ => abort("$a must report AnchorFollowedByConsumer")
+  }
+
+  let bad_start = match @src.compile(registry, "%{BADSTART:v}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let bad_start_report = @src.analyze(bad_start)
+  assert_eq(bad_start_report.issue_count(), 1)
+  match bad_start_report.issue_at(0) {
+    @compile.AnchorStartAfterConsumer(_) => ()
+    _ => abort("a^b must report AnchorStartAfterConsumer")
+  }
+
+  let duplicate = match @src.compile(registry, "%{DUP:v}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let duplicate_report = @src.analyze(duplicate)
+  assert_eq(duplicate_report.issue_count(), 1)
+  match duplicate_report.issue_at(0) {
+    @compile.DuplicateBranch(_) => ()
+    _ => abort("(?:ab|ab) must report DuplicateBranch")
+  }
+
+  let greedy = match @src.compile(registry, "%{GREEDY:g}") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let greedy_report = @src.analyze(greedy)
+  assert_eq(greedy_report.issue_count(), 1)
+  match greedy_report.issue_at(0) {
+    @compile.GreedyPrefixBeforeLiteral(_) => ()
+    _ => abort(".*x must report GreedyPrefixBeforeLiteral")
+  }
+}
+
+///|
+/// The contract's eight violation kinds are each reachable. The three kinds
+/// added here are not integers, too long, and a failed cross-field comparison;
+/// the other five are exercised on the same field table.
+test "the contract reports every violation kind" {
+  let pattern = "%{NOTSPACE:word};%{NOTSPACE:num};%{NOTSPACE:huge};%{NOTSPACE:mid};%{NOTSPACE:enumv};%{NOTSPACE:long};%{NOTSPACE:big};%{NOTSPACE:small}"
+  let program = match @src.compile_builtin(pattern) {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let fields = match
+    @src.match_line(program, "abc;notnum;2147483648;300;XYZ;abcdefgh;5;10") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+  let spec = @src.contract()
+  spec.require("missing")
+  spec.min_length("word", 5)
+  spec.is_integer("num")
+  spec.between("mid", 100, 200)
+  spec.between("huge", 0, 100)
+  spec.one_of("enumv", ["A", "B"])
+  spec.max_length("long", 4)
+  spec.greater_or_equal("big", "small")
+  let problems = @src.validate(fields, spec)
+  assert_eq(problems.length(), 8)
+  match problems[0] {
+    @contract.UnknownField(field) => assert_eq(field, "missing")
+    _ => abort("expected UnknownField")
+  }
+  match problems[1] {
+    @contract.TooShort(field, value, least) => {
+      assert_eq(field, "word")
+      assert_eq(value, "abc")
+      assert_eq(least, 5)
+    }
+    _ => abort("expected TooShort")
+  }
+  match problems[2] {
+    @contract.NotAnInteger(field, value) => {
+      assert_eq(field, "num")
+      assert_eq(value, "notnum")
+    }
+    _ => abort("expected NotAnInteger")
+  }
+  match problems[3] {
+    @contract.OutOfRange(field, value, low, high) => {
+      assert_eq(field, "mid")
+      assert_eq(value, "300")
+      assert_eq(low, 100)
+      assert_eq(high, 200)
+    }
+    _ => abort("expected OutOfRange")
+  }
+  match problems[4] {
+    @contract.OutOfInt32(field, value) => {
+      assert_eq(field, "huge")
+      assert_eq(value, "2147483648")
+    }
+    _ => abort("expected OutOfInt32")
+  }
+  match problems[5] {
+    @contract.NotOneOf(field, value) => {
+      assert_eq(field, "enumv")
+      assert_eq(value, "XYZ")
+    }
+    _ => abort("expected NotOneOf")
+  }
+  match problems[6] {
+    @contract.TooLong(field, value, most) => {
+      assert_eq(field, "long")
+      assert_eq(value, "abcdefgh")
+      assert_eq(most, 4)
+    }
+    _ => abort("expected TooLong")
+  }
+  match problems[7] {
+    @contract.CrossFails(left, left_value, right, right_value) => {
+      assert_eq(left, "big")
+      assert_eq(left_value, "5")
+      assert_eq(right, "small")
+      assert_eq(right_value, "10")
+    }
+    _ => abort("expected CrossFails")
+  }
+}
+
+///|
+/// Structural fact, verified with grep and recorded in `docs/acceptance.md`
+/// §3.4: `instr_width`, `instr_steps` and `instr_stop_bound` are defined exactly
+/// once, in `src/compile/semantics.mbt` (lines 80, 159 and 217). `analysis.mbt`
+/// calls `instr_width` and `instr_steps`; `engine.mbt` calls `instr_step_cost`,
+/// which lives beside them. Neither file carries a second width or step formula.
+/// The assertions below pin the values those shared functions return and show
+/// the analysis tree count equals the engine's measured count for one literal.
+test "the engine and the analysis call one shared semantic implementation" {
+  let program = match @src.compile_builtin("a") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_compile_error(error))
+  }
+  let root = program.root()
+  let width = @compile.instr_width(root)
+  assert_eq(width.0, 1)
+  assert_eq(width.1, Some(1))
+  assert_eq(@compile.instr_steps(root), Some(1))
+  assert_eq(@compile.instr_stop_bound(root, 5), 1)
+  let report = @src.analyze(program)
+  let fields = match @src.match_line(program, "a") {
+    Ok(ready) => ready
+    Err(error) => abort(@src.describe_match_error(error))
+  }
+  assert_eq(report.structure_steps(), Some(@src.steps_used(fields)))
+}

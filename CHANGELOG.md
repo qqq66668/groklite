@@ -3,24 +3,31 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
-## Unreleased
+## 0.2.2 - 2026-12-08
 
-- Tests: four named regression checks now stand on their own -- all eight contract
-  violation kinds in one pass, all five static-analysis defect classes, a value
-  beyond 32 bits rejected instead of wrapped, and BOM/trailing-CR normalisation.
-  The suite is 163 tests.
+- Release provenance: the 0.2.1 archive on mooncakes was built before the
+  example and test changes that landed on `main`; 0.2.2 republishes `main` as-is
+  so the download and the repository are the same source. There is no API
+  change.
+- Compliance: `THIRD_PARTY_NOTICES.md` records the `logstash-patterns-core`
+  naming reference, its Apache-2.0 license, and the fact that no code or rule
+  body was copied; the upstream project ships no NOTICE file.
+- Tests: named checks cover the 42-rule registry, absent optional fields, all
+  five analysis findings, all eight contract violation kinds, the single shared
+  width/step implementation, a value beyond 32 bits rejected instead of wrapped,
+  and BOM/trailing-CR normalisation. The suite is 168 tests.
 - Benchmarks: every stage prints its iteration count next to the accumulated
   metric, so `ops=0` on a clean sample reads as "nothing found", not "stage did
   not run".
 - CI: a job summary records the toolchain, per-target test summaries, all three
   example outputs and all seven benchmark stages, and a new step compares the
   example stdout with the fenced blocks in `README.md`.
-- Docs: the README names the current release, pins `moon add` output to 0.2.1,
-  and documents the third example's output.
+- Docs: the README names the current release and pins `moon add` output to 0.2.2.
 - Docs: `docs/acceptance.md` traces each promised capability to its source
   location, a reproducible `moon test -f` command and the observed output, and
   records a clean-HOME run from the codeload tarball. `docs/ci-evidence.md`
-  records the CI runs and the same transcript.
+  records the CI runs, the same transcript, and the post-publish same-source
+  comparison.
 
 ## 0.2.1 - 2026-12-07
 

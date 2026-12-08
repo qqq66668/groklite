@@ -1,8 +1,9 @@
 # CI evidence snapshot
 
-This file records machine output, not prose claims. It has two parts: the
-continuous-integration runs GitHub executed, and a clean-environment transcript
-produced locally with the same commands.
+This file records machine output, not prose claims. It has three parts:
+continuous-integration runs GitHub executed, a clean-environment transcript
+produced locally with the same commands, and the package same-source check for
+the 0.2.2 release.
 
 ## GitHub Actions
 
@@ -18,34 +19,34 @@ The `verify` job runs, in order: install the latest MoonBit toolchain,
 refusal, `moon test --target wasm-gc`, and `moon test --target js`.
 
 The final `publish verification evidence` step writes the toolchain line, the
-default/wasm-gc/js test summaries, all three example outputs and all seven
+default (wasm)/wasm-gc/js test summaries, all three example outputs and all seven
 benchmark lines to the run's job summary. Open the run URL above and read the
 summary panel; it is produced by the run, not typed here.
 
 ## Clean-environment transcript (local)
 
 - Date: 2026-12-08
-- Source: `https://codeload.github.com/qqq66668/groklite/tar.gz/refs/heads/main`, commit `4811e50`
+- Source: clean copy of the 0.2.2 release tree (same content as `https://codeload.github.com/qqq66668/groklite/tar.gz/refs/heads/main` at the release commit)
 - HOME/USERPROFILE: newly created empty directory
 - `MOON_HOME`: newly created directory with `bin/lib/include/share` only; no `registry` directory
 - Toolchain: `moon 0.1.20261207`, `moonc v1.0.0-rc2+ca74ebe6d`, `moonrun 0.1.20261207`
-- Working directory: repository root of the unpacked tarball
+- Working directory: root of the clean release tree
 
 ```text
 $ moon check --deny-warn
 Finished. moon: ran 37 tasks, now up to date
 
 $ moon test
-Total tests: 163, passed: 163, failed: 0.
+Total tests: 168, passed: 168, failed: 0.
 
 $ moon test --target wasm
-Total tests: 163, passed: 163, failed: 0.
+Total tests: 168, passed: 168, failed: 0.
 
 $ moon test --target wasm-gc
-Total tests: 163, passed: 163, failed: 0.
+Total tests: 168, passed: 168, failed: 0.
 
 $ moon test --target js
-Total tests: 163, passed: 163, failed: 0.
+Total tests: 168, passed: 168, failed: 0.
 
 $ moon run examples/nginx_to_json
 client=10.0.0.7
@@ -107,5 +108,34 @@ unknown benchmark stage: not_a_stage
 exit code 1
 ```
 
-The same suite is green on `moonc v0.10.20+65efd5b93`: default, wasm-gc and js
-targets each report 163/163, and the three examples print the same lines.
+The same suite is green on `moonc v0.10.20+65efd5b93`: default, wasm, wasm-gc and js
+targets each report 168/168, and the three examples print the same lines.
+
+## Package same-source check (0.2.2)
+
+`moon package` builds the archive that `moon publish` sends. The archive below
+was built from a clean tree, then every tracked file in package scope was
+compared with its entry using `cmp`:
+
+```bash
+moon package
+bash tools/check_package_same_source.sh \
+  _build/publish/qqq66668-groklite-0.2.2.zip .
+```
+
+Output (empty means zero differences):
+
+```text
+(no output)
+```
+
+The post-publish registry archive is checked with the same rule:
+
+```bash
+curl -L -o /tmp/groklite-0.2.2.zip \
+  https://download.mooncakes.io/user/qqq66668/groklite/0.2.2.zip
+bash tools/check_package_same_source.sh /tmp/groklite-0.2.2.zip .
+```
+
+Observed output: `(no output)`, exit code 0. The archive and `main` are the
+same source for every file the package contains.

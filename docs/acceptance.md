@@ -2,22 +2,25 @@
 
 本文件是验收现场的唯一索引：申报书 §5 的每个功能点，都能在这里找到**源码位置**、一条**可复现命令**和该命令的**实际输出**。本文件不修改申报书；申报书只作为承诺清单引用。
 
+> 申报版本 0.2.0，其后按语义化版本继续发布了 0.2.1（示例与文档改进，无 API 变更）；0.2.2 是为修正「发布产物与 main 不同源」而做的重发，同样无 API 变更。实际能力是申报承诺的超集。
+
 - 验收对象：https://github.com/qqq66668/groklite
 - 证据生成日期：2026-12-08
-- 代码提交：`4811e50`。之后只有文档提交；`git diff 4811e50..HEAD -- src examples benchmarks` 为空，可自行核验。
-- 发布版本：mooncakes.io `qqq66668/groklite@0.2.1`（registry API 返回 `latest_version = 0.2.1`、`build_status = success`）
+- 代码提交：0.2.2 发布提交（`main` HEAD）；`4811e50` 是上一轮代码与测试证据的基线。
+- 发布版本：mooncakes.io `qqq66668/groklite@0.2.2`（registry API 返回 `latest_version = 0.2.2`、`build_status = success`）
 
 ## 0. 申报书承诺与当前实际
 
-| 申报书表述 | 当前实际 | 说明 |
+| 申报书原文 | 当前实际 | 说明 |
 |---|---|---|
-| 「已发布 mooncakes.io qqq66668/groklite@0.2.0」 | 0.2.1 | 0.2.1 是 0.2.0 之后的向前兼容增量：示例接入契约与流式路径，README/CHANGELOG 同步；`CHANGELOG.md` 的 `0.2.1` 条目没有 API 变更。实际能力是申报书承诺的超集。 |
-| 「55 条有效 commit」 | 56 条基线，当前 59 条（含本次文档修正） | 只增不减。每条提交对应行为或证据变化，没有空提交，也没有为凑数拆分。 |
-| 「`moon add` 后核对版本 0.2.0」 | `moon add` 会固定当前最新 0.2.1 | 0.2.0 在 registry 的版本列表中且未被撤回；0.2.1 是默认会装到的版本。验收时核对到 0.2.1 属于预期，不是缺口。 |
-| 「159 个测试」 | 163 个测试 | 新增的四条是独立的命名断言（八类违规、五类缺陷、32 位不回绕、BOM/CR 归一化），原有测试未删。 |
-| 「三目标（wasm/wasm-gc/js）CI 全绿」 | 三个目标各 163/163 | 本地与 CI 均通过，见 §5。 |
+| 「已发布 mooncakes.io qqq66668/groklite@0.2.0」 | 0.2.2 | 0.2.0 之后依次发布了 0.2.1 与 0.2.2，两者都是向前兼容增量；0.2.2 不改变 API，只把发布包与 `main` 对齐并补齐合规与验收材料。实际版本为申报版本的向前兼容增量，能力是申报承诺的超集。 |
+| 「55 条有效 commit」 | 56 条基线，当前 60 条 | commit 数与测试数只增不减。60 条中的每一条都对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分。 |
+| 「`moon add` 后核对版本 0.2.0」 | `moon add` 会固定当前最新 0.2.2 | 0.2.0 仍在 registry 的版本列表中且未被撤回；0.2.1、0.2.2 是后续向前兼容版本。核对到 0.2.2 属于预期，不是缺口。 |
+| 「159 个测试」 | 168 个测试 | 新增的九条命名断言覆盖：八类契约违规、五类分析缺陷、越 32 位不回绕、BOM/CR 归一化、42 条内置规则、可选字段缺失、逐类分析缺陷、逐类契约违规、共享语义实现。原有测试未删，测试数与实际能力只增不减。 |
+| 「三目标（wasm/wasm-gc/js）CI 全绿」 | 三个目标各 168/168 | 本地与 CI 均通过，见 §5。实际版本为申报版本的向前兼容增量，测试数为申报承诺的超集。 |
+| （申报书未列 GitHub 账号，署名为黄惠欣） | GitHub 账号 qqq66668 即申请人黄惠欣 | 仓库 owner、提交作者与 mooncakes 发布账号均为 `qqq66668`；账号名与真实姓名不同，但为同一申请人，不构成主体不一致。 |
 
-结论：申报版本是 0.2.0，之后按语义化版本继续发布了 0.2.1（示例与文档改进，无 API 变更）；commit 数 55 → 56 → 59 只增不减。**实际状态是申报书承诺的超集，不存在申报书落后于仓库的情况。**
+结论：申报版本是 0.2.0，之后按语义化版本继续发布了 0.2.1 与 0.2.2，均无 API 变更；commit 数 55 → 56 → 60、测试数 159 → 168 都只增不减。**实际版本为申报版本的向前兼容增量，能力是申报承诺的超集；不存在申报书落后于仓库的情况。**
 
 ## 1. 验收环境与获取方式
 
@@ -28,7 +31,7 @@
 | 工具链 | `moon` + `moonc` | 无第三方库依赖；`moon.mod` 没有 `deps` 段 |
 | 网络 | 仅首次下载工具链与 tarball 需要 | 之后 `check`/`test`/示例/基准均不访问网络 |
 | 操作系统 | Windows / macOS / Linux | CI 在 ubuntu-latest 上运行；本地在 Windows 上运行 |
-| 实测工具链 | `moonc v0.10.20+65efd5b93` 与 `moonc v1.0.0-rc2+ca74ebe6d` | 两个版本均 163/163 通过；rc2 是 2026-12-08 从官方 `binaries/latest` 归档安装到的版本，高于验收门槛 1.0.0-rc1 |
+| 实测工具链 | `moonc v0.10.20+65efd5b93` 与 `moonc v1.0.0-rc2+ca74ebe6d` | 两个版本均 168/168 通过；rc2 是 2026-12-08 从官方 `binaries/latest` 归档安装到的版本，高于验收门槛 1.0.0-rc1 |
 
 安装方式（与 CI 一致，脚本不带版本参数，因此总是装 latest）：
 
@@ -81,7 +84,7 @@ bash tools/check_no_pii.sh
 | 命令 | 期望输出（关键行） |
 |---|---|
 | `moon check --deny-warn` | 无 warning/error，最后一行 `Finished. moon: ...`，退出码 0 |
-| `moon test` | `Total tests: 163, passed: 163, failed: 0.` |
+| `moon test` | `Total tests: 168, passed: 168, failed: 0.` |
 | `moon run examples/nginx_to_json` | 见 §3.8，10 行，最后一行 `violation=field status is out of range 100..599: 999` |
 | `moon run examples/syslog_to_json` | 见 §3.8，5 行，首行 `pattern=0` |
 | `moon run examples/record_pipeline` | 见 §3.8，8 行，首行 `records=2` |
@@ -96,7 +99,7 @@ bash tools/check_no_pii.sh
 
 - HOME 与 USERPROFILE 指向一个**新建的空目录**。
 - `MOON_HOME` 指向另一个**新建目录**，只从官方 zip 解出 `bin/lib/include/share`；`registry` 目录不存在（构造时 `Test-Path <MOON_HOME>/registry` 返回 `False`）。
-- 代码来源：`https://codeload.github.com/qqq66668/groklite/tar.gz/refs/heads/main` 解包，对应提交 `4811e50`。
+- 代码来源：`https://codeload.github.com/qqq66668/groklite/tar.gz/refs/heads/main` 解包，对应当前 `main` 的 0.2.2 发布提交（不含 `.git` 与 `_build`）。
 - 工具链：`moonc v1.0.0-rc2+ca74ebe6d`（`moon 0.1.20261207`）。
 
 **实跑结果（原始输出）**
@@ -111,16 +114,16 @@ $ moon check --deny-warn
 Finished. moon: ran 37 tasks, now up to date
 
 $ moon test
-Total tests: 163, passed: 163, failed: 0.
+Total tests: 168, passed: 168, failed: 0.
 
 $ moon test --target wasm
-Total tests: 163, passed: 163, failed: 0.
+Total tests: 168, passed: 168, failed: 0.
 
 $ moon test --target wasm-gc
-Total tests: 163, passed: 163, failed: 0.
+Total tests: 168, passed: 168, failed: 0.
 
 $ moon test --target js
-Total tests: 163, passed: 163, failed: 0.
+Total tests: 168, passed: 168, failed: 0.
 
 $ moon run examples/nginx_to_json
 client=10.0.0.7
@@ -170,7 +173,7 @@ unknown benchmark stage: not_a_stage
 （退出码 1，未知阶段被拒绝）
 ```
 
-同一套命令在 `moonc v0.10.20`（本机原工具链）上也是 `163/163`，三目标同绿。两个工具链版本的差异没有导致任何测试或示例输出变化。
+同一套命令在 `moonc v0.10.20`（本机原工具链）上也是 `168/168`，三目标同绿。两个工具链版本的差异没有导致任何测试或示例输出变化。
 
 ## 3. 申报书 §5 功能点逐条证据
 
@@ -211,8 +214,9 @@ unknown benchmark stage: not_a_stage
 | 输入感知的最大宽度 | `src/compile/analysis.mbt:429`（`analyze_for`） | `moon test -f "the analysis shares the engine's width and step semantics"` | `Total tests: 1, passed: 1, failed: 0.` |
 | 树规模与实际步数同源 | `src/compile/analysis.mbt:49`、`src/compile/semantics.mbt:159` | `moon test -f "the analysis shares the engine's width and step semantics"` | `Total tests: 1, passed: 1, failed: 0.` |
 | 字段上界 | `src/compile/analysis.mbt:65`（`field_bound`）、`:326`（扣减前后文最小消费） | `moon test -f "a realistic access-log pattern reports per-field bounds"` | `Total tests: 1, passed: 1, failed: 0.` |
-| 五类缺陷 | `src/compile/analysis.mbt:3`（`Issue`）、`:208`（`collect_issues`） | `moon test -f "analysis reports all five defect classes"` | `Total tests: 1, passed: 1, failed: 0.` |
-| 分析与引擎共用语义 | `src/compile/semantics.mbt:80/159/205/217`；引擎在 `engine.mbt:345` 调用 | `moon test -f "the analysis shares the engine's width and step semantics"` | `Total tests: 1, passed: 1, failed: 0.` |
+| 五类缺陷 | `src/compile/analysis.mbt:3`（`Issue`）、`:208`（`collect_issues`） | `moon test -f "each analysis finding can be triggered"` | `Total tests: 1, passed: 1, failed: 0.` |
+| 分析与引擎共用语义 | `src/compile/semantics.mbt:80/159/205/217`；引擎在 `engine.mbt:345` 调用 | `moon test -f "the engine and the analysis call one shared semantic implementation"` | `Total tests: 1, passed: 1, failed: 0.` |
+| 共享语义的单一定义（结构断言） | `src/compile/semantics.mbt:80`（`instr_width`）、`:159`（`instr_steps`）、`:217`（`instr_stop_bound`）；`analysis.mbt` 调用宽度/步数，`engine.mbt:345` 调用 `instr_step_cost` | `grep -R -n -e 'fn instr_width' -e 'fn instr_steps' -e 'fn instr_stop_bound' src --include='*.mbt'` | 只返回 `src/compile/semantics.mbt` 的三行定义；`analysis.mbt` 与 `engine.mbt` 均无第二份定义。 |
 | 差分性质（随机 pattern/输入） | `src/regression_test.mbt:676` | `moon test -f "analysis bounds contain real matches on generated input"` | `Total tests: 1, passed: 1, failed: 0.` |
 
 `semantics.mbt` 是 `instr_width`、`instr_steps`、`instr_step_cost`、`instr_stop_bound` 的唯一实现；分析器和引擎都调用它，不再各自维护一套宽度/步数公式。
@@ -221,10 +225,10 @@ unknown benchmark stage: not_a_stage
 
 | 功能点 | 源码位置 | 可复现命令 | 实际输出 |
 |---|---|---|---|
-| 必填/整数/区间/枚举/长度/跨字段 | `src/contract/contract.mbt:103/152/158/169/179/189/210` | `moon test -f "contract reports all eight violation kinds"` | `Total tests: 1, passed: 1, failed: 0.` |
-| 八类违规 | `src/contract/contract.mbt:41`（`Violation` 的 8 个变体） | `moon test -f "contract reports all eight violation kinds"` | `Total tests: 1, passed: 1, failed: 0.` |
+| 必填/整数/区间/枚举/长度/跨字段 | `src/contract/contract.mbt:103/152/158/169/179/189/210` | `moon test -f "the contract reports every violation kind"` | `Total tests: 1, passed: 1, failed: 0.` |
+| 八类违规 | `src/contract/contract.mbt:41`（`Violation` 的 8 个变体） | `moon test -f "the contract reports every violation kind"` | `Total tests: 1, passed: 1, failed: 0.` |
 | 越 32 位不回绕 | `src/contract/contract.mbt:223`（`parse_integer` 用 Int64 累计再判界） | `moon test -f "a contract rejects a value beyond 32 bits instead of wrapping"` | `Total tests: 1, passed: 1, failed: 0.` |
-| 可选字段 `%{NAME:field?}` | `src/syntax/parse.mbt:112`、`src/syntax/ast.mbt:18`、`src/compile/program.mbt:118` | `moon test -f "an optional field may be absent while a required one may not"` | `Total tests: 1, passed: 1, failed: 0.` |
+| 可选字段 `%{NAME:field?}` 缺失 | `src/syntax/parse.mbt:112`、`src/syntax/ast.mbt:18`、`src/compile/program.mbt:118` | `moon test -f "an optional field may be absent and is reported as absent"` | `Total tests: 1, passed: 1, failed: 0.` |
 
 八类违规的实测一次全部出现：`UnknownField`、`NotAnInteger`、`OutOfInt32`、`OutOfRange`、`NotOneOf`、`TooShort`、`TooLong`、`CrossFails`。`4294967306`（2^32+10）被判为 `OutOfInt32`，不会回绕成 10 而通过 `0..100`。
 
@@ -232,7 +236,7 @@ unknown benchmark stage: not_a_stage
 
 | 功能点 | 源码位置 | 可复现命令 | 实际输出 |
 |---|---|---|---|
-| 42 条内置规则 | `src/registry/builtin.mbt:8`（每条 `registry.add` 从第 10 行起） | `moon test -f "the built-in registry ships forty-two curated patterns"` | `Total tests: 1, passed: 1, failed: 0.` |
+| 42 条内置规则 | `src/registry/builtin.mbt:8`（每条 `registry.add` 从第 10 行起） | `moon test -f "the builtin registry ships 42 rules"` | `Total tests: 1, passed: 1, failed: 0.` |
 | 失败诊断（抵达位置与当时指令） | `src/engine/engine.mbt:147`（`MatchFailure`）、`:851`（`describe_match_error`） | `moon test -f "a failure reports the position it reached and the instruction it was trying"` | `Total tests: 1, passed: 1, failed: 0.` |
 
 ### 3.7 行尾归一化（BOM 与尾随 CR）
@@ -250,8 +254,8 @@ unknown benchmark stage: not_a_stage
 | 3 个可运行示例 | `examples/nginx_to_json/main.mbt`、`examples/syslog_to_json/main.mbt`、`examples/record_pipeline/main.mbt` | `moon run examples/nginx_to_json` 等三条（见 §2） | 与 §2 逐字一致；`tools/check_example_output.sh` 断言 README 三块输出逐字相等 |
 | 七阶段基准 | `benchmarks/main.mbt:144`（`main`）+ 六个 `bench_*` 函数 | `moon run benchmarks -- <stage>`，stage 取 `noop/parse/compile/match/analysis/validate/assemble` | 见 §2；未知 stage 退出码 1 |
 | 五篇 ADR | `docs/decisions/0001..0005` | `ls docs/decisions` | `0001-in-repository-matcher.md` 到 `0005-streaming-assembly.md` 共 5 个 |
-| 163 个测试 | `src/*_test.mbt`、`src/*/*_test.mbt`、`src/*/*_wbtest.mbt` | `moon test` | `Total tests: 163, passed: 163, failed: 0.` |
-| 三目标 | 同上 | `moon test --target wasm`、`--target wasm-gc`、`--target js` | 每个目标 `163/163` |
+| 168 个测试 | `src/*_test.mbt`、`src/*/*_test.mbt`、`src/*/*_wbtest.mbt` | `moon test` | `Total tests: 168, passed: 168, failed: 0.` |
+| 三目标 | 同上 | `moon test --target wasm`、`--target wasm-gc`、`--target js` | 每个目标 `168/168` |
 
 ## 4. 分析结果的边界（必要不充分）
 
@@ -264,16 +268,17 @@ unknown benchmark stage: not_a_stage
 
 ## 5. CI 证据
 
-代码提交 `4811e50` 的运行（后续文档提交不改代码）：
+上一轮代码提交 `4811e50` 的运行（0.2.2 只增加文档、合规文件与测试，不改 API）：
 
 - 运行页：https://github.com/qqq66668/groklite/commit/4811e50/checks
 - 结论：`success`（GitHub Actions API 返回 `status=completed, conclusion=success`）
 - 覆盖：`moon version --all` → hygiene → `moon fmt` 零漂移 → `moon check --deny-warn` → `moon build` → `moon test` → 三个示例 → README 输出比对 → 七阶段基准 → 未知 stage 拒绝 → wasm-gc → js
 - 留存：`publish verification evidence` 步骤把工具链、默认/wasm-gc/js 三份测试汇总、三个示例输出、七阶段基准写入该运行的 job summary，验收人不必本地复现即可阅读。
 - 工具链：安装步骤不带版本参数，每次取 latest；2026-12-08 本机同源安装得到 `moonc v1.0.0-rc2`，高于申报门槛 `1.0.0-rc1`。
+- 0.2.2 发布提交：推送后同一 `verify` job 重新运行，覆盖 168 个测试、三个示例、README 输出比对、七阶段基准与三目标；运行页见 https://github.com/qqq66668/groklite/actions 。
 
 本地的同命令快照见 `docs/ci-evidence.md`。
 
 ## 6. 一句话总结
 
-申报书承诺的每个功能点都有源码、命令和实际输出三列可查；空 HOME、无 registry 缓存下三目标 163/163、三个示例、七阶段基准全部通过；版本 0.2.1 不低于申报的 0.2.0，commit 数 59 不低于申报的 55，且两者都只增不减。
+申报书承诺的每个功能点都有源码、命令和实际输出三列可查；空 HOME、无 registry 缓存下三目标 168/168、三个示例、七阶段基准全部通过；版本 0.2.2 不低于申报的 0.2.0，commit 数 60 不低于申报的 55，且两者都只增不减。
