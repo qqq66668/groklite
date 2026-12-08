@@ -259,6 +259,10 @@ bash tools/check_no_pii.sh
 Continuous integration runs those steps, compares the three example outputs with the
 blocks above, and then runs the suite again on each target in the matrix, so a claim
 that drifts away from the code fails the build instead of aging quietly in this file.
+
+`docs/acceptance.md` maps every promised capability to its source location, a
+reproducible command and the observed output; `docs/ci-evidence.md` records the CI
+runs and a clean-environment transcript.
 ## Beyond matching
 
 Matching is one stage of a pipeline; the module ships the stages around it too.

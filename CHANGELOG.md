@@ -17,6 +17,10 @@ version is cut.
   example stdout with the fenced blocks in `README.md`.
 - Docs: the README names the current release, pins `moon add` output to 0.2.1,
   and documents the third example's output.
+- Docs: `docs/acceptance.md` traces each promised capability to its source
+  location, a reproducible `moon test -f` command and the observed output, and
+  records a clean-HOME run from the codeload tarball. `docs/ci-evidence.md`
+  records the CI runs and the same transcript.
 
 ## 0.2.1 - 2026-12-07
 

@@ -1,0 +1,111 @@
+# CI evidence snapshot
+
+This file records machine output, not prose claims. It has two parts: the
+continuous-integration runs GitHub executed, and a clean-environment transcript
+produced locally with the same commands.
+
+## GitHub Actions
+
+| Commit | Conclusion | Evidence page |
+|---|---|---|
+| `4811e50` | success | https://github.com/qqq66668/groklite/commit/4811e50/checks |
+| `bb67a7c` | success | https://github.com/qqq66668/groklite/commit/bb67a7c/checks |
+
+The `verify` job runs, in order: install the latest MoonBit toolchain,
+`moon version --all`, the hygiene gate, `moon fmt` with a zero-diff check,
+`moon check --deny-warn`, `moon build`, `moon test`, the three examples,
+`tools/check_example_output.sh`, all seven benchmark stages, the unknown-stage
+refusal, `moon test --target wasm-gc`, and `moon test --target js`.
+
+The final `publish verification evidence` step writes the toolchain line, the
+default/wasm-gc/js test summaries, all three example outputs and all seven
+benchmark lines to the run's job summary. Open the run URL above and read the
+summary panel; it is produced by the run, not typed here.
+
+## Clean-environment transcript (local)
+
+- Date: 2026-12-08
+- Source: `https://codeload.github.com/qqq66668/groklite/tar.gz/refs/heads/main`, commit `4811e50`
+- HOME/USERPROFILE: newly created empty directory
+- `MOON_HOME`: newly created directory with `bin/lib/include/share` only; no `registry` directory
+- Toolchain: `moon 0.1.20261207`, `moonc v1.0.0-rc2+ca74ebe6d`, `moonrun 0.1.20261207`
+- Working directory: repository root of the unpacked tarball
+
+```text
+$ moon check --deny-warn
+Finished. moon: ran 37 tasks, now up to date
+
+$ moon test
+Total tests: 163, passed: 163, failed: 0.
+
+$ moon test --target wasm
+Total tests: 163, passed: 163, failed: 0.
+
+$ moon test --target wasm-gc
+Total tests: 163, passed: 163, failed: 0.
+
+$ moon test --target js
+Total tests: 163, passed: 163, failed: 0.
+
+$ moon run examples/nginx_to_json
+client=10.0.0.7
+method=GET
+status=404
+bytes=1234
+violations=0
+client=10.0.0.7
+method=GET
+status=999
+bytes=1234
+violation=field status is out of range 100..599: 999
+
+$ moon run examples/syslog_to_json
+pattern=0
+ts=Jan  5 14:22:01
+host=web-01
+prog=sshd
+msg=panic
+
+$ moon run examples/record_pipeline
+records=2
+record 1 lines=2 first=1
+record 2 lines=1 first=4
+bounds min=5 max=unbounded issues=0
+record 1 match=failed
+record 2 fields level=WARN event=slow_query ms=1500
+record 2 violation field ms is out of range 0..1000: 1500
+
+$ bash tools/check_example_output.sh
+example output: README matches all three examples
+
+$ bash tools/check_no_pii.sh
+hygiene: skipped (no git metadata; run from a clone to scan tracked files)
+
+$ moon run benchmarks -- noop
+stage noop ops=0
+
+$ moon run benchmarks -- parse
+stage parse ops=20000 iterations=20000
+
+$ moon run benchmarks -- compile
+stage compile ops=5000 iterations=5000
+
+$ moon run benchmarks -- match
+stage match ops=50000 iterations=50000
+
+$ moon run benchmarks -- analysis
+stage analysis ops=0 iterations=20000
+
+$ moon run benchmarks -- validate
+stage validate ops=0 iterations=20000
+
+$ moon run benchmarks -- assemble
+stage assemble ops=500000 iterations=500
+
+$ moon run benchmarks -- not_a_stage
+unknown benchmark stage: not_a_stage
+exit code 1
+```
+
+The same suite is green on `moonc v0.10.20+65efd5b93`: default, wasm-gc and js
+targets each report 163/163, and the three examples print the same lines.
