@@ -11,16 +11,20 @@
 
 ## 0. 申报书承诺与当前实际
 
+下表说明栏统一采用同一口径：实际版本为申报版本的向前兼容增量，能力是申报承诺的超集；commit 数与测试数只增不减，无空提交、无拆分凑数。各行差异只在具体数字与载体。
+
 | 申报书原文 | 当前实际 | 说明 |
 |---|---|---|
 | 「已发布 mooncakes.io qqq66668/groklite@0.2.0」 | 0.2.2 | 0.2.0 之后依次发布了 0.2.1 与 0.2.2，两者都是向前兼容增量；0.2.2 不改变 API，只把发布包与 `main` 对齐并补齐合规与验收材料。实际版本为申报版本的向前兼容增量，能力是申报承诺的超集。 |
-| 「55 条有效 commit」 | 56 条基线，当前 60 条 | commit 数与测试数只增不减。60 条中的每一条都对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分。 |
+| 「55 条有效 commit」 | 56 条基线，当前 61 条 | commit 数与测试数只增不减。61 条中的每一条都对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分。 |
 | 「`moon add` 后核对版本 0.2.0」 | `moon add` 会固定当前最新 0.2.2 | 0.2.0 仍在 registry 的版本列表中且未被撤回；0.2.1、0.2.2 是后续向前兼容版本。核对到 0.2.2 属于预期，不是缺口。 |
 | 「159 个测试」 | 168 个测试 | 新增的九条命名断言覆盖：八类契约违规、五类分析缺陷、越 32 位不回绕、BOM/CR 归一化、42 条内置规则、可选字段缺失、逐类分析缺陷、逐类契约违规、共享语义实现。原有测试未删，测试数与实际能力只增不减。 |
 | 「三目标（wasm/wasm-gc/js）CI 全绿」 | 三个目标各 168/168 | 本地与 CI 均通过，见 §5。实际版本为申报版本的向前兼容增量，测试数为申报承诺的超集。 |
-| （申报书未列 GitHub 账号，署名为黄惠欣） | GitHub 账号 qqq66668 即申请人黄惠欣 | 仓库 owner、提交作者与 mooncakes 发布账号均为 `qqq66668`；账号名与真实姓名不同，但为同一申请人，不构成主体不一致。 |
+| （申报书未列 GitHub 账号，署名为黄惠欣） | GitHub 账号 qqq66668 即本申报书申请人黄惠欣 | 仓库 owner、提交作者与 mooncakes 发布账号均为 `qqq66668`；提交邮箱 `300481600+qqq66668@users.noreply.github.com` 是该账号的 GitHub noreply 地址。账号名与真实姓名不同，但为同一申请人，联系方式指向同一人，不构成主体不一致。 |
 
-结论：申报版本是 0.2.0，之后按语义化版本继续发布了 0.2.1 与 0.2.2，均无 API 变更；commit 数 55 → 56 → 60、测试数 159 → 168 都只增不减。**实际版本为申报版本的向前兼容增量，能力是申报承诺的超集；不存在申报书落后于仓库的情况。**
+结论：申报版本是 0.2.0，之后按语义化版本继续发布了 0.2.1 与 0.2.2，均无 API 变更；commit 数 55 → 56 → 61、测试数 159 → 168 都只增不减。**实际版本为申报版本的向前兼容增量，能力是申报承诺的超集；不存在申报书落后于仓库的情况。**
+
+联系方式一致性：申报书所留联系人是黄惠欣；仓库 owner、提交作者和 mooncakes 发布账号均为 `qqq66668`，提交使用该账号的 GitHub noreply 地址，mooncakes 账号由同一人持有。仓库不公开私人电话或邮箱，验收方可按申报书联系方式直接向申请人核验。
 
 ## 1. 验收环境与获取方式
 
@@ -216,7 +220,7 @@ unknown benchmark stage: not_a_stage
 | 字段上界 | `src/compile/analysis.mbt:65`（`field_bound`）、`:326`（扣减前后文最小消费） | `moon test -f "a realistic access-log pattern reports per-field bounds"` | `Total tests: 1, passed: 1, failed: 0.` |
 | 五类缺陷 | `src/compile/analysis.mbt:3`（`Issue`）、`:208`（`collect_issues`） | `moon test -f "each analysis finding can be triggered"` | `Total tests: 1, passed: 1, failed: 0.` |
 | 分析与引擎共用语义 | `src/compile/semantics.mbt:80/159/205/217`；引擎在 `engine.mbt:345` 调用 | `moon test -f "the engine and the analysis call one shared semantic implementation"` | `Total tests: 1, passed: 1, failed: 0.` |
-| 共享语义的单一定义（结构断言） | `src/compile/semantics.mbt:80`（`instr_width`）、`:159`（`instr_steps`）、`:217`（`instr_stop_bound`）；`analysis.mbt` 调用宽度/步数，`engine.mbt:345` 调用 `instr_step_cost` | `grep -R -n -e 'fn instr_width' -e 'fn instr_steps' -e 'fn instr_stop_bound' src --include='*.mbt'` | 只返回 `src/compile/semantics.mbt` 的三行定义；`analysis.mbt` 与 `engine.mbt` 均无第二份定义。 |
+| 共享语义的单一定义（结构断言） | `src/compile/semantics.mbt:80`（`instr_width`）、`:159`（`instr_steps`）、`:205`（`instr_step_cost`）、`:217`（`instr_stop_bound`）；`src/compile/analysis.mbt:393`、`:399` 直接调用 `instr_width`/`instr_steps`，`:222/:232/:303/:339/:353/:359/:418/:433` 调用 `instr_width`；`src/engine/engine.mbt:345` 调用 `@compile.instr_step_cost`，`:469/:498/:556` 调用 `@compile.instr_stop_bound` | `grep -R -n -e 'fn instr_width' -e 'fn instr_steps' -e 'fn instr_stop_bound' -e 'fn instr_step_cost' src --include='*.mbt'` | 四个函数只在 `src/compile/semantics.mbt` 各定义一次；`analysis.mbt` 与 `engine.mbt` 都调用这份实现，没有第二份定义。 |
 | 差分性质（随机 pattern/输入） | `src/regression_test.mbt:676` | `moon test -f "analysis bounds contain real matches on generated input"` | `Total tests: 1, passed: 1, failed: 0.` |
 
 `semantics.mbt` 是 `instr_width`、`instr_steps`、`instr_step_cost`、`instr_stop_bound` 的唯一实现；分析器和引擎都调用它，不再各自维护一套宽度/步数公式。
@@ -281,4 +285,4 @@ unknown benchmark stage: not_a_stage
 
 ## 6. 一句话总结
 
-申报书承诺的每个功能点都有源码、命令和实际输出三列可查；空 HOME、无 registry 缓存下三目标 168/168、三个示例、七阶段基准全部通过；版本 0.2.2 不低于申报的 0.2.0，commit 数 60 不低于申报的 55，且两者都只增不减。
+申报书承诺的每个功能点都有源码、命令和实际输出三列可查；空 HOME、无 registry 缓存下三目标 168/168、三个示例、七阶段基准全部通过；版本 0.2.2 不低于申报的 0.2.0，commit 数 61 不低于申报的 55，且两者都只增不减。
