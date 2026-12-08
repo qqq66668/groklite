@@ -4,7 +4,7 @@
 
 - 验收对象：https://github.com/qqq66668/groklite
 - 证据生成日期：2026-12-08
-- 代码提交：`4811e50`（本文件与 `docs/ci-evidence.md` 随后的文档提交不改变代码）
+- 代码提交：`4811e50`。之后只有文档提交；`git diff 4811e50..HEAD -- src examples benchmarks` 为空，可自行核验。
 - 发布版本：mooncakes.io `qqq66668/groklite@0.2.1`（registry API 返回 `latest_version = 0.2.1`、`build_status = success`）
 
 ## 0. 申报书承诺与当前实际
@@ -12,12 +12,12 @@
 | 申报书表述 | 当前实际 | 说明 |
 |---|---|---|
 | 「已发布 mooncakes.io qqq66668/groklite@0.2.0」 | 0.2.1 | 0.2.1 是 0.2.0 之后的向前兼容增量：示例接入契约与流式路径，README/CHANGELOG 同步；`CHANGELOG.md` 的 `0.2.1` 条目没有 API 变更。实际能力是申报书承诺的超集。 |
-| 「55 条有效 commit」 | 56 条基线，验收材料提交后 58 条 | 只增不减。每条提交对应行为或证据变化，没有空提交，也没有为凑数拆分。 |
+| 「55 条有效 commit」 | 56 条基线，当前 59 条（含本次文档修正） | 只增不减。每条提交对应行为或证据变化，没有空提交，也没有为凑数拆分。 |
 | 「`moon add` 后核对版本 0.2.0」 | `moon add` 会固定当前最新 0.2.1 | 0.2.0 在 registry 的版本列表中且未被撤回；0.2.1 是默认会装到的版本。验收时核对到 0.2.1 属于预期，不是缺口。 |
 | 「159 个测试」 | 163 个测试 | 新增的四条是独立的命名断言（八类违规、五类缺陷、32 位不回绕、BOM/CR 归一化），原有测试未删。 |
 | 「三目标（wasm/wasm-gc/js）CI 全绿」 | 三个目标各 163/163 | 本地与 CI 均通过，见 §5。 |
 
-结论：申报版本是 0.2.0，之后按语义化版本继续发布了 0.2.1（示例与文档改进，无 API 变更）；commit 数 55 → 56 → 58 只增不减。**实际状态是申报书承诺的超集，不存在申报书落后于仓库的情况。**
+结论：申报版本是 0.2.0，之后按语义化版本继续发布了 0.2.1（示例与文档改进，无 API 变更）；commit 数 55 → 56 → 59 只增不减。**实际状态是申报书承诺的超集，不存在申报书落后于仓库的情况。**
 
 ## 1. 验收环境与获取方式
 
@@ -28,7 +28,7 @@
 | 工具链 | `moon` + `moonc` | 无第三方库依赖；`moon.mod` 没有 `deps` 段 |
 | 网络 | 仅首次下载工具链与 tarball 需要 | 之后 `check`/`test`/示例/基准均不访问网络 |
 | 操作系统 | Windows / macOS / Linux | CI 在 ubuntu-latest 上运行；本地在 Windows 上运行 |
-| 实测工具链 | `moonc v0.10.20+65efd5b93` 与 `moonc v1.0.0-rc2+ca74ebe6d` | 两个版本均 163/163 通过；rc2 是 2026-12-08 从官方脚本安装到的 latest，高于验收门槛 1.0.0-rc1 |
+| 实测工具链 | `moonc v0.10.20+65efd5b93` 与 `moonc v1.0.0-rc2+ca74ebe6d` | 两个版本均 163/163 通过；rc2 是 2026-12-08 从官方 `binaries/latest` 归档安装到的版本，高于验收门槛 1.0.0-rc1 |
 
 安装方式（与 CI 一致，脚本不带版本参数，因此总是装 latest）：
 
@@ -40,6 +40,16 @@ curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
 Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
 irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
 ```
+
+Windows 脚本若在 `Bundling core` 步骤失败，可直接用官方归档完成同一步（本次空环境实跑即走此路径）：下载 `binaries/latest/moonbit-windows-x86_64.zip` 与 `cores/core-latest.zip`，把前者解到 `MOON_HOME`、后者解到 `MOON_HOME/lib`，再执行
+
+```bash
+cd "$MOON_HOME/lib/core"
+moon bundle --warn-list -a --all
+moon bundle --warn-list -a --target wasm-gc --quiet
+```
+
+这段只影响工具链自举，不改变项目依赖：项目本身没有 `deps`。
 
 ### 1.2 获取代码（受限网络下的推荐路径）
 
@@ -240,7 +250,7 @@ unknown benchmark stage: not_a_stage
 | 3 个可运行示例 | `examples/nginx_to_json/main.mbt`、`examples/syslog_to_json/main.mbt`、`examples/record_pipeline/main.mbt` | `moon run examples/nginx_to_json` 等三条（见 §2） | 与 §2 逐字一致；`tools/check_example_output.sh` 断言 README 三块输出逐字相等 |
 | 七阶段基准 | `benchmarks/main.mbt:144`（`main`）+ 六个 `bench_*` 函数 | `moon run benchmarks -- <stage>`，stage 取 `noop/parse/compile/match/analysis/validate/assemble` | 见 §2；未知 stage 退出码 1 |
 | 五篇 ADR | `docs/decisions/0001..0005` | `ls docs/decisions` | `0001-in-repository-matcher.md` 到 `0005-streaming-assembly.md` 共 5 个 |
-| 163 个测试 | `src/*_test.mbt`、`src/*/*_test.mbt` | `moon test` | `Total tests: 163, passed: 163, failed: 0.` |
+| 163 个测试 | `src/*_test.mbt`、`src/*/*_test.mbt`、`src/*/*_wbtest.mbt` | `moon test` | `Total tests: 163, passed: 163, failed: 0.` |
 | 三目标 | 同上 | `moon test --target wasm`、`--target wasm-gc`、`--target js` | 每个目标 `163/163` |
 
 ## 4. 分析结果的边界（必要不充分）
@@ -254,7 +264,7 @@ unknown benchmark stage: not_a_stage
 
 ## 5. CI 证据
 
-最近一次运行（代码提交 `4811e50`）：
+代码提交 `4811e50` 的运行（后续文档提交不改代码）：
 
 - 运行页：https://github.com/qqq66668/groklite/commit/4811e50/checks
 - 结论：`success`（GitHub Actions API 返回 `status=completed, conclusion=success`）
@@ -266,4 +276,4 @@ unknown benchmark stage: not_a_stage
 
 ## 6. 一句话总结
 
-申报书承诺的每个功能点都有源码、命令和实际输出三列可查；空 HOME、无 registry 缓存下三目标 163/163、三个示例、七阶段基准全部通过；版本 0.2.1 不低于申报的 0.2.0，commit 数 58 不低于申报的 55，且两者都只增不减。
+申报书承诺的每个功能点都有源码、命令和实际输出三列可查；空 HOME、无 registry 缓存下三目标 163/163、三个示例、七阶段基准全部通过；版本 0.2.1 不低于申报的 0.2.0，commit 数 59 不低于申报的 55，且两者都只增不减。
