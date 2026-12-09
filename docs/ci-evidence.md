@@ -3,7 +3,7 @@
 This file records machine output, not prose claims. It has three parts:
 continuous-integration runs GitHub executed, a clean-environment transcript
 produced locally with the same commands, and the package same-source check for
-the 0.2.2 release.
+the 0.2.3 release.
 
 ## GitHub Actions
 
@@ -11,6 +11,7 @@ the 0.2.2 release.
 |---|---|---|
 | `4811e50` | success | https://github.com/qqq66668/groklite/commit/4811e50/checks |
 | `bb67a7c` | success | https://github.com/qqq66668/groklite/commit/bb67a7c/checks |
+| `fad9beb` | success | https://github.com/qqq66668/groklite/commit/fad9beb/checks |
 
 The `verify` job runs, in order: install the latest MoonBit toolchain,
 `moon version --all`, the hygiene gate, `moon fmt` with a zero-diff check,
@@ -25,8 +26,8 @@ summary panel; it is produced by the run, not typed here.
 
 ## Clean-environment transcript (local)
 
-- Date: 2026-12-08
-- Source: clean copy of the 0.2.2 release tree (same content as `https://codeload.github.com/qqq66668/groklite/tar.gz/refs/heads/main` at the release commit)
+- Date: 2026-12-09
+- Source: clean copy of the 0.2.3 release tree (same content as `https://codeload.github.com/qqq66668/groklite/tar.gz/refs/heads/main` at the release commit)
 - HOME/USERPROFILE: newly created empty directory
 - `MOON_HOME`: newly created directory with `bin/lib/include/share` only; no `registry` directory
 - Toolchain: `moon 0.1.20261207`, `moonc v1.0.0-rc2+ca74ebe6d`, `moonrun 0.1.20261207`
@@ -111,7 +112,7 @@ exit code 1
 The same suite is green on `moonc v0.10.20+65efd5b93`: default, wasm, wasm-gc and js
 targets each report 168/168, and the three examples print the same lines.
 
-## Package same-source check (0.2.2)
+## Package same-source check (0.2.3)
 
 `moon package` builds the archive that `moon publish` sends. The archive below
 was built from a clean tree, then every tracked file in package scope was
@@ -120,7 +121,7 @@ compared with its entry using `cmp`:
 ```bash
 moon package
 bash tools/check_package_same_source.sh \
-  _build/publish/qqq66668-groklite-0.2.2.zip .
+  _build/publish/qqq66668-groklite-0.2.3.zip .
 ```
 
 Output (empty means zero differences):
@@ -132,9 +133,9 @@ Output (empty means zero differences):
 The post-publish registry archive is checked with the same rule:
 
 ```bash
-curl -L -o /tmp/groklite-0.2.2.zip \
-  https://download.mooncakes.io/user/qqq66668/groklite/0.2.2.zip
-bash tools/check_package_same_source.sh /tmp/groklite-0.2.2.zip .
+curl -L -o /tmp/groklite-0.2.3.zip \
+  https://download.mooncakes.io/user/qqq66668/groklite/0.2.3.zip
+bash tools/check_package_same_source.sh /tmp/groklite-0.2.3.zip .
 ```
 
 Observed output: `(no output)`, exit code 0. The archive and `main` are the

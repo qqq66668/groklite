@@ -1,6 +1,6 @@
 # groklite
 
-> Current release: 0.2.2 · 168 tests · 61 commits — https://mooncakes.io/qqq66668/groklite
+> Current release: 0.2.3 · 168 tests · 62 commits — https://mooncakes.io/qqq66668/groklite
 
 > 中文一句话：把非结构化日志行按 grok 风格模式拆成命名字段，纯计算、无 IO、多目标可用。
 
@@ -38,7 +38,7 @@ moon add qqq66668/groklite
 Check the version the install landed on:
 
 ```
-grep groklite moon.mod        # import { "qqq66668/groklite@0.2.2" }
+grep groklite moon.mod        # import { "qqq66668/groklite@0.2.3" }
 ```
 
 `moon add` records an exact version, and it refreshes the registry index first.
@@ -51,7 +51,7 @@ To find out whether the pinned version is behind, ask the registry directly:
 
 ```
 MOON_REGISTRY_API=1 moon update
-# qqq66668/groklite@0.2.2: latest 0.2.2
+# qqq66668/groklite@0.2.3: latest 0.2.3
 ```
 
 This mode queries the registry over its API instead of cloning the index, so it
@@ -245,6 +245,24 @@ this library refuses a construct that collection relies on, `docs/limits.md` rec
 refusal. The attribution and the no-NOTICE statement are in `THIRD_PARTY_NOTICES.md`.
 
 ## Verify the claims
+
+If the working copy has a stale `_build` lock (`failed to acquire build lock` /
+`os error 5`), run the checks from a clean export instead. These three lines work
+in Git Bash or WSL:
+
+```
+tmp=$(mktemp -d)
+git archive HEAD | tar -x -C "$tmp"
+cd "$tmp" && moon check --deny-warn && moon test
+```
+
+The same flow is fixed in `tools/verify_clean.sh`; from the repository root:
+
+```
+bash tools/verify_clean.sh
+```
+
+The ordinary path is:
 
 ```
 moon check --deny-warn

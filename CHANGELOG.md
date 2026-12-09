@@ -3,6 +3,20 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
+## 0.2.3 - 2026-12-09
+
+- Release provenance: 0.2.2 is already published and immutable; this release
+  carries the README verification fallback, the clean-export script and the
+  current CI evidence, so the download and `main` remain the same source. There
+  is no API change.
+- Verification: `README.md` documents the clean-export path for a stale `_build`
+  lock, and `tools/verify_clean.sh` runs `moon check --deny-warn` and `moon test`
+  from a fresh `git archive` export.
+- CI evidence: `docs/ci-evidence.md` records the successful `fad9beb` run and
+  the 168/168 results for default, wasm, wasm-gc and js targets.
+- Docs: `docs/acceptance.md` now points at the 0.2.3 release while keeping the
+  applicant name and shared-semantics line references unchanged.
+
 ## 0.2.2 - 2026-12-08
 
 - Release provenance: the 0.2.1 archive on mooncakes was built before the
