@@ -3,6 +3,16 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
+## 0.2.4 - 2026-12-09
+
+- Docs only, no code and no API change. `docs/limits.md` no longer claims that a
+  reversed character range (`[z-a]`) and an empty class (`[]`, `[^]`) are rejected
+  at compile time. Measured on 0.2.3, those shapes, lookaround and lazy
+  quantifiers all compile and then match nothing; the file now says so in a table
+  and marks them a known gap rather than a guarantee.
+- The failure mode is unchanged and still safe: a refused match, never a partial
+  field table.
+
 ## 0.2.3 - 2026-12-09
 
 - Release provenance: 0.2.2 is already published and immutable; this release

@@ -18,10 +18,22 @@ Not supported, and rejected at compile time where the construct is recognised:
 - named capture groups inside a pattern body;
 - inline flags such as case-insensitive mode. Use an explicit character set.
 
-Two structural mistakes are rejected rather than accepted silently: a character
-range that runs backwards (`[z-a]`), which could never match because ranges are
-compared by code point, and a character class with no members (`[]`, `[^]`), which
-would match nothing and everything respectively while looking deliberate.
+Five constructs that a PCRE user expects to be diagnosed are **not** rejected at
+compile time in this release; they compile and are then interpreted literally, so
+they match nothing and the line fails to match. Measured on 0.2.3:
+
+| Pattern | Compile | Match |
+|---|---|---|
+| `[z-a]` (reversed range) | accepted | never matches |
+| `[]` (empty class) | accepted | never matches |
+| `[^]` (negated empty class) | accepted | never matches (it is not "any character") |
+| `(?=x)` / `(?<=x)` (lookaround) | accepted | never matches |
+| `a*?` (lazy quantifier) | accepted | never matches |
+
+None of them silently matches something wrong: the failure is a refusal to match,
+reported as `line does not match the pattern`, never as a partial field table.
+Compile-time diagnosis covers only `%{NAME}` references and field names. These five
+shapes are a known gap in this release, not a guarantee.
 
 ## Escaping
 

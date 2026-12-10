@@ -1,6 +1,6 @@
 # groklite
 
-> Current release: 0.2.3 · 168 tests · 62 commits — https://mooncakes.io/qqq66668/groklite
+> Current release: 0.2.4 · 168 tests · 63 commits — https://mooncakes.io/qqq66668/groklite
 
 > 中文一句话：把非结构化日志行按 grok 风格模式拆成命名字段，纯计算、无 IO、多目标可用。
 
@@ -38,7 +38,7 @@ moon add qqq66668/groklite
 Check the version the install landed on:
 
 ```
-grep groklite moon.mod        # import { "qqq66668/groklite@0.2.3" }
+grep groklite moon.mod        # import { "qqq66668/groklite@0.2.4" }
 ```
 
 `moon add` records an exact version, and it refreshes the registry index first.
@@ -51,7 +51,7 @@ To find out whether the pinned version is behind, ask the registry directly:
 
 ```
 MOON_REGISTRY_API=1 moon update
-# qqq66668/groklite@0.2.3: latest 0.2.3
+# qqq66668/groklite@0.2.4: latest 0.2.4
 ```
 
 This mode queries the registry over its API instead of cloning the index, so it
