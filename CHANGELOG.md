@@ -7,11 +7,11 @@ version is cut.
 
 - No API or behaviour change.
 - `docs/limits.md` no longer claims that a reversed character range (`[z-a]`) and
-  an empty class (`[]`, `[^]`) are rejected at compile time. Measured on 0.2.3,
-  those shapes, lookaround and lazy quantifiers all compile and then match
-  nothing; the file now states that in a table and marks them a known gap rather
-  than a guarantee. The failure mode is unchanged and still safe: a refused
-  match, never a partial field table.
+  an empty class (`[]`, `[^]`) are rejected at compile time. Re-measured on 0.2.4
+  (`tag v0.2.4`, commit `06472cc`), those shapes, lookaround and lazy quantifiers
+  all compile and then match nothing; the file now states that in a table and
+  records the exact `tools/verify -- limits` output. The failure mode is unchanged
+  and still safe: a refused match, never a partial field table.
 - Format: `moon.mod` now ends with a newline, so `moon fmt` followed by
   `git diff --exit-code` is clean; the previous CI run stopped at this step and
   skipped every later step.
@@ -21,7 +21,7 @@ version is cut.
   upstream counterpart). Every rule body is written here in the `docs/limits.md`
   grammar.
 - Release alignment: `moon.mod`, `README.md`, `CHANGELOG.md` and the application
-  form all name 0.2.4; the README count is the measured 168 tests and 66 commits.
+  form all name 0.2.4; the README count is the measured 168 tests and 69 commits.
 - Release evidence: the release commit is tagged `v0.2.4`, the mooncakes archive
   is checked against the tag with `tools/check_package_same_source.sh`, and the
   CI `verify` job is required to finish with no skipped step.

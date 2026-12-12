@@ -1,6 +1,8 @@
 # groklite
 
-> Current release: 0.2.4 · 168 tests · 66 commits — https://mooncakes.io/qqq66668/groklite
+> Current release: 0.2.4 · 168 tests · 69 commits — https://mooncakes.io/qqq66668/groklite
+>
+> Provenance: GitHub owner/applicant mapping and AI-assistance scope are in `docs/provenance.md`.
 
 > 中文一句话：把非结构化日志行按 grok 风格模式拆成命名字段，纯计算、无 IO、多目标可用。
 
@@ -242,7 +244,7 @@ No code and no pattern body is copied from that collection. Every rule here is w
 in this repository, restricted to the grammar in `docs/limits.md`, and exercised by a row
 in `src/corpus_test.mbt`. What is shared is the vocabulary, not the implementation; where
 this library refuses a construct that collection relies on, `docs/limits.md` records the
-refusal. The attribution and the no-NOTICE statement are in `THIRD_PARTY_NOTICES.md`.
+refusal. The attribution table (and the upstream NOTICE text) is in `THIRD_PARTY_NOTICES.md`.
 
 ## Verify the claims
 
@@ -267,12 +269,22 @@ The ordinary path is:
 ```
 moon check --deny-warn
 moon test
+moon run tools/verify -- real
+moon run tools/verify -- limits
+moon run tools/verify -- differential
 moon run examples/nginx_to_json
 moon run examples/syslog_to_json
 moon run examples/record_pipeline
 bash tools/check_example_output.sh
 bash tools/check_no_pii.sh
 ```
+
+The three `tools/verify` commands are standalone assertions, not additional
+`moon test` cases: `real` checks 25 real log lines field by field, `limits`
+re-checks the five known grammar gaps on the current checkout, and
+`differential` prints the field tables compared by `tools/differential.py`.
+`python tools/differential.py` regenerates `docs/differential.md`; it needs
+`pygrok==1.0.0` in the local Python environment and is not a CI step.
 
 Continuous integration runs those steps, compares the three example outputs with the
 blocks above, and then runs the suite again on each target in the matrix, so a claim

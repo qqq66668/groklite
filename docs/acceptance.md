@@ -2,27 +2,28 @@
 
 本文件是验收现场的唯一索引：申报书 §5 的每个功能点，都能在这里找到**源码位置**、一条**可复现命令**和该命令的**实际输出**。本文件不修改申报书；申报书只作为承诺清单引用。
 
-> 申报版本 0.2.0，其后按语义化版本继续发布了 0.2.1（示例与文档改进，无 API 变更）；0.2.2 修正「发布产物与 main 不同源」；0.2.3 补 README 干净副本回退与 `tools/verify_clean.sh`；0.2.4 修正 `docs/limits.md` 中「反向区间与空字符类在编译期被拒绝」的错误承诺，补齐 `moon.mod` 末尾换行，修正 `THIRD_PARTY_NOTICES.md` 的上游 NOTICE 事实，并把版本号与数量陈述对齐到实测值。以上版本均无 API 变更，实际能力是申报承诺的超集。
+> 版本对应：申报时版本 0.2.0；当前版本 0.2.4。0.2.0 之后按语义化版本继续发布了 0.2.1（示例与文档改进，无 API 变更）；0.2.2 修正「发布产物与 main 不同源」；0.2.3 补 README 干净副本回退与 `tools/verify_clean.sh`；0.2.4 修正 `docs/limits.md` 中「反向区间与空字符类在编译期被拒绝」的错误承诺，补齐 `moon.mod` 末尾换行，修正 `THIRD_PARTY_NOTICES.md` 的上游 NOTICE 事实，并把版本号与数量陈述对齐到实测值。以上版本均无 API 变更，实际能力是申报承诺的超集。
 
 - 验收对象：https://github.com/qqq66668/groklite
 - 证据生成日期：2026-12-12
-- 代码提交：0.2.4 发布提交（`main` HEAD，annotated tag `v0.2.4`）；`4811e50` 是更早一轮代码与测试证据的基线。
+- 代码提交：0.2.4 发布提交为 `06472cc`（annotated tag `v0.2.4` 指向该提交）；当前 `main` HEAD 是 0.2.4 之后的证据提交，库 API/行为未变，逐条见 `docs/commits-by-period.md`。
 - 发布版本：mooncakes.io `qqq66668/groklite@0.2.4`（registry API 返回 `latest_version = 0.2.4`、`build_status = success`）
 
 ## 0. 申报书承诺与当前实际
 
 下表说明栏统一采用同一口径：实际版本为申报版本的向前兼容增量，能力是申报承诺的超集；commit 数与测试数只增不减，无空提交、无拆分凑数。各行差异只在具体数字与载体。
 
-| 申报书原文 | 当前实际 | 说明 |
+| 申报书原文（申报时） | 当前实际 | 说明 |
 |---|---|---|
-| 「已发布 mooncakes.io qqq66668/groklite@0.2.0」 | 0.2.4 | 0.2.0 之后依次发布了 0.2.1、0.2.2、0.2.3、0.2.4，均为向前兼容增量且无 API 变更；0.2.4 修正 `docs/limits.md` 的错误承诺、补齐 `moon.mod` 换行、修正第三方声明并统一版本与数量。实际版本为申报版本的向前兼容增量，能力是申报承诺的超集。 |
-| 「55 条有效 commit」 | 55 条基线，当前 66 条 | commit 数与测试数只增不减。66 条中的每一条都对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分。 |
+| 「已发布 mooncakes.io qqq66668/groklite@0.2.0」（申报时） | 当前 0.2.4 | 申报时版本 0.2.0；当前 0.2.4。0.2.0 之后依次发布了 0.2.1、0.2.2、0.2.3、0.2.4，均为向前兼容增量且无 API 变更；0.2.4 修正 `docs/limits.md` 的错误承诺、补齐 `moon.mod` 换行、修正第三方声明并统一版本与数量。实际版本为申报版本的向前兼容增量，能力是申报承诺的超集。 |
+| 「55 条有效 commit」 | 55 条基线，当前 69 条 | commit 数与测试数只增不减。69 条中的 68 条已逐条列在 `docs/commits-by-period.md`，最后一条是生成该表的证据提交；每一条都对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分。 |
 | 「`moon add` 后核对版本 0.2.0」 | `moon add` 会固定当前最新 0.2.4 | 0.2.0 仍在 registry 的版本列表中且未被撤回；0.2.1 至 0.2.4 是后续向前兼容版本。核对到 0.2.4 属于预期，不是缺口。 |
 | 「159 个测试」 | 168 个测试 | 新增的九条命名断言覆盖：八类契约违规、五类分析缺陷、越 32 位不回绕、BOM/CR 归一化、42 条内置规则、可选字段缺失、逐类分析缺陷、逐类契约违规、共享语义实现。原有测试未删，测试数与实际能力只增不减。 |
 | 「三目标（wasm/wasm-gc/js）CI 全绿」 | 三个目标各 168/168 | 本地与 CI 均通过，见 §5。实际版本为申报版本的向前兼容增量，测试数为申报承诺的超集。 |
 | （申报书未列 GitHub 账号，署名为黄惠欣） | GitHub 账号 qqq66668 即本申报书申请人黄惠欣 | 仓库 owner、提交作者与 mooncakes 发布账号均为 `qqq66668`；提交邮箱 `300481600+qqq66668@users.noreply.github.com` 是该账号的 GitHub noreply 地址。账号名与真实姓名不同，但为同一申请人，联系方式指向同一人，不构成主体不一致。 |
+| （申报书未列 AI 使用） | 已声明 AI 辅助工具与范围 | 工具为 Claude Code 与豆包；范围是代码草稿、测试/验证脚手架、文档初稿与校对；所有 AI 辅助改动经申请人审查并在 `moon check --deny-warn`、`moon test`、三示例、基准、`tools/verify` 与 CI 中验证后提交。详见 `docs/provenance.md`。 |
 
-结论：申报版本是 0.2.0，之后按语义化版本继续发布了 0.2.1 至 0.2.4，均无 API 变更；commit 数 55 → 66、测试数 159 → 168 都只增不减。**实际版本为申报版本的向前兼容增量，能力覆盖申报承诺。**
+结论：申报时版本是 0.2.0，当前版本是 0.2.4；0.2.0 之后按语义化版本继续发布了 0.2.1 至 0.2.4，均无 API 变更；commit 数 55 → 69、测试数 159 → 168 都只增不减。**实际版本为申报版本的向前兼容增量，能力覆盖申报承诺。**
 
 联系方式一致性：申报书所留联系人是黄惠欣；仓库 owner、提交作者和 mooncakes 发布账号均为 `qqq66668`，提交使用该账号的 GitHub noreply 地址，mooncakes 账号由同一人持有。仓库不公开私人电话或邮箱，验收方可按申报书联系方式直接向申请人核验。
 
@@ -103,7 +104,7 @@ bash tools/check_no_pii.sh
 
 - HOME 与 USERPROFILE 指向一个**新建的空目录**。
 - `MOON_HOME` 指向另一个**新建目录**，只从官方 zip 解出 `bin/lib/include/share`；`registry` 目录不存在（构造时 `Test-Path <MOON_HOME>/registry` 返回 `False`）。
-- 代码来源：`https://codeload.github.com/qqq66668/groklite/tar.gz/refs/heads/main` 解包，对应当前 `main` 的 0.2.4 发布提交（不含 `.git` 与 `_build`）。
+- 代码来源：`https://codeload.github.com/qqq66668/groklite/tar.gz/refs/heads/main` 解包，对应 0.2.4 发布提交 `06472cc` 之后的当前 `main`（不含 `.git` 与 `_build`）；库 API/行为与 0.2.4 相同，新增的是证据文件与独立验证程序。
 - 工具链：`moonc v1.0.0-rc2+ca74ebe6d`（`moon 0.1.20261207`）。
 
 **实跑结果（原始输出）**
@@ -261,6 +262,32 @@ unknown benchmark stage: not_a_stage
 | 168 个测试 | `src/*_test.mbt`、`src/*/*_test.mbt`、`src/*/*_wbtest.mbt` | `moon test` | `Total tests: 168, passed: 168, failed: 0.` |
 | 三目标 | 同上 | `moon test --target wasm`、`--target wasm-gc`、`--target js` | 每个目标 `168/168` |
 
+### 3.9 真实日志样本与参考实现差分
+
+`moon test` 的 168 条用例保持原样；本节的两组检查是独立的 `tools/verify` 可执行断言，不改变 `moon test` 计数，也不改变库的公开 API。
+
+**真实日志样本（25 条）**。25 条行取自 Apache-2.0 的 `logstash-patterns-core` 规格文件，pinned commit `74a4098582d3331a2b9b18c04d2446f2c0efb648`；逐条来源 URL 与许可证见 `docs/fixtures/real_logs.md`。其中 24 条在 pinned 文件中逐字存在，`tomcat-01` 是上游规格用两个相邻 Ruby 字符串字面量拼接出的同一行（`java_spec.rb` 106-107 行）。
+
+```sh
+moon run tools/verify -- real
+```
+
+实际输出（末行）：
+
+```text
+PASS 25/25
+```
+
+每条样本都执行 `compile_builtin` + `match_line`，先断言字段数，再逐字段断言 `name=value` 与期望值完全相等；不是“不 panic”或“返回非空”。期望值在 `tools/verify/real_samples_*.mbt` 中逐条硬编码。
+
+**参考实现差分（20 个 case）**。同一批输入、同一套规则体，MoonBit 侧 `moon run tools/verify -- differential`，参考侧 `pygrok 1.0.0`（MIT）的 `regex_obj.fullmatch`；两侧都要求整行匹配，比较字段名字典与值字典完全相等。机器输出落在 `docs/differential.md`：
+
+```text
+cases=20 equal=20 unequal=0
+```
+
+差分用例表是 `docs/fixtures/differential_cases.tsv`，包含 16 个 match 与 4 个 no-match；两侧共用 `WORD/NOTSPACE/NUMBER/INT/STATUS/HOST/IP/MONTH/MONTHDAY/TIME/SYSLOGTIMESTAMP/HTTPDATE/TZ/QS/GREEDYDATA/POSINT` 的同一份规则体。该检查不进入 CI，不引入运行时依赖。
+
 ## 4. 分析结果的边界（必要不充分）
 
 `docs/limits.md` 已写明：**“Analysis is a necessary but not a sufficient condition.”**
@@ -287,4 +314,4 @@ https://github.com/qqq66668/groklite/commit/main/checks
 
 ## 6. 一句话总结
 
-申报书承诺的每个功能点都有源码、命令和实际输出三列可查；空 HOME、无 registry 缓存下三目标 168/168、三个示例、七阶段基准全部通过；版本 0.2.4 不低于申报的 0.2.0，commit 数 66 不低于申报的 55，且两者都只增不减。
+申报书承诺的每个功能点都有源码、命令和实际输出三列可查；空 HOME、无 registry 缓存下三目标 168/168、三个示例、七阶段基准全部通过；版本 0.2.4 不低于申报的 0.2.0，commit 数 69 不低于申报的 55，且两者都只增不减。

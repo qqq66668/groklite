@@ -5,7 +5,8 @@
 - Upstream project: logstash-patterns-core
 - Repository: https://github.com/logstash-plugins/logstash-patterns-core
 - License: Apache-2.0 (upstream `LICENSE`)
-- Pinned reference: commit `3b0ea51b93371b52cddfad4884ff2b2b4fec5378`, file `patterns/legacy/grok-patterns` (70 rule definitions)
+- Pinned reference: commit `3b0ea51b93371b52cddfad4884ff2b2b4fec5378`, file `patterns/legacy/grok-patterns` (70 rule definitions in 95 lines, of which 25 are comment or blank)
+- Recompute: `curl -sL https://raw.githubusercontent.com/logstash-plugins/logstash-patterns-core/3b0ea51b93371b52cddfad4884ff2b2b4fec5378/patterns/legacy/grok-patterns -o grok-patterns` then `wc -l grok-patterns` (95), `grep -cE '^[A-Z][A-Z0-9_]+ ' grok-patterns` (70), and `grep -cE '^[[:space:]]*(#|$)' grok-patterns` (25).
 - Upstream NOTICE: the repository root contains `NOTICE.TXT` (149 bytes). Its text is:
 
   ```text
@@ -17,6 +18,7 @@
   ```
 
 - Usage: this repository reuses rule **names** as a vocabulary reference. It does not copy upstream code, rule bodies, tests or documentation. All 42 built-in rule bodies are written in this repository in the grammar documented in `docs/limits.md`; every definition is in `src/registry/builtin.mbt`.
+- Real-log samples: 25 lines in `docs/fixtures/real_logs.md` are copied from the upstream specification files (`spec/patterns/httpd_spec.rb`, `syslog_spec.rb`, `java_spec.rb`) at pinned commit `74a4098582d3331a2b9b18c04d2446f2c0efb648`, under Apache-2.0. They are evidence inputs for `tools/verify`, not copied implementation.
 
 The table below is the name-by-name check against the pinned file. `yes` means the upstream file defines a rule with the same name; it does not mean the body is the same. `no` means the name has no upstream counterpart. Of the 42 built-in names, 38 exist upstream and 4 do not.
 

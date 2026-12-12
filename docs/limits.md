@@ -20,7 +20,23 @@ Not supported, and rejected at compile time where the construct is recognised:
 
 Five constructs that a PCRE user expects to be diagnosed are **not** rejected at
 compile time in this release; they compile and are then interpreted literally, so
-they match nothing and the line fails to match. Measured on 0.2.3:
+they match nothing and the line fails to match. Measured on 0.2.4
+(`tag v0.2.4`, commit `06472cc`) with the command below:
+
+```sh
+git worktree add ../groklite-v024 v0.2.4
+cp -r tools/verify ../groklite-v024/tools/
+( cd ../groklite-v024 && moon run tools/verify -- limits )
+```
+
+```text
+PASS limits pattern=[[z-a]] line=[z] compile=ok match=refused
+PASS limits pattern=[[]] line=[] compile=ok match=refused
+PASS limits pattern=[[^]] line=[x] compile=ok match=refused
+PASS limits pattern=[(?=x)] line=[x] compile=ok match=refused
+PASS limits pattern=[a*?] line=[aaa] compile=ok match=refused
+PASS limits 5/5
+```
 
 | Pattern | Compile | Match |
 |---|---|---|
