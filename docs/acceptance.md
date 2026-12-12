@@ -2,11 +2,11 @@
 
 本文件是验收现场的唯一索引：申报书 §5 的每个功能点，都能在这里找到**源码位置**、一条**可复现命令**和该命令的**实际输出**。本文件不修改申报书；申报书只作为承诺清单引用。
 
-> 申报版本 0.2.0，其后按语义化版本继续发布了 0.2.1（示例与文档改进，无 API 变更）；0.2.2 修正「发布产物与 main 不同源」；0.2.3 补 README 干净副本回退与 `tools/verify_clean.sh`；0.2.4 修正 `docs/limits.md` 中「反向区间与空字符类在编译期被拒绝」的错误承诺，改为实测事实表。三者均无 API 变更，实际能力是申报承诺的超集。
+> 申报版本 0.2.0，其后按语义化版本继续发布了 0.2.1（示例与文档改进，无 API 变更）；0.2.2 修正「发布产物与 main 不同源」；0.2.3 补 README 干净副本回退与 `tools/verify_clean.sh`；0.2.4 修正 `docs/limits.md` 中「反向区间与空字符类在编译期被拒绝」的错误承诺，补齐 `moon.mod` 末尾换行，修正 `THIRD_PARTY_NOTICES.md` 的上游 NOTICE 事实，并把版本号与数量陈述对齐到实测值。以上版本均无 API 变更，实际能力是申报承诺的超集。
 
 - 验收对象：https://github.com/qqq66668/groklite
-- 证据生成日期：2026-12-08
-- 代码提交：0.2.4 发布提交（`main` HEAD）；`4811e50` 是更早一轮代码与测试证据的基线。
+- 证据生成日期：2026-12-12
+- 代码提交：0.2.4 发布提交（`main` HEAD，annotated tag `v0.2.4`）；`4811e50` 是更早一轮代码与测试证据的基线。
 - 发布版本：mooncakes.io `qqq66668/groklite@0.2.4`（registry API 返回 `latest_version = 0.2.4`、`build_status = success`）
 
 ## 0. 申报书承诺与当前实际
@@ -15,14 +15,14 @@
 
 | 申报书原文 | 当前实际 | 说明 |
 |---|---|---|
-| 「已发布 mooncakes.io qqq66668/groklite@0.2.0」 | 0.2.4 | 0.2.0 之后依次发布了 0.2.1、0.2.2、0.2.3、0.2.4，均为向前兼容增量且无 API 变更；0.2.4 只改 `docs/limits.md` 与版本号。实际版本为申报版本的向前兼容增量，能力是申报承诺的超集。 |
-| 「55 条有效 commit」 | 56 条基线，当前 62 条 | commit 数与测试数只增不减。62 条中的每一条都对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分。 |
+| 「已发布 mooncakes.io qqq66668/groklite@0.2.0」 | 0.2.4 | 0.2.0 之后依次发布了 0.2.1、0.2.2、0.2.3、0.2.4，均为向前兼容增量且无 API 变更；0.2.4 修正 `docs/limits.md` 的错误承诺、补齐 `moon.mod` 换行、修正第三方声明并统一版本与数量。实际版本为申报版本的向前兼容增量，能力是申报承诺的超集。 |
+| 「55 条有效 commit」 | 55 条基线，当前 66 条 | commit 数与测试数只增不减。66 条中的每一条都对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分。 |
 | 「`moon add` 后核对版本 0.2.0」 | `moon add` 会固定当前最新 0.2.4 | 0.2.0 仍在 registry 的版本列表中且未被撤回；0.2.1 至 0.2.4 是后续向前兼容版本。核对到 0.2.4 属于预期，不是缺口。 |
 | 「159 个测试」 | 168 个测试 | 新增的九条命名断言覆盖：八类契约违规、五类分析缺陷、越 32 位不回绕、BOM/CR 归一化、42 条内置规则、可选字段缺失、逐类分析缺陷、逐类契约违规、共享语义实现。原有测试未删，测试数与实际能力只增不减。 |
 | 「三目标（wasm/wasm-gc/js）CI 全绿」 | 三个目标各 168/168 | 本地与 CI 均通过，见 §5。实际版本为申报版本的向前兼容增量，测试数为申报承诺的超集。 |
 | （申报书未列 GitHub 账号，署名为黄惠欣） | GitHub 账号 qqq66668 即本申报书申请人黄惠欣 | 仓库 owner、提交作者与 mooncakes 发布账号均为 `qqq66668`；提交邮箱 `300481600+qqq66668@users.noreply.github.com` 是该账号的 GitHub noreply 地址。账号名与真实姓名不同，但为同一申请人，联系方式指向同一人，不构成主体不一致。 |
 
-结论：申报版本是 0.2.0，之后按语义化版本继续发布了 0.2.1 至 0.2.4，均无 API 变更；commit 数 55 → 56 → 62 → 63、测试数 159 → 168 都只增不减。**实际版本为申报版本的向前兼容增量，能力覆盖申报承诺。**
+结论：申报版本是 0.2.0，之后按语义化版本继续发布了 0.2.1 至 0.2.4，均无 API 变更；commit 数 55 → 66、测试数 159 → 168 都只增不减。**实际版本为申报版本的向前兼容增量，能力覆盖申报承诺。**
 
 联系方式一致性：申报书所留联系人是黄惠欣；仓库 owner、提交作者和 mooncakes 发布账号均为 `qqq66668`，提交使用该账号的 GitHub noreply 地址，mooncakes 账号由同一人持有。仓库不公开私人电话或邮箱，验收方可按申报书联系方式直接向申请人核验。
 
@@ -272,17 +272,19 @@ unknown benchmark stage: not_a_stage
 
 ## 5. CI 证据
 
-上一轮代码提交 `fad9beb` 的运行（0.2.2 至 0.2.4 只增加 README 回退、验证脚本、文档与版本号，不改 API）：
+0.2.4 的发布提交就是 `main` 的 HEAD，也是 annotated tag `v0.2.4` 指向的提交。该提交的 `verify` job 运行页：
 
-- 运行页：https://github.com/qqq66668/groklite/commit/fad9beb/checks
-- 结论：`success`（GitHub Actions API 返回 `status=completed, conclusion=success`）
-- 覆盖：`moon version --all` → hygiene → `moon fmt` 零漂移 → `moon check --deny-warn` → `moon build` → `moon test` → 三个示例 → README 输出比对 → 七阶段基准 → 未知 stage 拒绝 → wasm-gc → js
-- 留存：`publish verification evidence` 步骤把工具链、默认/wasm-gc/js 三份测试汇总、三个示例输出、七阶段基准写入该运行的 job summary，验收人不必本地复现即可阅读。
-- 工具链：安装步骤不带版本参数，每次取 latest；2026-12-08 本机同源安装得到 `moonc v1.0.0-rc2`，高于申报门槛 `1.0.0-rc1`。
-- 0.2.4 发布提交：推送后同一 `verify` job 重新运行，覆盖 168 个测试、三个示例、README 输出比对、七阶段基准与三目标；运行页见 https://github.com/qqq66668/groklite/actions 。
+https://github.com/qqq66668/groklite/commit/main/checks
+
+- 结论要求：`status=completed, conclusion=success`，且下列步骤全部为 `success`，不允许 `skipped`。
+- 步骤顺序：`moon version --all` → hygiene → `moon fmt` 零漂移 → `moon check --deny-warn` → `moon build` → `moon test` → 三个示例 → README 输出比对 → 七阶段基准 → 未知 stage 拒绝 → wasm-gc → js。
+- 测试数：默认目标 168/168，`wasm-gc` 168/168，`js` 168/168；CI 的 job summary 保留三份原始汇总。
+- 留存：`publish verification evidence` 步骤把工具链、三目标测试汇总、三个示例输出、七阶段基准写入该运行的 job summary，验收人不必本地复现即可阅读。
+- 工具链：安装步骤不带版本参数，每次取 latest；失败过的 `f653ad9` 运行用的是 `moon 0.1.20261207` / `moonc v1.0.0-rc2+ca74ebe6d`，该运行在 format 步骤失败，后续步骤全部 skipped，不能作为绿证据；0.2.4 发布提交是修复后的重新运行。
+- 本机另有 `moonc v0.10.20+65efd5b93` 的 168/168 记录；两个工具链版本均未改变测试结果。
 
 本地的同命令快照见 `docs/ci-evidence.md`。
 
 ## 6. 一句话总结
 
-申报书承诺的每个功能点都有源码、命令和实际输出三列可查；空 HOME、无 registry 缓存下三目标 168/168、三个示例、七阶段基准全部通过；版本 0.2.4 不低于申报的 0.2.0，commit 数 63 不低于申报的 55，且两者都只增不减。
+申报书承诺的每个功能点都有源码、命令和实际输出三列可查；空 HOME、无 registry 缓存下三目标 168/168、三个示例、七阶段基准全部通过；版本 0.2.4 不低于申报的 0.2.0，commit 数 66 不低于申报的 55，且两者都只增不减。

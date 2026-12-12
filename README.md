@@ -1,6 +1,6 @@
 # groklite
 
-> Current release: 0.2.4 · 168 tests · 63 commits — https://mooncakes.io/qqq66668/groklite
+> Current release: 0.2.4 · 168 tests · 66 commits — https://mooncakes.io/qqq66668/groklite
 
 > 中文一句话：把非结构化日志行按 grok 风格模式拆成命名字段，纯计算、无 IO、多目标可用。
 

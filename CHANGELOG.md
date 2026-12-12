@@ -3,15 +3,28 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
-## 0.2.4 - 2026-12-09
+## 0.2.4 - 2026-12-12
 
-- Docs only, no code and no API change. `docs/limits.md` no longer claims that a
-  reversed character range (`[z-a]`) and an empty class (`[]`, `[^]`) are rejected
-  at compile time. Measured on 0.2.3, those shapes, lookaround and lazy
-  quantifiers all compile and then match nothing; the file now says so in a table
-  and marks them a known gap rather than a guarantee.
-- The failure mode is unchanged and still safe: a refused match, never a partial
-  field table.
+- No API or behaviour change.
+- `docs/limits.md` no longer claims that a reversed character range (`[z-a]`) and
+  an empty class (`[]`, `[^]`) are rejected at compile time. Measured on 0.2.3,
+  those shapes, lookaround and lazy quantifiers all compile and then match
+  nothing; the file now states that in a table and marks them a known gap rather
+  than a guarantee. The failure mode is unchanged and still safe: a refused
+  match, never a partial field table.
+- Format: `moon.mod` now ends with a newline, so `moon fmt` followed by
+  `git diff --exit-code` is clean; the previous CI run stopped at this step and
+  skipped every later step.
+- Notices: `THIRD_PARTY_NOTICES.md` records that upstream
+  `logstash-patterns-core` ships `NOTICE.TXT`, reproduces its text, and maps all
+  42 built-in rule names to the pinned upstream file (38 same-name, 4 with no
+  upstream counterpart). Every rule body is written here in the `docs/limits.md`
+  grammar.
+- Release alignment: `moon.mod`, `README.md`, `CHANGELOG.md` and the application
+  form all name 0.2.4; the README count is the measured 168 tests and 66 commits.
+- Release evidence: the release commit is tagged `v0.2.4`, the mooncakes archive
+  is checked against the tag with `tools/check_package_same_source.sh`, and the
+  CI `verify` job is required to finish with no skipped step.
 
 ## 0.2.3 - 2026-12-09
 
