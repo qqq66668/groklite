@@ -4,9 +4,65 @@
 
 - Upstream project: logstash-patterns-core
 - Repository: https://github.com/logstash-plugins/logstash-patterns-core
-- License: Apache-2.0
-- Usage scope: 本项目仅参考其规则命名习惯（WORD/NUMBER/INT/SPACE/NOTSPACE/HOST/IP/IPORHOST/USER/MONTH/MONTHDAY/TIME/SYSLOGTIMESTAMP/PROG/SYSLOGBASE 等规则名），未复制任何代码或规则体，所有规则体均为本仓库用 docs/limits.md 所载语法自行编写。
+- License: Apache-2.0 (upstream `LICENSE`)
+- Pinned reference: commit `3b0ea51b93371b52cddfad4884ff2b2b4fec5378`, file `patterns/legacy/grok-patterns` (70 rule definitions)
+- Upstream NOTICE: the repository root contains `NOTICE.TXT` (149 bytes). Its text is:
 
-上游项目未随附 NOTICE 文件，故此处仅作归属声明；若上游后续提供 NOTICE，将原文附于本节之后。
+  ```text
+  Elasticsearch
+  Copyright 2012-2015 Elasticsearch
 
-Apache-2.0 §4(d) 只在原作品包含 NOTICE 文件时要求随附该文件。上游未提供 NOTICE，本项目也不是对上游代码或规则体的衍生分发，因此本节只作名称与来源归属，不声称复制或再分发其内容。
+  This product includes software developed by The Apache Software
+  Foundation (http://www.apache.org/).
+  ```
+
+- Usage: this repository reuses rule **names** as a vocabulary reference. It does not copy upstream code, rule bodies, tests or documentation. All 42 built-in rule bodies are written in this repository in the grammar documented in `docs/limits.md`; every definition is in `src/registry/builtin.mbt`.
+
+The table below is the name-by-name check against the pinned file. `yes` means the upstream file defines a rule with the same name; it does not mean the body is the same. `no` means the name has no upstream counterpart. Of the 42 built-in names, 38 exist upstream and 4 do not.
+
+| Built-in rule | Same name upstream? | Upstream line |
+|---|---:|---:|
+| `WORD` | yes | 13 |
+| `NOTSPACE` | yes | 14 |
+| `NUMBER` | yes | 7 |
+| `INT` | yes | 5 |
+| `SPACE` | yes | 15 |
+| `STATUS` | no | - |
+| `USER` | yes | 2 |
+| `HOST` | no | - |
+| `IP` | yes | 30 |
+| `IPORHOST` | yes | 32 |
+| `MONTH` | yes | 51 |
+| `MONTHDAY` | yes | 54 |
+| `TIME` | yes | 65 |
+| `SYSLOGTIMESTAMP` | yes | 81 |
+| `PROG` | yes | 82 |
+| `SYSLOGPROG` | yes | 83 |
+| `SYSLOGBASE` | yes | 92 |
+| `DATA` | yes | 16 |
+| `GREEDYDATA` | yes | 17 |
+| `QS` | yes | 89 |
+| `QUOTEDSTRING` | yes | 18 |
+| `POSINT` | yes | 11 |
+| `BASE10NUM` | yes | 6 |
+| `FLOAT` | no | - |
+| `BASE16NUM` | yes | 8 |
+| `IPV4` | yes | 29 |
+| `IPV6` | yes | 28 |
+| `HOSTNAME` | yes | 31 |
+| `HOSTPORT` | yes | 33 |
+| `URIPATH` | yes | 44 |
+| `TIMESTAMP_ISO8601` | yes | 71 |
+| `YEAR` | yes | 60 |
+| `DAY` | yes | 57 |
+| `MONTHNUM` | yes | 52 |
+| `HTTPDATE` | yes | 86 |
+| `LOGLEVEL` | yes | 95 |
+| `UUID` | yes | 19 |
+| `MAC` | yes | 24 |
+| `EMAILADDRESS` | yes | 4 |
+| `TZ` | yes | 74 |
+| `SYSLOGHOST` | yes | 84 |
+| `CJK` | no | - |
+
+Bodies differ on names that exist in both files, which shows they are independent definitions rather than translations: upstream `NUMBER` expands to `BASE10NUM` and accepts decimals, while this repository uses `[0-9]+`; upstream `SPACE` is `\s*`, while this repository uses `" +"`; upstream `DATA` is `.*?`, while this repository uses `.*`; upstream `MAC` is an alternation of three vendor formats, while this repository uses one `[:-]`-separated form.
