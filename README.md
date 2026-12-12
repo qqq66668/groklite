@@ -1,6 +1,6 @@
 # groklite
 
-> Current release: 0.2.6 · 174 tests · 73 commits — https://mooncakes.io/qqq66668/groklite
+> Current release: 0.2.7 · 174 tests · 74 commits — https://mooncakes.io/qqq66668/groklite
 >
 > Provenance: GitHub owner/applicant mapping and AI-assistance scope are in `docs/provenance.md`.
 
@@ -40,7 +40,7 @@ moon add qqq66668/groklite
 Check the version the install landed on:
 
 ```
-grep groklite moon.mod        # import { "qqq66668/groklite@0.2.6" }
+grep groklite moon.mod        # import { "qqq66668/groklite@0.2.7" }
 ```
 
 `moon add` records an exact version, and it refreshes the registry index first.
@@ -53,7 +53,7 @@ To find out whether the pinned version is behind, ask the registry directly:
 
 ```
 MOON_REGISTRY_API=1 moon update
-# qqq66668/groklite@0.2.6: latest 0.2.6
+# qqq66668/groklite@0.2.7: latest 0.2.7
 ```
 
 This mode queries the registry over its API instead of cloning the index, so it

@@ -1,16 +1,13 @@
 # Commits by contest period
 
-- Generated at `HEAD = bbe4849` by `python tools/commits_by_period.py`.
+- Generated at `HEAD = a5cec22` by `python tools/commits_by_period.py`.
 - Period baseline: 2026-12-01 through 2026-12-31 (natural-month baseline).
   Official page wording: "十二月赛"; second quarter "2026-11 至 2027-01";
   registration and acceptance dates "以官方通知为准".
   https://moonbitlang.github.io/Hackathon2026/
 - This table does not claim 2026-12-31 is the official cutoff; it applies
   the natural-month baseline above.
-- Rows in this table: 71; prior accumulation: 54; current period: 17.
-- The 0.2.5 and 0.2.6 release commits are not listed in this table; both are
-  later than the table-generating HEAD. `git rev-list --count HEAD` is two
-  larger than the row count.
+- Rows in this table: 73; prior accumulation: 54; current period: 19.
 
 | # | commit | date | layer | subject |
 |---:|---|---|---|---|
@@ -85,3 +82,5 @@
 | 69 | `4883cfb` | 2026-12-12 | 本期新增 | docs(review): align versions, measurements, period, and provenance |
 | 70 | `7de65d0` | 2026-12-12 | 本期新增 | docs(evidence): point CI section at the release commit and current main |
 | 71 | `bbe4849` | 2026-12-12 | 本期新增 | fix(evidence): use the verbatim RFC 5424 sample line |
+| 72 | `d6823f1` | 2026-12-12 | 本期新增 | release: 0.2.5 evidence gate for real samples and differential cases |
+| 73 | `a5cec22` | 2026-12-12 | 本期新增 | release: 0.2.6 read-only differential and clean evidence |

@@ -62,6 +62,16 @@ jobs:
         run: moon test --target js | tee "$RUNNER_TEMP/test-js.txt"
       - name: tests do not modify tracked files
         run: git diff --exit-code
+      # Both generator scripts are read-only by default; only --write touches the
+      # tracked files they own. Running them plain must leave the tree clean.
+      # The differential runner needs its pinned reference implementation, so the
+      # same requirements file the docs point at is installed first.
+      - name: scripts default to read-only
+        run: |
+          python3 -m pip install --quiet -r requirements-differential.txt
+          python3 tools/differential.py
+          python3 tools/commits_by_period.py
+          git diff --exit-code
       # The job summary is the machine-produced record an evaluator can read
       # without reproducing the run locally. It is appended even when an earlier
       # step failed, so a failure still leaves its evidence behind.

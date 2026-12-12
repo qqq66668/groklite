@@ -10,6 +10,7 @@ Period baseline: this table uses a natural-month baseline, 2026-12-01 through
 
 from __future__ import annotations
 
+import argparse
 import pathlib
 import subprocess
 
@@ -23,7 +24,15 @@ def git(*args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True, encoding="utf-8").strip()
 
 
-def main() -> None:
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--write",
+        action="store_true",
+        help="write docs/commits-by-period.md instead of printing the summary",
+    )
+    args = parser.parse_args()
+
     head = git("rev-parse", "--short", "HEAD")
     rows = []
     for line in git(
@@ -45,9 +54,6 @@ def main() -> None:
         "- This table does not claim 2026-12-31 is the official cutoff; it applies",
         "  the natural-month baseline above.",
         f"- Rows in this table: {len(rows)}; prior accumulation: {prior}; current period: {current}.",
-        "- The commit that contains this file is the table-generating evidence commit",
-        "  and is therefore not listed in its own table. `git rev-list --count HEAD`",
-        "  is one larger than the row count.",
         "",
         "| # | commit | date | layer | subject |",
         "|---:|---|---|---|---|",
@@ -56,9 +62,16 @@ def main() -> None:
         subject = subject.replace("|", "\\|")
         lines.append(f"| {index} | `{commit}` | {date} | {layer} | {subject} |")
     lines.append("")
-    OUT.write_text("\n".join(lines), encoding="utf-8", newline="\n")
-    print(f"wrote {OUT} ({len(rows)} rows: {prior} prior, {current} current)")
+    if args.write:
+        OUT.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+        print(f"wrote {OUT} ({len(rows)} rows: {prior} prior, {current} current)")
+    else:
+        print(
+            f"read-only: {OUT} would be rewritten at HEAD = {head} "
+            f"({len(rows)} rows: {prior} prior, {current} current); pass --write to write it"
+        )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

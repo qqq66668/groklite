@@ -3,6 +3,20 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
+## 0.2.7 - 2026-12-12
+
+- No API or behaviour change. This is a tooling and evidence patch on top of 0.2.6.
+- Tooling: `tools/commits_by_period.py` is read-only by default and prints the row
+  split it would write; only `--write` rewrites `docs/commits-by-period.md`, matching
+  the `--write` switch already used by `tools/differential.py`.
+- CI: a new step, `scripts default to read-only`, runs `python tools/differential.py`
+  and `python tools/commits_by_period.py` and then `git diff --exit-code`, so a script
+  that writes by default fails the build instead of dirtying the tree.
+- Docs: `docs/commits-by-period.md` regenerated with `--write` at `HEAD = a5cec22`
+  (73 rows: 54 prior, 19 current); the old "one/two larger than the row count"
+  explanation is gone.
+- Counts: 0.2.7 / 174 tests / 74 commits.
+
 ## 0.2.6 - 2026-12-12
 
 - No API or behaviour change. This is a tooling and evidence patch on top of 0.2.5.
