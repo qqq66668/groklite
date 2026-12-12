@@ -3,6 +3,21 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
+## 0.2.5 - 2026-12-12
+
+- No API or behaviour change. This release carries the five evidence commits that
+  followed 0.2.4, so the default-branch HEAD, annotated tag `v0.2.5` and the
+  mooncakes archive name one source.
+- Tests: 25 real log samples (25 samples / 177 field assertions) now run in
+  `moon test` via `src/real_samples_*_test.mbt`; 20 differential cases run as the
+  offline fixture `src/differential_fixture_test.mbt`. `moon test` is 174 tests.
+- Dependencies: `requirements-differential.txt` pins `pygrok==1.0.0` for the
+  Python cross-check, recorded on Python 3.13.16; CI does not need Python.
+- Period: `docs/commits-by-period.md` states the natural-month baseline
+  (2026-12-01 onward) and the official wording; the application form cites the
+  same source.
+- Docs: version and counts align at 0.2.5 / 174 tests / 72 commits.
+
 ## 0.2.4 - 2026-12-12
 
 - No API or behaviour change.
@@ -21,7 +36,8 @@ version is cut.
   upstream counterpart). Every rule body is written here in the `docs/limits.md`
   grammar.
 - Release alignment: `moon.mod`, `README.md`, `CHANGELOG.md` and the application
-  form all name 0.2.4; the README count is the measured 168 tests and 71 commits.
+  form all name 0.2.4; the measured counts at that release were 168 tests and 71
+  commits.
 - Release evidence: the release commit is tagged `v0.2.4`, the mooncakes archive
   is checked against the tag with `tools/check_package_same_source.sh`, and the
   CI `verify` job is required to finish with no skipped step.
@@ -48,11 +64,12 @@ version is cut.
   change.
 - Compliance: `THIRD_PARTY_NOTICES.md` records the `logstash-patterns-core`
   naming reference, its Apache-2.0 license, and the fact that no code or rule
-  body was copied; the upstream project ships no NOTICE file.
+  body was copied; the upstream project ships `NOTICE.TXT`, whose text and
+  rule-name mapping are recorded there.
 - Tests: named checks cover the 42-rule registry, absent optional fields, all
   five analysis findings, all eight contract violation kinds, the single shared
   width/step implementation, a value beyond 32 bits rejected instead of wrapped,
-  and BOM/trailing-CR normalisation. The suite is 168 tests.
+  and BOM/trailing-CR normalisation. The suite was 168 tests at that release.
 - Benchmarks: every stage prints its iteration count next to the accumulated
   metric, so `ops=0` on a clean sample reads as "nothing found", not "stage did
   not run".

@@ -1,0 +1,4 @@
+# Reference implementation for docs/differential.md.
+# Recorded interpreter: CPython 3.13.16 (Windows); pygrok 1.0.0 is the pinned
+# version used for the 20-case comparison.
+pygrok==1.0.0

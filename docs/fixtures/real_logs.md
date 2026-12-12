@@ -1,11 +1,13 @@
 # Real log samples used by the verifier
 
-All lines below are copied from the Apache-2.0 `logstash-patterns-core`
-specification at commit `74a4098582d3331a2b9b18c04d2446f2c0efb648`.
-The executable copy and the per-field expected values live in
-`tools/verify/real_samples_*.mbt`; the assertion command is:
+25 unique samples / 177 field assertions. All lines below are copied from the
+Apache-2.0 `logstash-patterns-core` specification at commit
+`74a4098582d3331a2b9b18c04d2446f2c0efb648`. The executable copy and the per-field
+expected values live in `src/real_samples_*_test.mbt` (the `moon test` gate) and
+`tools/verify/real_samples_*.mbt` (per-sample detail). The assertion commands are:
 
 ```sh
+moon test
 moon run tools/verify -- real
 ```
 

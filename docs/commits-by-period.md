@@ -1,11 +1,13 @@
 # Commits by contest period
 
-- Generated at `HEAD = 7de65d0` by `python tools/commits_by_period.py`.
-- Period: 2026-12-01 through 2026-12-31 (2026 MoonBit Hackathon, December monthly
-  contest; second quarter 2026-11 to 2027-01). Official registration and
-  acceptance deadlines are subject to the event notice:
+- Generated at `HEAD = bbe4849` by `python tools/commits_by_period.py`.
+- Period baseline: 2026-12-01 through 2026-12-31 (natural-month baseline).
+  Official page wording: "十二月赛"; second quarter "2026-11 至 2027-01";
+  registration and acceptance dates "以官方通知为准".
   https://moonbitlang.github.io/Hackathon2026/
-- Rows in this table: 70; prior accumulation: 54; current period: 16.
+- This table does not claim 2026-12-31 is the official cutoff; it applies
+  the natural-month baseline above.
+- Rows in this table: 71; prior accumulation: 54; current period: 17.
 - The commit that contains this file is the table-generating evidence commit
   and is therefore not listed in its own table. `git rev-list --count HEAD`
   is one larger than the row count.
@@ -82,3 +84,4 @@
 | 68 | `f2f9ebf` | 2026-12-12 | 本期新增 | test(diff): compare 20 cases with pygrok and record the result |
 | 69 | `4883cfb` | 2026-12-12 | 本期新增 | docs(review): align versions, measurements, period, and provenance |
 | 70 | `7de65d0` | 2026-12-12 | 本期新增 | docs(evidence): point CI section at the release commit and current main |
+| 71 | `bbe4849` | 2026-12-12 | 本期新增 | fix(evidence): use the verbatim RFC 5424 sample line |

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Generate docs/commits-by-period.md from git history.
 
-Period boundary: the December 2026 monthly contest, 2026-12-01 through
-2026-12-31 (the official page currently labels the season "十二月赛" and the
-second quarter as November-January; registration/acceptance deadlines are
-subject to the official notice). Everything before 2026-12-01 is classified as
-prior accumulation.
+Period baseline: this table uses a natural-month baseline, 2026-12-01 through
+2026-12-31. The official page labels the season "十二月赛", the second quarter
+"2026-11 至 2027-01", and says registration/acceptance dates are "以官方通知为准"
+(https://moonbitlang.github.io/Hackathon2026/). The script does not claim that
+2026-12-31 is the official cutoff; it only applies the stated baseline.
 """
 
 from __future__ import annotations
@@ -38,10 +38,12 @@ def main() -> None:
         "# Commits by contest period",
         "",
         f"- Generated at `HEAD = {head}` by `python tools/commits_by_period.py`.",
-        f"- Period: {START} through {END} (2026 MoonBit Hackathon, December monthly",
-        "  contest; second quarter 2026-11 to 2027-01). Official registration and",
-        "  acceptance deadlines are subject to the event notice:",
+        f"- Period baseline: {START} through {END} (natural-month baseline).",
+        '  Official page wording: "十二月赛"; second quarter "2026-11 至 2027-01";',
+        '  registration and acceptance dates "以官方通知为准".',
         "  https://moonbitlang.github.io/Hackathon2026/",
+        "- This table does not claim 2026-12-31 is the official cutoff; it applies",
+        "  the natural-month baseline above.",
         f"- Rows in this table: {len(rows)}; prior accumulation: {prior}; current period: {current}.",
         "- The commit that contains this file is the table-generating evidence commit",
         "  and is therefore not listed in its own table. `git rev-list --count HEAD`",

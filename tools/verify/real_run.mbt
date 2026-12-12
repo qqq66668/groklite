@@ -77,11 +77,16 @@ fn check_sample(sample : Sample) -> Unit {
 ///|
 fn check_real() -> Unit {
   let samples = all_samples()
+  let mut field_assertions = 0
   for sample in samples {
+    field_assertions = field_assertions + sample.expected.length()
     check_sample(sample)
   }
   println(
-    "PASS " + samples.length().to_string() + "/" + samples.length().to_string(),
+    "PASS samples=" +
+    samples.length().to_string() +
+    " field_assertions=" +
+    field_assertions.to_string(),
   )
 }
 

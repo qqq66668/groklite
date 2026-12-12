@@ -3,9 +3,11 @@
 This file records machine output, not prose claims. It has three parts:
 continuous-integration runs GitHub executed, a clean-environment transcript
 produced locally with the same commands, and the package same-source check for
-the 0.2.4 release.
+the 0.2.4 release. The 0.2.4 snapshot below is historical; the 0.2.5 release
+repeats the same checks with 174 tests, and its run is linked from
+`docs/acceptance.md` §5.
 
-## GitHub Actions
+## GitHub Actions (0.2.4 snapshot)
 
 | Commit | Conclusion | Evidence page |
 |---|---|---|

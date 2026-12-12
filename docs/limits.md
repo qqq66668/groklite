@@ -21,7 +21,8 @@ Not supported, and rejected at compile time where the construct is recognised:
 Five constructs that a PCRE user expects to be diagnosed are **not** rejected at
 compile time in this release; they compile and are then interpreted literally, so
 they match nothing and the line fails to match. Measured on 0.2.4
-(`tag v0.2.4`, commit `06472cc`) with the command below:
+(`tag v0.2.4`, commit `06472cc`) with the command below. 0.2.5 changes tests and
+documents only, so this measurement is inherited from 0.2.4 and was not re-run:
 
 ```sh
 git worktree add ../groklite-v024 v0.2.4

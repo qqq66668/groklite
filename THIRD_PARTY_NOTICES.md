@@ -18,7 +18,7 @@
   ```
 
 - Usage: this repository reuses rule **names** as a vocabulary reference. It does not copy upstream code, rule bodies, tests or documentation. All 42 built-in rule bodies are written in this repository in the grammar documented in `docs/limits.md`; every definition is in `src/registry/builtin.mbt`.
-- Real-log samples: 25 lines in `docs/fixtures/real_logs.md` are copied from the upstream specification files (`spec/patterns/httpd_spec.rb`, `syslog_spec.rb`, `java_spec.rb`) at pinned commit `74a4098582d3331a2b9b18c04d2446f2c0efb648`, under Apache-2.0. They are evidence inputs for `tools/verify`, not copied implementation.
+- Real-log samples: 25 unique samples (25 sample-level checks / 177 field assertions) in `docs/fixtures/real_logs.md` are copied from the upstream specification files (`spec/patterns/httpd_spec.rb`, `syslog_spec.rb`, `java_spec.rb`) at pinned commit `74a4098582d3331a2b9b18c04d2446f2c0efb648`, under Apache-2.0. They are evidence inputs for `src/real_samples_*_test.mbt` and `tools/verify`, not copied implementation.
 
 The table below is the name-by-name check against the pinned file. `yes` means the upstream file defines a rule with the same name; it does not mean the body is the same. `no` means the name has no upstream counterpart. Of the 42 built-in names, 38 exist upstream and 4 do not.
 

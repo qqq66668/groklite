@@ -38,9 +38,9 @@ AI assistance was used, and is declared here rather than left blank.
   round.
 - Scope: the verification programs under `tools/verify`, the differential
   runner, the real-log sample tables, and documentation drafts and consistency
-  review in this round. The 25 real-log samples and the differential cases were
-  selected from the pinned upstream specifications; the expected field values
-  were reviewed line by line.
+  review in this round. The 25 real-log samples (177 field assertions) and the
+  differential cases were selected from the pinned upstream specifications; the
+  expected field values were reviewed line by line.
 - Control: every AI-assisted change was reviewed by the applicant and checked
   with the applicable local gates (`moon check --deny-warn`, `moon test` on the
   default target and on wasm-gc/js, and the standalone `tools/verify`
