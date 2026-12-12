@@ -1,6 +1,6 @@
 # groklite
 
-> Current release: 0.2.5 · 174 tests · 72 commits — https://mooncakes.io/qqq66668/groklite
+> Current release: 0.2.6 · 174 tests · 73 commits — https://mooncakes.io/qqq66668/groklite
 >
 > Provenance: GitHub owner/applicant mapping and AI-assistance scope are in `docs/provenance.md`.
 
@@ -40,7 +40,7 @@ moon add qqq66668/groklite
 Check the version the install landed on:
 
 ```
-grep groklite moon.mod        # import { "qqq66668/groklite@0.2.5" }
+grep groklite moon.mod        # import { "qqq66668/groklite@0.2.6" }
 ```
 
 `moon add` records an exact version, and it refreshes the registry index first.
@@ -53,7 +53,7 @@ To find out whether the pinned version is behind, ask the registry directly:
 
 ```
 MOON_REGISTRY_API=1 moon update
-# qqq66668/groklite@0.2.5: latest 0.2.5
+# qqq66668/groklite@0.2.6: latest 0.2.6
 ```
 
 This mode queries the registry over its API instead of cloning the index, so it
@@ -285,8 +285,9 @@ differential cases are the offline fixture test `src/differential_fixture_test.m
 The standalone `tools/verify` commands remain available for per-sample detail:
 `real` prints `samples=25 field_assertions=177`, `limits` re-checks the five known
 grammar gaps on the current checkout, and `differential` prints the field tables
-compared by `tools/differential.py`. `python tools/differential.py` regenerates
-`docs/differential.md`; it needs `pygrok==1.0.0` from
+compared by `tools/differential.py`. `python tools/differential.py` is read-only
+and prints the machine line; only `--write` regenerates `docs/differential.md`
+and `tools/verify/differential_cases.mbt`. It needs `pygrok==1.0.0` from
 `requirements-differential.txt` (recorded on Python 3.13.16) and is not a CI step.
 
 Continuous integration runs those steps, compares the three example outputs with the

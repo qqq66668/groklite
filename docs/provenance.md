@@ -30,6 +30,29 @@ curl -s https://api.github.com/repos/qqq66668/groklite | grep '"login"'
 Both commands point at `qqq66668`; the application form points at 黄惠欣. There
 is no second contributor identity in the history.
 
+## Externally checkable binding
+
+This subsection is evidence, not the ownership statement above. The public
+repository `qqq66668/MoonBitmapIndexKit` contains a commit whose public author
+metadata names 黄惠欣 and whose author account is `qqq66668`:
+
+```text
+$ curl -s https://api.github.com/repos/qqq66668/MoonBitmapIndexKit/commits/93b8ac17293a973e58b0c710b3521c98feae2393
+sha            93b8ac17293a973e58b0c710b3521c98feae2393
+author_name    黄惠欣
+author_email   qqq66668@users.noreply.github.com
+author_login   qqq66668
+html_url       https://github.com/qqq66668/MoonBitmapIndexKit/commit/93b8ac17293a973e58b0c710b3521c98feae2393
+```
+
+The commit page returns HTTP 200. This binds the public name 黄惠欣 to the
+`qqq66668` GitHub account through GitHub's own commit-author metadata; it is
+stronger than the ownership statement above because a third party can fetch it
+without asking the applicant. It is still not a platform identity document:
+GitHub's public API returns `name=null` for the account, so this does not prove
+the legal person behind the account. A registration-form screenshot or the
+event's account-binding submission ID would be needed for that last step.
+
 ## AI assistance
 
 AI assistance was used, and is declared here rather than left blank.

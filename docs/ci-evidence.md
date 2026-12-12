@@ -1,11 +1,43 @@
 # CI evidence snapshot
 
 This file records machine output, not prose claims. It has three parts:
-continuous-integration runs GitHub executed, a clean-environment transcript
-produced locally with the same commands, and the package same-source check for
-the 0.2.4 release. The 0.2.4 snapshot below is historical; the 0.2.5 release
-repeats the same checks with 174 tests, and its run is linked from
-`docs/acceptance.md` §5.
+continuous-integration runs GitHub executed, clean-environment transcripts
+produced locally with the same commands, and the package same-source check.
+The top clean-environment snapshot is 0.2.5; the 0.2.4 section below is kept as
+historical comparison and is not the current count.
+
+## Clean-environment transcript (0.2.5, current)
+
+- Date: 2026-12-12
+- Source: `git archive v0.2.5` export of annotated tag `v0.2.5`, commit `d6823f1`;
+  no `.git`, no `_build`
+- HOME/USERPROFILE: newly created empty directory
+- `MOON_HOME`: newly created directory with `bin/lib/include/share` only; no `registry` directory
+- Toolchain: `moon 0.1.20261104`, `moonc v0.10.20+65efd5b93`, `moonrun 0.1.20261104`
+
+```text
+$ moon version --all
+moon 0.1.20261104 (940aa18 2026-11-04)
+moonc v0.10.20+65efd5b93 (2026-11-05)
+moonrun 0.1.20261104 (940aa18 2026-11-04)
+
+$ moon check --deny-warn
+Finished. moon: ran 40 tasks, now up to date
+
+$ moon test
+Total tests: 174, passed: 174, failed: 0.
+
+$ moon run tools/verify -- limits
+PASS limits pattern=[[z-a]] line=[z] compile=ok match=refused
+PASS limits pattern=[[]] line=[] compile=ok match=refused
+PASS limits pattern=[[^]] line=[x] compile=ok match=refused
+PASS limits pattern=[(?=x)] line=[x] compile=ok match=refused
+PASS limits pattern=[a*?] line=[aaa] compile=ok match=refused
+PASS limits 5/5
+```
+
+0.2.6 changes the differential script and documentation only; it reuses this
+0.2.5 clean-environment snapshot rather than claiming a new clean run.
 
 ## GitHub Actions (0.2.4 snapshot)
 

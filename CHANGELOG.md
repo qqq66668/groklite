@@ -3,6 +3,19 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
+## 0.2.6 - 2026-12-12
+
+- No API or behaviour change. This is a tooling and evidence patch on top of 0.2.5.
+- Differential: `tools/differential.py` is read-only by default; only `--write`
+  rewrites `docs/differential.md` and `tools/verify/differential_cases.mbt`.
+  CI uses the independent offline fixture in `src/differential_fixture_test.mbt`.
+- Evidence: 0.2.5 clean-HOME run (174 tests, limits 5/5) is recorded in
+  `docs/acceptance.md` §2 and `docs/ci-evidence.md`; the unreproduced compiler
+  error and its 3x3 stability runs are in `docs/compiler-crash.md`.
+- Provenance: `docs/provenance.md` separates the ownership declaration from a
+  public commit-author binding on the `qqq66668` account.
+- Docs: version and counts align at 0.2.6 / 174 tests / 73 commits.
+
 ## 0.2.5 - 2026-12-12
 
 - No API or behaviour change. This release carries the five evidence commits that

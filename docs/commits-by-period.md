@@ -8,9 +8,9 @@
 - This table does not claim 2026-12-31 is the official cutoff; it applies
   the natural-month baseline above.
 - Rows in this table: 71; prior accumulation: 54; current period: 17.
-- The commit that contains this file is the table-generating evidence commit
-  and is therefore not listed in its own table. `git rev-list --count HEAD`
-  is one larger than the row count.
+- The 0.2.5 and 0.2.6 release commits are not listed in this table; both are
+  later than the table-generating HEAD. `git rev-list --count HEAD` is two
+  larger than the row count.
 
 | # | commit | date | layer | subject |
 |---:|---|---|---|---|
