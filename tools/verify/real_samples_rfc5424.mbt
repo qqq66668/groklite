@@ -6,7 +6,6 @@ fn rfc5424_samples() -> Array[Sample] {
   let simple = "<%{NUMBER:pri}>%{NUMBER:ver} %{NOTSPACE:ts} %{NOTSPACE:host} %{NOTSPACE:app} %{NOTSPACE:proc} %{NOTSPACE:msgid} %{NOTSPACE:sd}%{SPACE}%{GREEDYDATA:msg}"
   let no_proc = "<%{NUMBER:pri}>%{NUMBER:ver} %{NOTSPACE:ts} %{NOTSPACE:host} %{NOTSPACE:app} %{NOTSPACE:msgid} %{NOTSPACE:sd}%{SPACE}%{GREEDYDATA:msg}"
   let structured = "<%{NUMBER:pri}>%{NUMBER:ver} %{NOTSPACE:ts} %{NOTSPACE:host} %{NOTSPACE:app} %{NOTSPACE:proc} %{NOTSPACE:msgid} [%{WORD:sdname} %{WORD:sdkey}=%{NUMBER:sdval}] %{GREEDYDATA:msg}"
-  let simple_no_sd = "<%{NUMBER:pri}>%{NUMBER:ver} %{NOTSPACE:ts} %{NOTSPACE:host} %{NOTSPACE:app} %{NOTSPACE:proc} %{NOTSPACE:msgid} %{GREEDYDATA:msg}"
   [
     sample(
       "rfc5424-01",
@@ -122,19 +121,18 @@ fn rfc5424_samples() -> Array[Sample] {
     sample(
       "rfc5424-07",
       source,
-      simple_no_sd,
-      "<34>1 2012-12-19T01:45:54.001234+11:30 rufus - - - [exampleSDID@32473 iut=\"3\" eventSource=\"Application\" eventID=\"1011\"][examplePriority@32473 class=\"high\"] [down]",
+      simple,
+      "<34>1 2003-08-24T05:14:15.123-07:00 the.borg.com su - ID47 - BOM'su root' failed for borg on /dev/pts/7",
       [
         ("pri", "34"),
         ("ver", "1"),
-        ("ts", "2012-12-19T01:45:54.001234+11:30"),
-        ("host", "rufus"),
-        ("app", "-"),
+        ("ts", "2003-08-24T05:14:15.123-07:00"),
+        ("host", "the.borg.com"),
+        ("app", "su"),
         ("proc", "-"),
-        ("msgid", "-"),
-        (
-          "msg", "[exampleSDID@32473 iut=\"3\" eventSource=\"Application\" eventID=\"1011\"][examplePriority@32473 class=\"high\"] [down]",
-        ),
+        ("msgid", "ID47"),
+        ("sd", "-"),
+        ("msg", "BOM'su root' failed for borg on /dev/pts/7"),
       ],
     ),
   ]
