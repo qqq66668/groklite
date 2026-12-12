@@ -2,12 +2,12 @@
 
 本文件是验收现场的唯一索引：申报书 §5 的每个功能点，都能在这里找到**源码位置**、一条**可复现命令**和该命令的**实际输出**。本文件不修改申报书；申报书只作为承诺清单引用。
 
-> 版本对应：申报时版本 0.2.0；当前版本 0.2.7。0.2.0 之后按语义化版本继续发布了 0.2.1（示例与文档改进，无 API 变更）；0.2.2 修正「发布产物与 main 不同源」；0.2.3 补 README 干净副本回退与 `tools/verify_clean.sh`；0.2.4 修正 `docs/limits.md` 中「反向区间与空字符类在编译期被拒绝」的错误承诺，补齐 `moon.mod` 末尾换行，修正 `THIRD_PARTY_NOTICES.md` 的上游 NOTICE 事实，并把版本号与数量陈述对齐到实测值；0.2.5 把 0.2.4 之后的五个纯证据提交并入版本，新增 25 个真实样本与 20 例差分的 `moon test` 门禁，补 Python 依赖锁定与赛期来源；0.2.6 把差分脚本改为默认只读、补 0.2.5 的干净环境记录与身份绑定证据，仍无 API 变更；0.2.7 把提交表脚本改为默认只读并在 CI 里加一步守住"脚本默认不写盘"，仍无 API 变更。以上版本均无 API 变更，实际能力是申报承诺的超集。
+> 版本对应：申报时版本 0.2.0；当前版本 0.2.8。0.2.0 之后按语义化版本继续发布了 0.2.1（示例与文档改进，无 API 变更）；0.2.2 修正「发布产物与 main 不同源」；0.2.3 补 README 干净副本回退与 `tools/verify_clean.sh`；0.2.4 修正 `docs/limits.md` 中「反向区间与空字符类在编译期被拒绝」的错误承诺，补齐 `moon.mod` 末尾换行，修正 `THIRD_PARTY_NOTICES.md` 的上游 NOTICE 事实，并把版本号与数量陈述对齐到实测值；0.2.5 把 0.2.4 之后的五个纯证据提交并入版本，新增 25 个真实样本与 20 例差分的 `moon test` 门禁，补 Python 依赖锁定与赛期来源；0.2.6 把差分脚本改为默认只读、补 0.2.5 的干净环境记录与身份绑定证据，仍无 API 变更；0.2.7 把提交表脚本改为默认只读并在 CI 里加一步守住"脚本默认不写盘"，仍无 API 变更；0.2.8 补 4 条行尾归一化逐字段用例、真实样本上游逐字核验脚本（含 CI 步骤）、差分期望值独立性说明、提交表重生成，并把身份证据拆成两档标注，仍无 API 变更。以上版本均无 API 变更，实际能力是申报承诺的超集。
 
 - 验收对象：https://github.com/qqq66668/groklite
 - 证据生成日期：2026-12-12
-- 代码提交：0.2.7 发布提交是 annotated tag `v0.2.7` 指向的提交，当前 `main` HEAD 即该提交；0.2.6 的证据提交是 `a5cec22`，0.2.4 的发布提交是 `06472cc`。库 API/行为未变，逐条见 `docs/commits-by-period.md`。
-- 发布版本：mooncakes.io `qqq66668/groklite@0.2.7`（registry API 返回 `latest_version = 0.2.7`、`build_status = success`）
+- 代码提交：0.2.8 发布提交是 annotated tag `v0.2.8` 指向的提交，当前 `main` HEAD 即该提交；0.2.7 的证据提交是 `7cd9e90`，0.2.6 的证据提交是 `a5cec22`，0.2.4 的发布提交是 `06472cc`。库 API/行为未变，逐条见 `docs/commits-by-period.md`。
+- 发布版本：mooncakes.io `qqq66668/groklite@0.2.8`（registry API 返回 `latest_version = 0.2.8`、`build_status = success`）
 
 ## 0. 申报书承诺与当前实际
 
@@ -15,15 +15,15 @@
 
 | 申报书原文（申报时） | 当前实际 | 说明 |
 |---|---|---|
-| 「已发布 mooncakes.io qqq66668/groklite@0.2.0」（申报时） | 当前 0.2.7 | 申报时版本 0.2.0；当前 0.2.7。0.2.0 之后依次发布了 0.2.1、0.2.2、0.2.3、0.2.4、0.2.5、0.2.6、0.2.7，均为向前兼容增量且无 API 变更；0.2.4 修正 `docs/limits.md` 的错误承诺、补齐 `moon.mod` 换行、修正第三方声明并统一版本与数量；0.2.5 合并 0.2.4 之后的证据提交，新增真实样本与差分门禁；0.2.6 把差分脚本改为默认只读并补干净环境与身份绑定证据；0.2.7 把提交表脚本改为默认只读并在 CI 里守住这一点。实际版本为申报版本的向前兼容增量，能力是申报承诺的超集。 |
-| 「55 条有效 commit」 | 55 条基线，当前 74 条 | commit 数与测试数只增不减。74 条中的 73 条逐条列在 `docs/commits-by-period.md`（该表由 `--write` 在 `HEAD = a5cec22` 生成，54 条此前积累 + 19 条本期新增）；第 74 条是 0.2.7 发布提交本身，任何表都无法列出创建它的那个提交。每一条都对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分。 |
-| 「`moon add` 后核对版本 0.2.0」 | `moon add` 会固定当前最新 0.2.7 | 0.2.0 仍在 registry 的版本列表中且未被撤回；0.2.1 至 0.2.7 是后续向前兼容版本。核对到 0.2.7 属于预期，不是缺口。 |
-| 「159 个测试」 | 174 个测试 | 新增的真实样本与差分门禁覆盖 25 个样本、177 条字段断言和 20 个差分 case；原有测试未删，测试数与实际能力只增不减。 |
-| 「三目标（wasm/wasm-gc/js）CI 全绿」 | 三个目标各 174/174 | 本地默认、wasm、wasm-gc、js 均为 174/174；CI 步骤级结论见 §5。实际版本为申报版本的向前兼容增量，测试数为申报承诺的超集。 |
+| 「已发布 mooncakes.io qqq66668/groklite@0.2.0」（申报时） | 当前 0.2.8 | 申报时版本 0.2.0；当前 0.2.8。0.2.0 之后依次发布了 0.2.1、0.2.2、0.2.3、0.2.4、0.2.5、0.2.6、0.2.7、0.2.8，均为向前兼容增量且无 API 变更；0.2.4 修正 `docs/limits.md` 的错误承诺、补齐 `moon.mod` 换行、修正第三方声明并统一版本与数量；0.2.5 合并 0.2.4 之后的证据提交，新增真实样本与差分门禁；0.2.6 把差分脚本改为默认只读并补干净环境与身份绑定证据；0.2.7 把提交表脚本改为默认只读并在 CI 里守住这一点；0.2.8 补行尾归一化用例、上游逐字核验与两档身份标注。实际版本为申报版本的向前兼容增量，能力是申报承诺的超集。 |
+| 「55 条有效 commit」 | 55 条基线，当前 75 条 | commit 数与测试数只增不减。`docs/commits-by-period.md` 由 `--write` 在 `HEAD = 7cd9e90` 生成，表头 HEAD 之后新增的 1 条（0.2.8 发布提交本身）不在表内；表内 74 行，54 条此前积累 + 20 条本期。每一条都对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分。 |
+| 「`moon add` 后核对版本 0.2.0」 | `moon add` 会固定当前最新 0.2.8 | 0.2.0 仍在 registry 的版本列表中且未被撤回；0.2.1 至 0.2.8 是后续向前兼容版本。核对到 0.2.8 属于预期，不是缺口。 |
+| 「159 个测试」 | 178 个测试 | 新增的真实样本与差分门禁覆盖 25 个样本、177 条字段断言和 20 个差分 case；0.2.8 再补 4 条行尾归一化逐字段用例（BOM、CRLF、单独 CR、BOM+CRLF）；原有测试未删，测试数与实际能力只增不减。 |
+| 「三目标（wasm/wasm-gc/js）CI 全绿」 | 三个目标各 178/178 | 本地默认、wasm、wasm-gc、js 均为 178/178；CI 步骤级结论见 §5。实际版本为申报版本的向前兼容增量，测试数为申报承诺的超集。 |
 | （申报书未列 GitHub 账号，署名为黄惠欣） | GitHub 账号 qqq66668 即本申报书申请人黄惠欣 | 仓库 owner、提交作者与 mooncakes 发布账号均为 `qqq66668`；提交邮箱 `300481600+qqq66668@users.noreply.github.com` 是该账号的 GitHub noreply 地址。账号名与真实姓名不同，但为同一申请人，联系方式指向同一人，不构成主体不一致。 |
 | （申报书未列 AI 使用） | 已声明 AI 辅助工具与范围 | 工具为豆包（Doubao）；范围是本轮验证脚本、测试数据整理、文档初稿与校对；所有 AI 辅助改动经申请人审查并在适用的本地门禁与 CI 中验证后提交。详见 `docs/provenance.md`。 |
 
-结论：申报时版本是 0.2.0，当前版本是 0.2.7；0.2.0 之后按语义化版本继续发布了 0.2.1 至 0.2.7，均无 API 变更；commit 数 55 → 74、测试数 159 → 174 都只增不减。**实际版本为申报版本的向前兼容增量，能力覆盖申报承诺。**
+结论：申报时版本是 0.2.0，当前版本是 0.2.8；0.2.0 之后按语义化版本继续发布了 0.2.1 至 0.2.8，均无 API 变更；commit 数 55 → 75、测试数 159 → 178 都只增不减。**实际版本为申报版本的向前兼容增量，能力覆盖申报承诺。**
 
 联系方式一致性：申报书所留联系人是黄惠欣；仓库 owner、提交作者和 mooncakes 发布账号均为 `qqq66668`，提交使用该账号的 GitHub noreply 地址，mooncakes 账号由同一人持有。仓库不公开私人电话或邮箱，验收方可按申报书联系方式直接向申请人核验。
 
@@ -89,7 +89,7 @@ bash tools/check_no_pii.sh
 | 命令 | 期望输出（关键行） |
 |---|---|
 | `moon check --deny-warn` | 无 warning/error，最后一行 `Finished. moon: ...`，退出码 0 |
-| `moon test` | `Total tests: 174, passed: 174, failed: 0.` |
+| `moon test` | `Total tests: 178, passed: 178, failed: 0.` |
 | `moon run examples/nginx_to_json` | 见 §3.8，10 行，最后一行 `violation=field status is out of range 100..599: 999` |
 | `moon run examples/syslog_to_json` | 见 §3.8，5 行，首行 `pattern=0` |
 | `moon run examples/record_pipeline` | 见 §3.8，8 行，首行 `records=2` |
@@ -297,18 +297,21 @@ unknown benchmark stage: not_a_stage
 | 3 个可运行示例 | `examples/nginx_to_json/main.mbt`、`examples/syslog_to_json/main.mbt`、`examples/record_pipeline/main.mbt` | `moon run examples/nginx_to_json` 等三条（见 §2） | 与 §2 逐字一致；`tools/check_example_output.sh` 断言 README 三块输出逐字相等 |
 | 七阶段基准 | `benchmarks/main.mbt:144`（`main`）+ 六个 `bench_*` 函数 | `moon run benchmarks -- <stage>`，stage 取 `noop/parse/compile/match/analysis/validate/assemble` | 见 §2；未知 stage 退出码 1 |
 | 五篇 ADR | `docs/decisions/0001..0005` | `ls docs/decisions` | `0001-in-repository-matcher.md` 到 `0005-streaming-assembly.md` 共 5 个 |
-| 174 个测试 | `src/*_test.mbt`、`src/*/*_test.mbt`、`src/*/*_wbtest.mbt` | `moon test` | `Total tests: 174, passed: 174, failed: 0.` |
-| 三目标 | 同上 | `moon test --target wasm`、`--target wasm-gc`、`--target js` | 每个目标 `174/174` |
+| 178 个测试 | `src/*_test.mbt`、`src/*/*_test.mbt`、`src/*/*_wbtest.mbt` | `moon test` | `Total tests: 178, passed: 178, failed: 0.` |
+| 三目标 | 同上 | `moon test --target wasm`、`--target wasm-gc`、`--target js` | 每个目标 `178/178` |
 
 ### 3.9 真实日志样本与参考实现差分
 
-`moon test` 的用例数从 168 增至 174：25 个真实样本与 20 个差分 case 已进入 `moon test`（`src/real_samples_*_test.mbt`、`src/differential_fixture_test.mbt`）；`tools/verify` 仍保留为逐样本明细输出，不再是唯一门禁。
+`moon test` 的用例数从 168 增至 178：25 个真实样本与 20 个差分 case 已进入 `moon test`（`src/real_samples_*_test.mbt`、`src/differential_fixture_test.mbt`）；0.2.8 又加了 4 条行尾归一化用例（`src/line_ending_test.mbt`，BOM、CRLF、单独 CR、BOM+CRLF，每条都逐字段比较 `field_value` 与 `field_total`）；`tools/verify` 仍保留为逐样本明细输出，不再是唯一门禁。
 
-**真实日志样本（25 个唯一样本 / 177 条字段断言）**。25 个样本取自 Apache-2.0 的 `logstash-patterns-core` 规格文件，pinned commit `74a4098582d3331a2b9b18c04d2446f2c0efb648`；逐条来源 URL 与许可证见 `docs/fixtures/real_logs.md`。其中 24 条在 pinned 文件中逐字存在，`tomcat-01` 是上游规格用两个相邻 Ruby 字符串字面量拼接出的同一行（`java_spec.rb` 106-107 行）。
+**上游逐字核验**。`tools/verify_samples_upstream.sh` 从 pinned commit 的三个规格文件取回原文并逐条比对：22 条整行逐字命中，`tomcat-01` 由两段相邻字面量拼接命中，`tomcat-03` 是多行字面量的首行（截断点紧跟 `\n`），`java-03` 是**已声明的副本差异**（上游两个 TAB、本仓库 `SPACE` 规则为 `[ ]+`，故用两个空格），脚本把它打印为 `DIFF` 并单独计数，不冒充 PASS。该脚本是 CI 的一步。
+
+**真实日志样本（25 个唯一样本 / 177 条字段断言）**。25 个样本取自 Apache-2.0 的 `logstash-patterns-core` 规格文件，pinned commit `74a4098582d3331a2b9b18c04d2446f2c0efb648`；逐条来源 URL 与许可证见 `docs/fixtures/real_logs.md`。逐字核验结果按上面那段的四种形态分布，其中 22 条是整行逐字命中，`tomcat-01` 是上游规格用两个相邻 Ruby 字符串字面量拼接出的同一行（`java_spec.rb` 106-107 行）。
 
 ```sh
 moon test
 moon run tools/verify -- real
+bash tools/verify_samples_upstream.sh
 ```
 
 `moon test` 已包含 `src/real_samples_*_test.mbt` 的 5 个分组测试；独立验证器的末行是：
@@ -338,19 +341,19 @@ cases=20 equal=20 unequal=0
 
 ## 5. CI 证据
 
-0.2.7 的发布提交是 annotated tag `v0.2.7` 指向的提交，也是当前 `main` HEAD；0.2.6 的证据提交是 `a5cec22`，0.2.4 的发布提交是 `06472cc`。0.2.7 发布提交的检查页（即 `main` HEAD）：
+0.2.8 的发布提交是 annotated tag `v0.2.8` 指向的提交，也是当前 `main` HEAD；0.2.7 的发布提交是 `7cd9e90`，0.2.6 的证据提交是 `a5cec22`，0.2.4 的发布提交是 `06472cc`。0.2.8 发布提交的检查页（即 `main` HEAD）：
 
 https://github.com/qqq66668/groklite/commit/main/checks
 
 - 结论要求：`status=completed, conclusion=success`，且下列步骤全部为 `success`，不允许 `skipped`。
-- 步骤顺序：`moon version --all` → hygiene → `moon fmt` 零漂移 → `moon check --deny-warn` → `moon build` → `moon test` → 三个示例 → README 输出比对 → 七阶段基准 → 未知 stage 拒绝 → wasm-gc → js → `tests do not modify tracked files` → `scripts default to read-only`。
-- 测试数：默认目标 174/174，`wasm-gc` 174/174，`js` 174/174；CI 的 job summary 保留三份原始汇总。
-- 留存：`publish verification evidence` 步骤把工具链、三目标测试汇总、三个示例输出、七阶段基准写入该运行的 job summary，验收人不必本地复现即可阅读。
-- 工具链：安装步骤不带版本参数，每次取 latest；失败过的 `f653ad9` 运行用的是 `moon 0.1.20261207` / `moonc v1.0.0-rc2+ca74ebe6d`，该运行在 format 步骤失败，后续步骤全部 skipped，不能作为绿证据；0.2.4 发布提交是修复后的重新运行，0.2.5、0.2.6 与 0.2.7 发布提交延续同一套检查。
-- 0.2.4 的 `168/168` 曾在 `moonc v0.10.20` 上复现；0.2.5 的 `174/174` 已在同一版本的干净 HOME 中复现；0.2.6 与 0.2.7 只改工具与文档，未改变测试。
+- 步骤顺序：`moon version --all` → hygiene → `moon fmt` 零漂移 → `moon check --deny-warn` → `moon build` → `moon test` → 三个示例 → README 输出比对 → 七阶段基准 → 未知 stage 拒绝 → wasm-gc → js → `tests do not modify tracked files` → `scripts default to read-only` → `sample provenance`。
+- 测试数：默认目标 178/178，`wasm-gc` 178/178，`js` 178/178；CI 的 job summary 保留三份原始汇总。
+- 留存：`publish verification evidence` 步骤把工具链、三目标测试汇总、三个示例输出、七阶段基准写入该运行的 job summary；`sample provenance` 的比对结论同样进 summary，验收人不必本地复现即可阅读。
+- 工具链：安装步骤不带版本参数，每次取 latest；失败过的 `f653ad9` 运行用的是 `moon 0.1.20261207` / `moonc v1.0.0-rc2+ca74ebe6d`，该运行在 format 步骤失败，后续步骤全部 skipped，不能作为绿证据；0.2.4 发布提交是修复后的重新运行，0.2.5 至 0.2.8 发布提交延续同一套检查。
+- 0.2.4 的 `168/168` 曾在 `moonc v0.10.20` 上复现；0.2.5 的 `174/174` 已在同一版本的干净 HOME 中复现；0.2.6 与 0.2.7 只改工具与文档，未改变测试。0.2.8 新增 4 条行尾归一化用例，本机默认目标与 `wasm-gc`、`js` 均为 178/178，CI 为准。
 
 本地的同命令快照见 `docs/ci-evidence.md`。
 
 ## 6. 一句话总结
 
-申报书承诺的每个功能点都有源码、命令和实际输出三列可查；0.2.5 的空 HOME 默认目标为 174/174，三目标各 3 次均为 174/174（见 `docs/compiler-crash.md`）；三个示例、七阶段基准与 CI 的步骤级结论见 §5。版本 0.2.7 不低于申报的 0.2.0，commit 数 74 不低于申报的 55，且两者都只增不减。
+申报书承诺的每个功能点都有源码、命令和实际输出三列可查；0.2.5 的空 HOME 默认目标为 174/174，三目标各 3 次均为 174/174（见 `docs/compiler-crash.md`），0.2.8 在本机默认、`wasm-gc`、`js` 上为 178/178（见 §5）；三个示例、七阶段基准与 CI 的步骤级结论见 §5。版本 0.2.8 不低于申报的 0.2.0，commit 数 75 不低于申报的 55，且两者都只增不减。

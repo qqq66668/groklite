@@ -1,13 +1,13 @@
 # Commits by contest period
 
-- Generated at `HEAD = a5cec22` by `python tools/commits_by_period.py`.
+- Generated at `HEAD = 7cd9e90` by `python tools/commits_by_period.py`.
 - Period baseline: 2026-12-01 through 2026-12-31 (natural-month baseline).
   Official page wording: "十二月赛"; second quarter "2026-11 至 2027-01";
   registration and acceptance dates "以官方通知为准".
   https://moonbitlang.github.io/Hackathon2026/
 - This table does not claim 2026-12-31 is the official cutoff; it applies
   the natural-month baseline above.
-- Rows in this table: 73; prior accumulation: 54; current period: 19.
+- Rows in this table: 74; prior accumulation: 54; current period: 20.
 
 | # | commit | date | layer | subject |
 |---:|---|---|---|---|
@@ -84,3 +84,4 @@
 | 71 | `bbe4849` | 2026-12-12 | 本期新增 | fix(evidence): use the verbatim RFC 5424 sample line |
 | 72 | `d6823f1` | 2026-12-12 | 本期新增 | release: 0.2.5 evidence gate for real samples and differential cases |
 | 73 | `a5cec22` | 2026-12-12 | 本期新增 | release: 0.2.6 read-only differential and clean evidence |
+| 74 | `7cd9e90` | 2026-12-12 | 本期新增 | release: 0.2.7 read-only commits-by-period script |

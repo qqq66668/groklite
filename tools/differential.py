@@ -13,6 +13,7 @@ and is not a library dependency.
 from __future__ import annotations
 
 import argparse
+import json
 import pathlib
 import subprocess
 import sys
@@ -73,7 +74,7 @@ def emit(rows: list[dict[str, str]]) -> str:
     body = []
     for row in rows:
         body.append(
-            '    { id: "%s", pattern: "%s", line: "%s" },'
+            '    {\n      id: "%s",\n      pattern: "%s",\n      line: "%s",\n    },'
             % (
                 moonbit_string(row["id"]),
                 moonbit_string(row["pattern"]),
@@ -134,6 +135,26 @@ def run_pygrok(rows: list[dict[str, str]]) -> dict[str, dict[str, str] | None]:
     return result
 
 
+def run_fmt() -> None:
+    """Format after a write so the generated file matches the committed shape.
+
+    `moon fmt` decides per item whether to keep a record on one line or expand
+    it, so a generator cannot reproduce that layout by hand. Running it here is
+    what keeps `--write` byte-identical to the tracked file.
+    """
+    try:
+        subprocess.run(
+            ["moon", "fmt"],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+            encoding="utf-8",
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        print("warning: moon fmt did not run; run it before committing", file=sys.stderr)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -153,6 +174,7 @@ def main() -> int:
     if args.write or args.emit:
         GENERATED.write_text(generated, encoding="utf-8", newline="\n")
     if args.emit and not args.write:
+        run_fmt()
         print(f"wrote {GENERATED}")
         return 0
 
@@ -214,6 +236,36 @@ def main() -> int:
         "- Both sides are whole-line matches (`match_line` on the MoonBit side,",
         "  `regex_obj.fullmatch` on the pygrok side).",
         "",
+        "## Where the expected values come from",
+        "",
+        "- Input direction: `docs/fixtures/differential_cases.tsv` is read first and is",
+        "  the only fixture. Its `expected` column holds `match` or `no_match` and no",
+        "  field values, so there is nothing in it that either side could back-fill.",
+        "- Field expectations are not stored anywhere. Each run computes them twice,",
+        "  independently: pygrok from the TSV pattern and line, MoonBit from the same",
+        "  pattern and line via `moon run tools/verify -- differential`, and the two",
+        "  dictionaries are compared in memory by this script.",
+        "- So `equal` compares two independently produced results; it is not a value",
+        "  compared with a copy of itself. The record of that comparison is the table",
+        "  below plus the run's machine line.",
+        "- Regenerate the pygrok side with:",
+        "",
+        "```sh",
+        "python -c \"import sys; sys.path.insert(0, 'tools'); import differential as d; \\",
+        "  rows = d.read_cases(); ref = d.run_pygrok(rows); \\",
+        "  [print(r['id'], ref[r['id']]) for r in rows]\"",
+        "```",
+        "",
+        "Pygrok side, printed by the run that produced this report:",
+        "",
+        "```text",
+        *[
+            f"{row['id']} "
+            + json.dumps(ref[row["id"]], ensure_ascii=False, sort_keys=True)
+            for row in rows
+        ],
+        "```",
+        "",
         "## Result",
         "",
         f"- Cases: {total}",
@@ -234,6 +286,7 @@ def main() -> int:
     ]
     if args.write:
         REPORT.write_text("\n".join(report), encoding="utf-8", newline="\n")
+        run_fmt()
         print(f"wrote {REPORT} and {GENERATED}")
     print(f"cases={total} equal={equal} unequal={unequal}")
     return 0 if unequal == 0 else 1

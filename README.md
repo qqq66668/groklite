@@ -1,6 +1,6 @@
 # groklite
 
-> Current release: 0.2.7 · 174 tests · 74 commits — https://mooncakes.io/qqq66668/groklite
+> Current release: 0.2.8 · 178 tests · 75 commits — https://mooncakes.io/qqq66668/groklite
 >
 > Provenance: GitHub owner/applicant mapping and AI-assistance scope are in `docs/provenance.md`.
 

@@ -3,6 +3,26 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
+## 0.2.8 - 2026-12-12
+
+- No API or behaviour change. This is a test and evidence patch on top of 0.2.7.
+- Tests: `src/line_ending_test.mbt` adds four line-ending cases (leading BOM,
+  CRLF split on LF, lone trailing CR, BOM with CRLF). Each case compares
+  `field_total` and every `field_value` with `assert_eq`, so a normalisation
+  regression fails the suite instead of merely panicking. Total 174 -> 178.
+- Provenance: `tools/verify_samples_upstream.sh` fetches the three Apache-2.0
+  spec files at pinned commit `74a4098` and compares all 25 samples byte for
+  byte; 22 lines match verbatim, `tomcat-01` matches after joining two adjacent
+  literals, `tomcat-03` is the first line of a two-line literal, and `java-03`
+  is reported as a declared `tabs-vs-spaces` difference. CI runs it after
+  `scripts default to read-only`.
+- Docs: `docs/differential.md` states where the expected values come from (the
+  tsv holds only `match`/`no_match`; field tables are computed by both engines at
+  run time and never written back), `docs/commits-by-period.md` is regenerated
+  at `HEAD = 7cd9e90`, and `docs/provenance.md` splits identity evidence into
+  commit-author metadata and platform verification, the latter recorded as not
+  provided.
+
 ## 0.2.7 - 2026-12-12
 
 - No API or behaviour change. This is a tooling and evidence patch on top of 0.2.6.

@@ -23,6 +23,51 @@ so CI runs the same expectations without Python.
 - Both sides are whole-line matches (`match_line` on the MoonBit side,
   `regex_obj.fullmatch` on the pygrok side).
 
+## Where the expected values come from
+
+- Input direction: `docs/fixtures/differential_cases.tsv` is read first and is
+  the only fixture. Its `expected` column holds `match` or `no_match` and no
+  field values, so there is nothing in it that either side could back-fill.
+- Field expectations are not stored anywhere. Each run computes them twice,
+  independently: pygrok from the TSV pattern and line, MoonBit from the same
+  pattern and line via `moon run tools/verify -- differential`, and the two
+  dictionaries are compared in memory by this script.
+- So `equal` compares two independently produced results; it is not a value
+  compared with a copy of itself. The record of that comparison is the table
+  below plus the run's machine line.
+- Regenerate the pygrok side with:
+
+```sh
+python -c "import sys; sys.path.insert(0, 'tools'); import differential as d; \
+  rows = d.read_cases(); ref = d.run_pygrok(rows); \
+  [print(r['id'], ref[r['id']]) for r in rows]"
+```
+
+Pygrok side, printed by the run that produced this report:
+
+```text
+diff-01 {"bytes": "1234", "client": "10.0.0.7", "method": "GET", "status": "404"}
+diff-02 {"bytes": "1234", "client": "10.0.0.7", "method": "GET", "status": "999"}
+diff-03 {"method": "GET", "path": "/a/b?x=1&y=2"}
+diff-04 {"host": "example.com", "port": "8080"}
+diff-05 {"host": "meow.soy.se", "prog": "CRON", "ts": "May 11 15:17:02"}
+diff-06 {"ts": "24/Feb/2015:23:13:42", "tz": "+0000"}
+diff-07 {"quoted": "\"hello world\""}
+diff-08 {"msg": "anything goes here"}
+diff-09 {"client": "192.168.1.1", "user": "a.user"}
+diff-10 {"a": "alpha", "b": "beta", "c": "gamma"}
+diff-11 {"n": "00123"}
+diff-12 {"i": "-42"}
+diff-13 {"s": "200"}
+diff-14 {"h": "a-b.c_d"}
+diff-15 {"x": "a|b"}
+diff-16 {"msg": ""}
+diff-17 null
+diff-18 null
+diff-19 null
+diff-20 null
+```
+
 ## Result
 
 - Cases: 20

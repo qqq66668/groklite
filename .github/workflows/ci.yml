@@ -72,6 +72,14 @@ jobs:
           python3 tools/differential.py
           python3 tools/commits_by_period.py
           git diff --exit-code
+      # The 25 samples claim to be copied from the Apache-2.0 spec files at a
+      # pinned commit. This step fetches those files and compares byte for byte,
+      # so a later edit to a sample cannot drift away from its stated source.
+      # `java-03` is a declared tabs-vs-spaces copy difference, reported as DIFF
+      # and counted separately rather than passed; any other difference fails.
+      - name: sample provenance
+        run: |
+          bash tools/verify_samples_upstream.sh | tee "$RUNNER_TEMP/sample-provenance.txt"
       # The job summary is the machine-produced record an evaluator can read
       # without reproducing the run locally. It is appended even when an earlier
       # step failed, so a failure still leaves its evidence behind.
@@ -95,7 +103,8 @@ jobs:
               "example nginx_to_json|$RUNNER_TEMP/nginx.txt" \
               "example syslog_to_json|$RUNNER_TEMP/syslog.txt" \
               "example record_pipeline|$RUNNER_TEMP/record.txt" \
-              "benchmarks|$RUNNER_TEMP/bench.txt"; do
+              "benchmarks|$RUNNER_TEMP/bench.txt" \
+              "sample provenance|$RUNNER_TEMP/sample-provenance.txt"; do
               label="${pair%%|*}"
               file="${pair##*|}"
               echo ""

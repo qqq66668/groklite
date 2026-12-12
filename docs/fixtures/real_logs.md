@@ -1,19 +1,35 @@
 # Real log samples used by the verifier
 
-25 unique samples / 177 field assertions. All lines below are copied from the
-Apache-2.0 `logstash-patterns-core` specification at commit
-`74a4098582d3331a2b9b18c04d2446f2c0efb648`. The executable copy and the per-field
-expected values live in `src/real_samples_*_test.mbt` (the `moon test` gate) and
+25 unique samples / 177 field assertions. Provenance is checked byte for byte
+against the Apache-2.0 `logstash-patterns-core` specification at commit
+`74a4098582d3331a2b9b18c04d2446f2c0efb648` by `tools/verify_samples_upstream.sh`,
+which is a CI step. The executable copy and the per-field expected values live in
+`src/real_samples_*_test.mbt` (the `moon test` gate) and
 `tools/verify/real_samples_*.mbt` (per-sample detail). The assertion commands are:
 
 ```sh
 moon test
 moon run tools/verify -- real
+bash tools/verify_samples_upstream.sh
 ```
 
-`tomcat-01` is a single runtime line assembled by the upstream spec from two
-adjacent Ruby string literals (`java_spec.rb` lines 106-107); the other 24
-lines appear verbatim in the pinned files.
+The copy is not uniform, and the script reports which form each line takes:
+
+- 22 lines appear verbatim in the pinned file (`PASS ... bytes=N`).
+- `tomcat-01` is one runtime line assembled by the upstream spec from two
+  adjacent Ruby string literals (`java_spec.rb` lines 106-107); the script joins
+  adjacent literals and matches the result.
+- `tomcat-03` is the first line of an upstream literal that spans two lines
+  (`java_spec.rb` line 85, which continues after a `\n`); the script accepts it
+  only as a prefix that ends exactly at that `\n` and prints
+  `PASS ... prefix-of-multiline`.
+- `java-03` is a declared copy difference, not a copy: upstream
+  (`java_spec.rb` line 143) indents the frame with two TABs, this repository's
+  built-in `SPACE` rule is `[ ]+`, so the sample uses two spaces. The script
+  prints `DIFF java-03 ... tabs-vs-spaces` and counts it separately instead of
+  reporting a pass. Changing the sample to TABs without widening `SPACE` would
+  make the sample stop matching, which is why the difference is declared rather
+  than silently fixed.
 
 | id | source | license | line |
 |---|---|---|---|

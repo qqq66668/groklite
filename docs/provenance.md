@@ -45,13 +45,36 @@ author_login   qqq66668
 html_url       https://github.com/qqq66668/MoonBitmapIndexKit/commit/93b8ac17293a973e58b0c710b3521c98feae2393
 ```
 
-The commit page returns HTTP 200. This binds the public name 黄惠欣 to the
-`qqq66668` GitHub account through GitHub's own commit-author metadata; it is
-stronger than the ownership statement above because a third party can fetch it
-without asking the applicant. It is still not a platform identity document:
-GitHub's public API returns `name=null` for the account, so this does not prove
-the legal person behind the account. A registration-form screenshot or the
-event's account-binding submission ID would be needed for that last step.
+The commit page returns HTTP 200.
+
+### Tier 1 — commit author metadata (verified)
+
+This binds the public name 黄惠欣 to the `qqq66668` account through GitHub's own
+commit-author metadata. A third party can fetch it without asking the applicant,
+which is why it is recorded separately from the ownership statement above.
+
+What it proves: in a public repository owned by `qqq66668`, one commit records
+`黄惠欣 <qqq66668@users.noreply.github.com>` as its author, and the API resolves
+`author_login` to `qqq66668`.
+
+What it does not prove: that any platform checked the legal person behind the
+account. `name` is still `null` for the account.
+
+### Tier 2 — platform verification (not provided)
+
+This tier is empty. It is recorded as empty rather than implied by Tier 1.
+
+- GitHub account public email: `null`. Checked 2026-12-12 with
+  `gh api users/qqq66668 --jq '{login:.login,name:.name,email:.email}'`, which
+  returns `{"blog":"","email":null,"login":"qqq66668","name":null}`. With no
+  public address there is nothing to compare against the registration address,
+  so the "same email" route is not satisfied.
+- Event account-binding form: no screenshot and no submission id were available
+  when this file was written.
+- Consequence: the applicant-to-account link rests on Tier 1 plus the ownership
+  statement. A reviewer who needs platform-level proof must ask the event
+  organiser for the binding record, or ask the applicant to publish an email
+  address that matches the registration one.
 
 ## AI assistance
 
