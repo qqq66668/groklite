@@ -13,7 +13,8 @@ the 0.2.4 release.
 | `bb67a7c` | success | https://github.com/qqq66668/groklite/commit/bb67a7c/checks |
 | `fad9beb` | success | https://github.com/qqq66668/groklite/commit/fad9beb/checks |
 | `f653ad9` | failure (format) | https://github.com/qqq66668/groklite/commit/f653ad9/checks |
-| `main` HEAD (`v0.2.4`) | success | https://github.com/qqq66668/groklite/commit/main/checks |
+| `06472cc` (`v0.2.4`) | success | https://github.com/qqq66668/groklite/commit/06472cc/checks |
+| `4883cfb` (evidence) | success | https://github.com/qqq66668/groklite/commit/4883cfb/checks |
 
 The `verify` job runs, in order: install the latest MoonBit toolchain,
 `moon version --all`, the hygiene gate, `moon fmt` with a zero-diff check,

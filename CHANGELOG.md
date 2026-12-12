@@ -21,7 +21,7 @@ version is cut.
   upstream counterpart). Every rule body is written here in the `docs/limits.md`
   grammar.
 - Release alignment: `moon.mod`, `README.md`, `CHANGELOG.md` and the application
-  form all name 0.2.4; the README count is the measured 168 tests and 69 commits.
+  form all name 0.2.4; the README count is the measured 168 tests and 70 commits.
 - Release evidence: the release commit is tagged `v0.2.4`, the mooncakes archive
   is checked against the tag with `tools/check_package_same_source.sh`, and the
   CI `verify` job is required to finish with no skipped step.
