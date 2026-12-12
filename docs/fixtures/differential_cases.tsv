@@ -1,0 +1,21 @@
+id	pattern	line	expected
+diff-01	%{IP:client} %{WORD:method} %{STATUS:status} %{POSINT:bytes}	10.0.0.7 GET 404 1234	match
+diff-02	%{IP:client} %{WORD:method} %{STATUS:status} %{POSINT:bytes}	10.0.0.7 GET 999 1234	match
+diff-03	%{WORD:method} %{NOTSPACE:path}	GET /a/b?x=1&y=2	match
+diff-04	%{HOST:host} %{NUMBER:port}	example.com 8080	match
+diff-05	%{SYSLOGTIMESTAMP:ts} %{HOST:host} %{WORD:prog}	May 11 15:17:02 meow.soy.se CRON	match
+diff-06	%{HTTPDATE:ts} %{TZ:tz}	24/Feb/2015:23:13:42 +0000	match
+diff-07	%{QS:quoted}	"hello world"	match
+diff-08	%{GREEDYDATA:msg}	anything goes here	match
+diff-09	%{IP:client} %{NOTSPACE:user}	192.168.1.1 a.user	match
+diff-10	%{WORD:a} %{WORD:b} %{WORD:c}	alpha beta gamma	match
+diff-11	%{NUMBER:n}	00123	match
+diff-12	%{INT:i}	-42	match
+diff-13	%{STATUS:s}	200	match
+diff-14	%{HOST:h}	a-b.c_d	match
+diff-15	%{NOTSPACE:x}	a|b	match
+diff-16	%{GREEDYDATA:msg}		match
+diff-17	%{IP:client} %{WORD:method} %{STATUS:status} %{POSINT:bytes}	10.0.0.7 GET 404 0	no_match
+diff-18	%{WORD:method} %{WORD:path}	GET /a	no_match
+diff-19	%{HOST:host}	bad host	no_match
+diff-20	%{NUMBER:n}	12x	no_match
