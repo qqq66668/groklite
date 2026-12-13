@@ -6,7 +6,17 @@ produced locally with the same commands, and the package same-source check.
 The top clean-environment snapshot is 0.2.5; the 0.2.4 section below is kept as
 historical comparison and is not the current count.
 
-## Latest GitHub Actions run (0.2.8)
+## Latest GitHub Actions run (0.2.9)
+
+- Run: https://github.com/qqq66668/groklite/actions/runs/49075623966
+- Trigger commit: `70ea4afa3eef720ee530e35d0666a0eeebe3f8a8`
+  (`docs: regenerate the commits table and stop hardcoding the commit count`)
+- Started `2026-12-13T06:14:26Z`, duration 42s
+- Conclusion: `success`
+- Verification entry point on this commit: `bash tools/verify_all.sh` exits 0 and
+  prints the same version, test totals, rule count and example output quoted here.
+
+## GitHub Actions run (0.2.8)
 
 - Run: https://github.com/qqq66668/groklite/actions/runs/48986032658
 - Trigger commit: `0cdae4ceeb4c08dffc1594fb1de667fc0930be49`
