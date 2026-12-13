@@ -3,6 +3,24 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
+## 0.2.9 - 2026-12-13
+
+- No API or behaviour change. Documentation and evidence patch on top of 0.2.8.
+- Docs: README records the six deliberate non-goals and links each to
+  `docs/limits.md`; `docs/demo.md` states what `docs/demo.gif` does and does
+  not prove and gives the re-run commands.
+- Docs: THIRD_PARTY_NOTICES states the four disclosure fields (name, link,
+  licence, reference scope) in one table, so the reference to
+  logstash-patterns-core is checkable without reading prose.
+- Tooling: `moon run tools/verify -- rules` prints every built-in rule name and
+  a final `builtin_rules=` count; `tools/verify_all.sh` is the single review
+  entry point and re-prints version, three-target test totals, rule count, the
+  three examples and the HEAD/tag identity.
+- Tooling: the hygiene gate exempts a GitHub Actions run id only inside
+  `actions/runs/<id>` and `gh run view <id>`; a bare long digit run is still
+  refused.
+- Counts: 178 tests, 42 built-in rules.
+
 ## 0.2.8 - 2026-12-12
 
 - No API or behaviour change. This is a test and evidence patch on top of 0.2.7.

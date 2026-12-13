@@ -14,6 +14,8 @@ fn main {
     check_limits()
   } else if mode == "differential" {
     check_differential()
+  } else if mode == "rules" {
+    print_rules()
   } else if mode == "debug" {
     debug_real()
   } else {

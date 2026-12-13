@@ -6,6 +6,44 @@ produced locally with the same commands, and the package same-source check.
 The top clean-environment snapshot is 0.2.5; the 0.2.4 section below is kept as
 historical comparison and is not the current count.
 
+## Latest GitHub Actions run (0.2.8)
+
+- Run: https://github.com/qqq66668/groklite/actions/runs/48986032658
+- Trigger commit: `0cdae4ceeb4c08dffc1594fb1de667fc0930be49`
+  (`test: cover line endings and verify sample provenance`)
+- Started `2026-12-12T14:32:39Z`, completed `2026-12-12T14:33:16Z`
+- Conclusion: `success`; 22 executed steps, none `skipped`
+- Runner toolchain: `moon 0.1.20261207 (454d7df 2026-12-07)`,
+  `moonc v1.0.0-rc2+ca74ebe6d (2026-12-04)`
+- Source of the excerpts below: `gh run view 48986032658 --log`, copied verbatim
+  (timestamps kept, ANSI colour codes stripped).
+
+```text
+2026-12-12T14:32:53.5224692Z ##[group]Run moon fmt
+2026-12-12T14:32:53.6540700Z Finished. moon: ran 63 tasks, now up to date
+2026-12-12T14:32:53.6638355Z ##[group]Run moon check --deny-warn
+2026-12-12T14:32:53.9368233Z Finished. moon: ran 40 tasks, now up to date
+2026-12-12T14:32:53.9421287Z ##[group]Run moon build
+2026-12-12T14:32:54.3735740Z Finished. moon: ran 17 tasks, now up to date
+```
+
+`check` and `build` are the two steps that can fail silently in a summary-only view, so
+their task counts are recorded: 40 and 17. `fmt` reports 63 tasks and is followed by
+`git diff --exit-code`, which is what makes formatting drift fatal rather than cosmetic.
+
+```text
+2026-12-12T14:32:54.3784689Z ##[group]Run moon test | tee "$RUNNER_TEMP/test.txt"
+2026-12-12T14:32:56.9166788Z Total tests: 178, passed: 178, failed: 0.
+2026-12-12T14:33:05.2929171Z ##[group]Run moon test --target wasm-gc | tee "$RUNNER_TEMP/test-wasm-gc.txt"
+2026-12-12T14:33:07.0751167Z Total tests: 178, passed: 178, failed: 0.
+2026-12-12T14:33:07.0811569Z ##[group]Run moon test --target js | tee "$RUNNER_TEMP/test-js.txt"
+2026-12-12T14:33:09.0595641Z Total tests: 178, passed: 178, failed: 0.
+```
+
+The three `Total tests` lines are the default, `wasm-gc` and `js` targets in that order;
+each is preceded by the command that produced it, so the target assignment is not
+inferred from ordering alone.
+
 ## Clean-environment transcript (0.2.5, current)
 
 - Date: 2026-12-12

@@ -20,6 +20,23 @@
 - Usage: this repository reuses rule **names** as a vocabulary reference. It does not copy upstream code, rule bodies, tests or documentation. All 42 built-in rule bodies are written in this repository in the grammar documented in `docs/limits.md`; every definition is in `src/registry/builtin.mbt`.
 - Real-log samples: 25 unique samples (25 sample-level checks / 177 field assertions) in `docs/fixtures/real_logs.md` are copied from the upstream specification files (`spec/patterns/httpd_spec.rb`, `syslog_spec.rb`, `java_spec.rb`) at pinned commit `74a4098582d3331a2b9b18c04d2446f2c0efb648`, under Apache-2.0. They are evidence inputs for `src/real_samples_*_test.mbt` and `tools/verify`, not copied implementation.
 
+### Required attribution, four fields
+
+The contest rules ask for four fields per referenced project. They are:
+
+| Field | Value |
+|---|---|
+| Name | logstash-patterns-core |
+| Link | https://github.com/logstash-plugins/logstash-patterns-core |
+| Licence | Apache-2.0 (upstream `LICENSE`) |
+| Reference scope | Rule **names** (38 of 42 exist upstream; no body, test or document copied) and **sample log lines** (25 samples, 177 field assertions, copied verbatim from `spec/patterns/*_spec.rb` as test input) |
+
+No rule body, no engine code, no test file and no documentation text is copied from
+upstream. The two items above are the whole of the reference: a vocabulary of rule
+names, and sample data used as test input. The Apache-2.0 obligations that apply are
+therefore attribution plus retention of the upstream `NOTICE.TXT`, both discharged in
+this file; there is no derived source file to relicense.
+
 The table below is the name-by-name check against the pinned file. `yes` means the upstream file defines a rule with the same name; it does not mean the body is the same. `no` means the name has no upstream counterpart. Of the 42 built-in names, 38 exist upstream and 4 do not.
 
 | Built-in rule | Same name upstream? | Upstream line |

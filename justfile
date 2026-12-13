@@ -33,11 +33,12 @@ bench:
 hygiene:
     bash tools/check_no_pii.sh
 
-# What continuous integration runs, in the same order.
-verify: hygiene fmt
-    moon check --deny-warn
-    moon build
-    moon test
+# Every number the README quotes, in one pass: version, three-target test
+# totals, built-in rule count, the three examples' real output, and the CI run
+# recorded for HEAD. This is the review entry point; `tools/verify_all.sh` is
+# the same script, runnable without just.
+verify:
+    bash tools/verify_all.sh
 # Refuse formatting drift: rewrite sources, then fail if anything moved.
 fmt:
     moon fmt

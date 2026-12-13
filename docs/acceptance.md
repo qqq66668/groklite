@@ -2,7 +2,7 @@
 
 本文件是验收现场的唯一索引：申报书 §5 的每个功能点，都能在这里找到**源码位置**、一条**可复现命令**和该命令的**实际输出**。本文件不修改申报书；申报书只作为承诺清单引用。
 
-> 版本对应：申报时版本 0.2.0；当前版本 0.2.8。0.2.0 之后按语义化版本继续发布了 0.2.1（示例与文档改进，无 API 变更）；0.2.2 修正「发布产物与 main 不同源」；0.2.3 补 README 干净副本回退与 `tools/verify_clean.sh`；0.2.4 修正 `docs/limits.md` 中「反向区间与空字符类在编译期被拒绝」的错误承诺，补齐 `moon.mod` 末尾换行，修正 `THIRD_PARTY_NOTICES.md` 的上游 NOTICE 事实，并把版本号与数量陈述对齐到实测值；0.2.5 把 0.2.4 之后的五个纯证据提交并入版本，新增 25 个真实样本与 20 例差分的 `moon test` 门禁，补 Python 依赖锁定与赛期来源；0.2.6 把差分脚本改为默认只读、补 0.2.5 的干净环境记录与身份绑定证据，仍无 API 变更；0.2.7 把提交表脚本改为默认只读并在 CI 里加一步守住"脚本默认不写盘"，仍无 API 变更；0.2.8 补 4 条行尾归一化逐字段用例、真实样本上游逐字核验脚本（含 CI 步骤）、差分期望值独立性说明、提交表重生成，并把身份证据拆成两档标注，仍无 API 变更。以上版本均无 API 变更，实际能力是申报承诺的超集。
+> 版本对应：申报时版本 0.2.0；当前版本 0.2.8。0.2.0 之后按语义化版本继续发布了 0.2.1（示例与文档改进，无 API 变更）；0.2.2 修正「发布产物与 main 不同源」；0.2.3 补 README 干净副本回退与 `tools/verify_clean.sh`；0.2.4 修正 `docs/limits.md` 中「反向区间与空字符类在编译期被拒绝」的错误承诺，补齐 `moon.mod` 末尾换行，修正 `THIRD_PARTY_NOTICES.md` 的上游 NOTICE 事实，并把版本号与数量陈述对齐到实测值；0.2.5 把 0.2.4 之后的五个纯证据提交并入版本，新增 25 个真实样本与 20 例差分的 `moon test` 门禁，补 Python 依赖锁定与赛期来源；0.2.6 把差分脚本改为默认只读、补 0.2.5 的干净环境记录与身份绑定证据，仍无 API 变更；0.2.7 把提交表脚本改为默认只读并在 CI 里加一步守住"脚本默认不写盘"，仍无 API 变更；0.2.8 补 4 条行尾归一化逐字段用例、真实样本上游逐字核验脚本（含 CI 步骤）、差分期望值独立性说明、提交表重生成，并把身份证据拆成两档标注，仍无 API 变更。0.2.9 把验收期补的文档与工具改动落库（README 六条边界回链、`docs/demo.md`、第三方四要素表、`tools/verify_all.sh` 与规则计数），仍无 API 变更。0.2.9 把验收期补的文档与工具改动落库（README 六条边界回链、`docs/demo.md`、第三方四要素表、`tools/verify_all.sh` 与规则计数），仍无 API 变更。以上版本均无 API 变更，实际能力是申报承诺的超集。
 
 - 验收对象：https://github.com/qqq66668/groklite
 - 证据生成日期：2026-12-12
@@ -279,7 +279,7 @@ unknown benchmark stage: not_a_stage
 
 | 功能点 | 源码位置 | 可复现命令 | 实际输出 |
 |---|---|---|---|
-| 42 条内置规则 | `src/registry/builtin.mbt:8`（每条 `registry.add` 从第 10 行起） | `moon test -f "the builtin registry ships 42 rules"` | `Total tests: 1, passed: 1, failed: 0.` |
+| 42 条内置规则 | `src/registry/builtin.mbt:8`（每条 `registry.add` 从第 10 行起） | `moon run tools/verify -- rules`；单元侧 `moon test -f "the builtin registry ships 42 rules"` | `builtin_rules=42`（前 42 行为规则名）；`Total tests: 1, passed: 1, failed: 0.` |
 | 失败诊断（抵达位置与当时指令） | `src/engine/engine.mbt:147`（`MatchFailure`）、`:851`（`describe_match_error`） | `moon test -f "a failure reports the position it reached and the instruction it was trying"` | `Total tests: 1, passed: 1, failed: 0.` |
 
 ### 3.7 行尾归一化（BOM 与尾随 CR）
@@ -349,6 +349,8 @@ https://github.com/qqq66668/groklite/commit/main/checks
 - 步骤顺序：`moon version --all` → hygiene → `moon fmt` 零漂移 → `moon check --deny-warn` → `moon build` → `moon test` → 三个示例 → README 输出比对 → 七阶段基准 → 未知 stage 拒绝 → wasm-gc → js → `tests do not modify tracked files` → `scripts default to read-only` → `sample provenance`。
 - 测试数：默认目标 178/178，`wasm-gc` 178/178，`js` 178/178；CI 的 job summary 保留三份原始汇总。
 - 留存：`publish verification evidence` 步骤把工具链、三目标测试汇总、三个示例输出、七阶段基准写入该运行的 job summary；`sample provenance` 的比对结论同样进 summary，验收人不必本地复现即可阅读。
+- 具体运行：https://github.com/qqq66668/groklite/actions/runs/48986032658（2026-12-12T14:32:39Z 起，14:33:16Z 完成，`success`，22 个执行步骤无 `skipped`）；`check` 40 tasks、`build` 17 tasks、三条 `Total tests: 178` 的原始日志行抄在 `docs/ci-evidence.md` 顶部。
+- 一键复核：`bash tools/verify_all.sh`（安装了 `just` 时等价 `just verify`）一次输出 `moon.mod` 版本、默认/`wasm-gc`/`js` 三个测试总数、`builtin_rules=42`、三个示例的真实输出，以及 HEAD 对应的 CI run URL；不写盘。
 - 工具链：安装步骤不带版本参数，每次取 latest；失败过的 `f653ad9` 运行用的是 `moon 0.1.20261207` / `moonc v1.0.0-rc2+ca74ebe6d`，该运行在 format 步骤失败，后续步骤全部 skipped，不能作为绿证据；0.2.4 发布提交是修复后的重新运行，0.2.5 至 0.2.8 发布提交延续同一套检查。
 - 0.2.4 的 `168/168` 曾在 `moonc v0.10.20` 上复现；0.2.5 的 `174/174` 已在同一版本的干净 HOME 中复现；0.2.6 与 0.2.7 只改工具与文档，未改变测试。0.2.8 新增 4 条行尾归一化用例，本机默认目标与 `wasm-gc`、`js` 均为 178/178，CI 为准。
 

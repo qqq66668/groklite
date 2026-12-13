@@ -1,6 +1,6 @@
 # groklite
 
-> Current release: 0.2.8 · 178 tests · 75 commits — https://mooncakes.io/qqq66668/groklite
+> Current release: 0.2.9 · 178 tests · 76 commits — https://mooncakes.io/qqq66668/groklite
 >
 > Provenance: GitHub owner/applicant mapping and AI-assistance scope are in `docs/provenance.md`.
 
@@ -31,6 +31,12 @@ One recording, captured from a real run of both examples:
 The first block reads an access-log line; the second reads a syslog line with the
 syslog family. Nothing in the recording is typed by hand.
 
+The recording was made at 0.2.0 and has not been re-recorded, so it illustrates the
+behaviour rather than certifying this commit. What certifies it is
+`tools/check_example_output.sh`, which compares all three examples against the output
+blocks in this file on every CI run. `docs/demo.md` records the recording's commit,
+the commands to reproduce it live, and the current output.
+
 ## Install
 
 ```
@@ -40,7 +46,7 @@ moon add qqq66668/groklite
 Check the version the install landed on:
 
 ```
-grep groklite moon.mod        # import { "qqq66668/groklite@0.2.7" }
+grep groklite moon.mod        #   "qqq66668/groklite@0.2.9",
 ```
 
 `moon add` records an exact version, and it refreshes the registry index first.
@@ -53,7 +59,7 @@ To find out whether the pinned version is behind, ask the registry directly:
 
 ```
 MOON_REGISTRY_API=1 moon update
-# qqq66668/groklite@0.2.7: latest 0.2.7
+qqq66668/groklite@0.2.8: latest 0.2.8
 ```
 
 This mode queries the registry over its API instead of cloning the index, so it
@@ -153,9 +159,9 @@ Nine capabilities, each covered by tests and exercised by the examples:
 9. A truncated search is reported as `BranchOverflow` with kept and dropped counts,
    never as a miss; `match_line_with_limits` can raise the branch ceiling and retry.
 
-174 tests cover those paths: unit tests beside each package, a corpus table that
-drives the public facade, a deterministic differential property test, and the three
-examples continuous integration executes.
+178 tests cover those paths: unit tests beside each package, a corpus table that
+drives the public facade, a deterministic differential property test, four C16
+line-ending cases, and the three examples continuous integration executes.
 
 ## Run the example
 
@@ -246,6 +252,25 @@ in `src/corpus_test.mbt`. What is shared is the vocabulary, not the implementati
 this library refuses a construct that collection relies on, `docs/limits.md` records the
 refusal. The attribution table (and the upstream NOTICE text) is in `THIRD_PARTY_NOTICES.md`.
 
+### What comes from upstream, and what does not
+
+Two different things are involved, and they carry different obligations.
+
+| | Rule vocabulary | Real-log samples |
+|---|---|---|
+| Upstream name | logstash-patterns-core | logstash-patterns-core |
+| Link | https://github.com/logstash-plugins/logstash-patterns-core | same repository |
+| Licence | Apache-2.0 | Apache-2.0 |
+| Pinned reference | `patterns/legacy/grok-patterns` at commit `3b0ea51` | `spec/patterns/{httpd,syslog,java}_spec.rb` at commit `74a4098` |
+| Reference scope | **Names only.** 38 of the 42 built-in names exist upstream; 4 are new. No rule body, test or document is copied. | **Sample text is copied verbatim** into `docs/fixtures/real_logs.md` as test input: 25 samples, 177 field assertions. No implementation is copied. |
+| Obligation met | Attribution table in `THIRD_PARTY_NOTICES.md`; upstream `NOTICE.TXT` reproduced there | Same file records the samples, their source lines and the licence |
+
+The rule bodies in `src/registry/builtin.mbt` are written here in bracket-class form
+(`[0-9]` rather than `\d`), which is also why they read differently from the upstream
+file. The samples are input data, not implementation: they are evidence that the engine
+handles real lines, and they are copied rather than paraphrased so that the provenance
+check can compare bytes.
+
 ## Verify the claims
 
 If the working copy has a stale `_build` lock (`failed to acquire build lock` /
@@ -329,10 +354,26 @@ reporting a missing field, a non-integer, an out-of-range status, a value outsid
 an enum, a length bound and an inverted cross-field order separately.
 ## Boundaries
 
-No file input, no network input, no log shipping, no type coercion: a caller hands in
-a string and gets a value back. The library is not a drop-in replacement for an
-upstream pattern collection and makes no claim of parity with one. Every shipped
-pattern carries a corpus line; anything else is not shipped.
+Six things this library deliberately does not do. `docs/limits.md` gives the measured
+behaviour behind each one.
+
+- **No multi-line matching.** A pattern is matched against one line; there is no regex
+  mode that spans lines. Record assembly (`feed` / `finish`) is the layer that joins
+  indented continuation lines, and it is separate from matching.
+- **No type coercion.** A field value is a string, always. Ranges, enums and lengths are
+  checked by `contract`, not by converting the value.
+- **No language-specific stack-trace parsing.** No Java, Python or Go exception formats
+  ship; a caller writes those patterns.
+- **No timezone normalisation.** `TIMESTAMP_ISO8601` and `SYSLOGTIMESTAMP` capture text;
+  no offset is applied and no local time is inferred.
+- **No file or network IO.** The library takes strings. Reading lines, tailing files and
+  shipping logs are the caller's job, which is why the examples own their input.
+- **No parity claim with upstream grok.** The built-in set is 42 rules and each one
+  carries a corpus line. A construct upstream relies on but this grammar refuses is
+  listed in `docs/limits.md` rather than emulated.
+
+A caller who hands in a string gets a value back; the library is not a drop-in
+replacement for an upstream pattern collection.
 
 ## Licence
 
@@ -340,7 +381,12 @@ Apache-2.0. See `LICENSE`; third-party attribution is in `THIRD_PARTY_NOTICES.md
 ## Built-in rules
 
 42 rules ship with the library. Bodies live in `src/registry/builtin.mbt` and every
-one has a corpus line asserting it matches its own sample.
+one has a corpus line asserting it matches its own sample. The count is computed from
+the registry, not asserted:
+
+```sh
+moon run tools/verify -- rules   # prints all names, last line: builtin_rules=42
+```
 
 | Family | Rules |
 |---|---|

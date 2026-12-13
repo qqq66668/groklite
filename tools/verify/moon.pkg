@@ -1,6 +1,7 @@
 import {
   "moonbitlang/core/env",
   "qqq66668/groklite/src",
+  "qqq66668/groklite/src/registry",
 }
 
 pkgtype(kind: "executable")

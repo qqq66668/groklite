@@ -47,7 +47,20 @@ scan_fixed() {
 
 scan 'absolute Windows path' '[A-Za-z]:[\/](Users|Documents|Desktop|AppData|projects|workspace)'
 scan 'absolute POSIX home path' '/(home|Users)/[A-Za-z0-9._-]+/'
-scan 'long digit run' '[0-9]{11,}'
+# A GitHub Actions run id is an 11+ digit public record that has to appear when a
+# document cites the run, either inside a URL or after `gh run view`. Those two
+# forms are exempt; a bare long digit run anywhere else is still refused, which
+# is what catches phone numbers.
+long_digits=$(git grep -nIE -- '[0-9]{11,}' || true)
+if [ -n "$long_digits" ]; then
+  unexpected=$(printf '%s' "$long_digits" | grep -vE '(actions/runs/|gh run view )[0-9]{11,}' || true)
+  if [ -n "$unexpected" ]; then
+    echo 'hygiene: long digit run' >&2
+    echo "$unexpected" >&2
+    echo >&2
+    status=1
+  fi
+fi
 scan 'GitHub token' 'gh[pousr]_[A-Za-z0-9]{20,}'
 scan 'AWS access key' 'AKIA[0-9A-Z]{16}'
 scan 'private key block' 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY'
