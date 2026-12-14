@@ -6,7 +6,15 @@ produced locally with the same commands, and the package same-source check.
 The top clean-environment snapshot is 0.2.5; the 0.2.4 section below is kept as
 historical comparison and is not the current count.
 
-## Latest GitHub Actions run (0.2.9)
+## GitHub Actions run (0.2.10)
+
+- Run: https://github.com/qqq66668/groklite/actions/runs/49316409768
+- Trigger commit: `13e1920f4bf58cd6be5953da3a0315b1caed8011`
+  (`docs: regenerate the commits table for 0.2.10`)
+- Started `2026-12-14T15:02:24Z`, duration 36s
+- Conclusion: `success`; 25 steps, none `skipped`
+
+## GitHub Actions run (0.2.9)
 
 - Run: https://github.com/qqq66668/groklite/actions/runs/49075623966
 - Trigger commit: `70ea4afa3eef720ee530e35d0666a0eeebe3f8a8`

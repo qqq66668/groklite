@@ -1,6 +1,6 @@
 # groklite
 
-> Current release: 0.2.10 · 178 tests — https://mooncakes.io/qqq66668/groklite
+> Current release: 0.2.11 · 178 tests — https://mooncakes.io/qqq66668/groklite
 >
 > Commit history: `docs/commits-by-period.md`, regenerated at each release.
 >
@@ -48,7 +48,7 @@ moon add qqq66668/groklite
 Check the version the install landed on:
 
 ```
-grep groklite moon.mod        #   "qqq66668/groklite@0.2.9",
+grep groklite moon.mod        #   "qqq66668/groklite@0.2.11",
 ```
 
 `moon add` records an exact version, and it refreshes the registry index first.
@@ -61,7 +61,7 @@ To find out whether the pinned version is behind, ask the registry directly:
 
 ```
 MOON_REGISTRY_API=1 moon update
-qqq66668/groklite@0.2.10: latest 0.2.10
+qqq66668/groklite@0.2.11: latest 0.2.11
 ```
 
 This mode queries the registry over its API instead of cloning the index, so it

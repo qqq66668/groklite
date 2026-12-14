@@ -3,6 +3,13 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
+## 0.2.11 - 2026-12-14
+
+- No API or behaviour change. Documentation patch on top of 0.2.10.
+- Docs: README examples show the current version; `docs/acceptance.md` no longer
+  names a moving HEAD and points at the tag instead; `docs/ci-evidence.md`
+  records the 0.2.10 run and labels its sections by version, not "latest".
+
 ## 0.2.10 - 2026-12-14
 
 - No API or behaviour change. Documentation and evidence patch on top of 0.2.9.
