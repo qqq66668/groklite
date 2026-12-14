@@ -1,6 +1,6 @@
 # groklite
 
-> Current release: 0.2.9 · 178 tests — https://mooncakes.io/qqq66668/groklite
+> Current release: 0.2.10 · 178 tests — https://mooncakes.io/qqq66668/groklite
 >
 > Commit history: `docs/commits-by-period.md`, regenerated at each release.
 >
@@ -61,7 +61,7 @@ To find out whether the pinned version is behind, ask the registry directly:
 
 ```
 MOON_REGISTRY_API=1 moon update
-qqq66668/groklite@0.2.8: latest 0.2.8
+qqq66668/groklite@0.2.10: latest 0.2.10
 ```
 
 This mode queries the registry over its API instead of cloning the index, so it

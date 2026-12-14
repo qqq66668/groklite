@@ -3,6 +3,15 @@
 Unreleased work sits under `Unreleased` and moves under a version heading when a
 version is cut.
 
+## 0.2.10 - 2026-12-14
+
+- No API or behaviour change. Documentation and evidence patch on top of 0.2.9.
+- Docs: `docs/ci-evidence.md` records the 0.2.9 CI run and the publish state;
+  `docs/acceptance.md` points at the 0.2.10 release commit and keeps the
+  0.2.9/0.2.8 history.
+- Keeps HEAD, tag and the mooncakes package on the same tree after the
+  post-0.2.9 evidence commits.
+
 ## 0.2.9 - 2026-12-13
 
 - No API or behaviour change. Documentation and evidence patch on top of 0.2.8.
