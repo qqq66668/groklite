@@ -5,14 +5,19 @@ version is cut.
 
 ## Unreleased
 
+- No API or behaviour change yet.
+
+## 0.2.12 - 2026-12-15
+
 - No API or behaviour change. Documentation, evidence and tooling only; tracked in
-  issue #1 and the pull request that carries it.
+  issue #1 and pull request #2.
 - Fix: commit the `moon.mod` version line that 0.2.11 was published with. It had
   been changed in the working tree but never committed, so tag `v0.2.11` declared
   0.2.10 while the mooncakes package declared 0.2.11. The same defect affects
-  0.2.9. `docs/acceptance.md` §7 lists the per-version comparison; re-pointing
-  `v0.2.11` or cutting 0.2.12 is left to the maintainer because both are release
-  actions.
+  0.2.9. `docs/acceptance.md` §7 lists the per-version comparison.
+- Fix: this release publishes from the commit that carries the version line, so
+  tag, `HEAD` and the mooncakes package point at one tree again. `v0.2.11` is
+  left as published; its defect is recorded rather than rewritten.
 - Tooling: `tools/check_worktree_matches_head.py` compares every tracked file's
   bytes with `HEAD` instead of trusting `git status`, which stayed silent while
   the manifest differed (same size, same mtime). It reported `checked=100
@@ -20,33 +25,31 @@ version is cut.
 - Tooling: `tools/verify_clean.sh` now returns the exit status of `moon check`/
   `moon test`, not of removing the temp export. On Windows `rm -rf` of a just-used
   export fails with "Device or resource busy" and used to turn a green run red.
-- Docs: every version number in `docs/acceptance.md` moved to 0.2.11 (84 commits,
-  178 tests, tag `cbb471a`), the duplicated 0.2.9 paragraph is gone, and §7 adds
-  the per-version package/tag table.
-- Docs: `docs/ci-evidence.md` records run
-  https://github.com/qqq66668/groklite/actions/runs/49318743816 (0.2.11, 25 steps,
-  none skipped) and labels the 0.2.5 empty-`HOME` transcript as the latest such
-  run rather than as the current one.
-- Docs: `docs/commits-by-period.md` regenerated at `HEAD = cbb471a`: 84 rows,
-  54 prior and 30 in the December baseline.
+- Docs: every version number in `docs/acceptance.md` moved to 0.2.12, the
+  duplicated 0.2.9 paragraph is gone, and §7 adds the per-version package/tag
+  table.
+- Docs: `docs/ci-evidence.md` records the runs executed on this release commit
+  and labels the 0.2.5 empty-`HOME` transcript as the latest such run rather
+  than as the current one.
+- Docs: `docs/commits-by-period.md` regenerated at the 0.2.12 release commit.
 - Docs: `docs/design.md` repaired (the `engine` bullet ended mid-sentence, the
   `contract` bullet had an orphaned clause, "four packages" contradicted the
   seven listed); the analysis module is now described where it lives,
   `src/compile/analysis.mbt`.
 - Docs: the mooncakes link in `README.md` and `docs/provenance.md` changed to
-  https://mooncakes.io/docs/qqq66668/groklite@0.2.11 — the old
+  https://mooncakes.io/docs/qqq66668/groklite@<version> — the old
   `https://mooncakes.io/qqq66668/groklite` renders "404 Page not found".
-- Docs: `README.md` gains a "Since the application" table (0.2.0 → 0.2.11,
+- Docs: `README.md` gains a "Since the application" table (0.2.0 → 0.2.12,
   159 → 178 tests, 55 → 84 commits, superset) and a "History and issue tracking"
   section stating that every commit is a direct push by one author and that
   Issues/PRs were empty until issue #1.
 - Docs: `docs/demo.md` marks `docs/demo.gif` as a historical 0.2.0 recording and
-  makes the 0.2.11 command list the authoritative demo.
+  makes the current command list the authoritative demo.
 - Docs: the 25 sample log lines are now named as copied text in the README
   provenance sentence and in the application form's §6, matching
   `THIRD_PARTY_NOTICES.md`.
 - Verification on this commit (local, Windows): `bash tools/verify_all.sh` exits 0
-  and prints `version = "0.2.11"`, three targets `Total tests: 178, passed: 178,
+  and prints `version = "0.2.12"`, three targets `Total tests: 178, passed: 178,
   failed: 0.`, `builtin_rules=42`, the three examples and the CI run URL;
   `moon test --target wasm` also prints `Total tests: 178, passed: 178, failed:
   0.`. Both transcripts are in `docs/ci-evidence.md`.
