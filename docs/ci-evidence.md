@@ -3,8 +3,101 @@
 This file records machine output, not prose claims. It has three parts:
 continuous-integration runs GitHub executed, clean-environment transcripts
 produced locally with the same commands, and the package same-source check.
-The top clean-environment snapshot is 0.2.5; the 0.2.4 section below is kept as
-historical comparison and is not the current count.
+The top clean-environment snapshot below is 0.2.5, and it stays that: 0.2.6 through
+0.2.11 changed tools, tests and documentation, and no empty-`HOME` rerun was made for
+them. What 0.2.11 does have is a clean-export run (§"Clean-export run (0.2.11)") and
+the CI run quoted first. The 0.2.4 section further down is kept as historical
+comparison and is not the current count.
+
+## Local rerun on 0.2.11 (the post-release documentation commit)
+
+These are the two commands the acceptance note asks for, run on the working tree that
+carries the documentation fixes, on Windows, with `moon 0.1.20261104` /
+`moonc v0.10.20+65efd5b93`:
+
+```text
+$ bash tools/verify_all.sh
+== version (moon.mod)
+version = "0.2.11"
+== hygiene
+hygiene: clean
+== format drift
+Finished. moon: no work to do
+== check (wasm-gc, warnings are errors)
+Finished. moon: no work to do
+== build
+Finished. moon: no work to do
+== tests: default target
+Total tests: 178, passed: 178, failed: 0.
+== tests: wasm-gc
+Total tests: 178, passed: 178, failed: 0.
+== tests: js
+Total tests: 178, passed: 178, failed: 0.
+== built-in rules
+builtin_rules=42
+== ci run for this commit
+https://github.com/qqq66668/groklite/actions/runs/49318743816 success 2026-12-14T15:13:04Z
+== same source: tag, HEAD
+cbb471a9ead439e6a835b21209bf722f8cb4ff9e
+v0.2.11
+cbb471a9ead439e6a835b21209bf722f8cb4ff9e
+exit=0
+
+$ moon test --target wasm
+Total tests: 178, passed: 178, failed: 0.
+exit=0
+```
+
+CI runs the default, `wasm-gc` and `js` targets; `wasm` is measured here because the
+workflow has no step for it. Both commands exit 0.
+
+A clean export of the same commit (`git archive HEAD` into a fresh temporary directory,
+no `.git`, no `_build`) also builds and tests:
+
+```text
+$ bash tools/verify_clean.sh .
+Finished. moon: ran 40 tasks, now up to date
+Total tests: 178, passed: 178, failed: 0.
+exit=0
+```
+
+`HOME` is inherited from the machine, so this says nothing about an empty cache; the
+empty-`HOME` transcript is still the 0.2.5 one described below.
+
+## GitHub Actions run (0.2.11, current)
+
+- Run: https://github.com/qqq66668/groklite/actions/runs/49318743816
+- Trigger commit: `cbb471a9ead439e6a835b21209bf722f8cb4ff9e`
+  (`docs: regenerate the commits table for 0.2.11`), which is tag `v0.2.11`
+- Started `2026-12-14T15:13:04Z`, completed `2026-12-14T15:13:39Z` (35s)
+- Conclusion: `success`; 25 steps, none `skipped`; step 21 `sample provenance` is
+  `success`
+- Runner toolchain: `moon 0.1.20261207 (454d7df 2026-12-07)`,
+  `moonc v1.0.0-rc2+ca74ebe6d (2026-12-04)`
+- Source of the excerpts below: `gh run view 49318743816 --log`, copied verbatim
+  (timestamps kept, ANSI colour codes stripped, leading `verify` job prefix removed)
+
+```text
+2026-12-14T15:13:17.9831344Z ##[group]Run moon fmt
+2026-12-14T15:13:18.0937698Z Finished. moon: ran 64 tasks, now up to date
+2026-12-14T15:13:18.1029771Z ##[group]Run moon check --deny-warn
+2026-12-14T15:13:18.3362890Z Finished. moon: ran 40 tasks, now up to date
+2026-12-14T15:13:18.3408119Z ##[group]Run moon build
+2026-12-14T15:13:18.6607607Z Finished. moon: ran 17 tasks, now up to date
+```
+
+```text
+2026-12-14T15:13:18.6649146Z ##[group]Run moon test | tee "$RUNNER_TEMP/test.txt"
+2026-12-14T15:13:20.7104494Z Total tests: 178, passed: 178, failed: 0.
+2026-12-14T15:13:27.0454671Z ##[group]Run moon test --target wasm-gc | tee "$RUNNER_TEMP/test-wasm-gc.txt"
+2026-12-14T15:13:28.4772721Z Total tests: 178, passed: 178, failed: 0.
+2026-12-14T15:13:28.4825338Z ##[group]Run moon test --target js | tee "$RUNNER_TEMP/test-js.txt"
+2026-12-14T15:13:30.0971575Z Total tests: 178, passed: 178, failed: 0.
+```
+
+Each `Total tests` line is preceded by the command that produced it, so the target
+assignment is read off the log rather than inferred from ordering. CI does not run
+the `wasm` target; that one is measured locally (below).
 
 ## GitHub Actions run (0.2.10)
 
@@ -62,7 +155,7 @@ The three `Total tests` lines are the default, `wasm-gc` and `js` targets in tha
 each is preceded by the command that produced it, so the target assignment is not
 inferred from ordering alone.
 
-## Clean-environment transcript (0.2.5, current)
+## Clean-environment transcript (0.2.5, latest empty-`HOME` run)
 
 - Date: 2026-12-12
 - Source: `git archive v0.2.5` export of annotated tag `v0.2.5`, commit `d6823f1`;
@@ -93,7 +186,9 @@ PASS limits 5/5
 ```
 
 0.2.6 changes the differential script and documentation only; it reuses this
-0.2.5 clean-environment snapshot rather than claiming a new clean run.
+0.2.5 clean-environment snapshot rather than claiming a new clean run. The same holds
+for 0.2.7 through 0.2.11: this section is the only empty-`HOME` transcript in this
+repository, and every later version cites it as such instead of re-labelling it.
 
 ## GitHub Actions (0.2.4 snapshot)
 
