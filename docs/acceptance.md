@@ -15,7 +15,7 @@
 
 - 验收对象：https://github.com/qqq66668/groklite
 - 证据生成日期：2026-12-15
-- 代码提交：发布版本以 annotated tag `v0.2.12` 为准（指向本次发布提交）；0.2.11 对应 `cbb471a`；0.2.10 对应 `13e1920`，0.2.9 对应 `70ea4af`，0.2.8 对应 `0cdae4c`。逐条提交见 `docs/commits-by-period.md`（84 行，在 `cbb471a` 生成）。
+- 代码提交：发布版本以 annotated tag `v0.2.12` 为准，指向 `79fa6f7`；0.2.11 对应 `cbb471a`，0.2.10 对应 `13e1920`，0.2.9 对应 `70ea4af`，0.2.8 对应 `0cdae4c`。逐条提交见 `docs/commits-by-period.md`（91 行，在 `79fa6f7` 生成）。
 - 发布版本：mooncakes.io `qqq66668/groklite@0.2.11`（registry API 返回 `latest_version = 0.2.11`、`build_status = success`、`checksum = c4951197d3034eec8321b73cb6a7f3b3cd2eee466f86e71a455c4d201ab7703d`）
 - **已知缺陷（如实记录）**：0.2.9 与 0.2.11 发布时，`moon.mod` 的版本号改动没有进入提交，因此这两个版本的**已发布包与 tag 树在 `moon.mod` 一行上不一致**。逐版本对照与复现命令见 §7；本文档不把它写成「同源已核完」。
 
@@ -26,7 +26,7 @@
 | 申报书原文（申报时） | 当前实际 | 说明 |
 |---|---|---|
 | 「已发布 mooncakes.io qqq66668/groklite@0.2.0」 | 当前 0.2.12 | 0.2.0 至 0.2.12 共 12 次向前兼容发布，均无 API 变更；逐版做了什么见本文件顶部与 §0.2。 |
-| 「55 条有效 commit」 | 55 条基线，发布 0.2.11 时 84 条，0.2.12 发布时为发布提交计数 | 每条对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分；逐条见 `docs/commits-by-period.md`（发布 0.2.11 时 84 行，表头 `cbb471a`）。0.2.11 之后另有若干文档修复提交（见 PR #2），`git rev-list --count HEAD` 因此大于 84；这些提交按下个版本计数，未混进 84。 |
+| 「55 条有效 commit」 | 55 条基线，发布 0.2.12 时 91 条 | 每条对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分；逐条见 `docs/commits-by-period.md`（发布 0.2.12 时 91 行，表头 `79fa6f7`）。其中 84 条是 0.2.11 发布时的计数，其余为 PR #2 与 0.2.12 的发布提交，均已入表。 |
 | 「`moon add` 后核对版本 0.2.0」 | `moon add` 会固定当前最新 0.2.12 | 0.2.0 仍在 registry 的版本列表中且未被撤回；核对到 0.2.12 属于预期，不是缺口。 |
 | 「159 个测试」 | 178 个测试 | 159 → 168（0.2.4 时点），168 → 178（0.2.5 的 25 个真实样本与 20 例差分，0.2.8 的 4 条行尾归一化逐字段用例）。原有测试未删。 |
 | 「三目标（wasm/wasm-gc/js）CI 全绿」 | 三个目标各 178/178 | CI run https://github.com/qqq66668/groklite/actions/runs/49318743816 的 default / `wasm-gc` / `js` 均为 178/178；本地四个目标（含 `wasm`）同为 178/178，见 §5。 |
@@ -40,7 +40,7 @@
 | 维度 | 申报时（0.2.0） | 当前（0.2.12） | 增量与依据 |
 |---|---|---|---|
 | 版本 | 0.2.0 | 0.2.12 | 12 次向前兼容发布，无 API 变更；逐版见顶部清单与 §0.2 |
-| 提交 | 55 | 84 | +29；在 `cbb471a` 上 `git rev-list --count` = 84，`docs/commits-by-period.md` 84 行 |
+| 提交 | 55 | 91 | +36；在 `79fa6f7` 上 `git rev-list --count` = 91，`docs/commits-by-period.md` 91 行。发布之后的证据文档提交不计入这 91 条 |
 | 测试 | 159 | 178 | +19；默认 / `wasm` / `wasm-gc` / `js` 四目标各 178/178 |
 | 内置规则 | 42 | 42 | 未变；`moon run tools/verify -- rules` 末行 `builtin_rules=42` |
 | 示例 | 3 | 3 | 未变；CI 逐步实跑并与 README 逐字比对 |
@@ -50,7 +50,7 @@
 
 0.2.1 示例与文档；0.2.2 修正发布产物不同源；0.2.3 补 `verify_clean.sh`；0.2.4 修正 `docs/limits.md` 错误承诺与 `moon.mod` 换行、改正第三方声明；0.2.5 并入证据提交并新增样本与差分门禁；0.2.6 差分脚本只读、补干净环境与身份两档标注；0.2.7 提交表脚本只读并在 CI 守住；0.2.8 行尾归一化用例与上游逐字核验；0.2.9 文档与工具落库；0.2.10 记录 0.2.9 的 CI 与发布状态；0.2.11 对齐示例版本号与 CI 证据标题。**0.2.9 与 0.2.11 的 manifest 提交缺陷见 §7。**
 
-结论：申报时版本是 0.2.0，当前版本是 0.2.12；0.2.0 之后按语义化版本继续发布了 0.2.1 至 0.2.12，均无 API 变更；commit 数 55 → 84（0.2.11 发布时）、测试数 159 → 178 都只增不减。**实际版本为申报版本的向前兼容增量，能力覆盖申报承诺。**
+结论：申报时版本是 0.2.0，当前版本是 0.2.12；0.2.0 之后按语义化版本继续发布了 0.2.1 至 0.2.12，均无 API 变更；commit 数 55 → 91、测试数 159 → 178 都只增不减。**实际版本为申报版本的向前兼容增量，能力覆盖申报承诺。**
 
 联系方式一致性：申报书所留联系人是黄惠欣；仓库 owner、提交作者和 mooncakes 发布账号均为 `qqq66668`，提交使用该账号的 GitHub noreply 地址，mooncakes 账号由同一人持有。仓库不公开私人电话或邮箱，验收方可按申报书联系方式直接向申请人核验。
 
@@ -101,7 +101,7 @@ tarball 不含 `.git`，因此 `tools/check_no_pii.sh` 会明确输出 `hygiene:
 
 ### 1.3 启动命令与期望输出
 
-在仓库根目录执行。下表是当前版本（0.2.11）的期望输出；§2 是 0.2.5 的空 HOME 记录，§2.1 是 0.2.4 的历史对照，§2.2 是 0.2.11 的干净导出记录（不是空 HOME）。
+在仓库根目录执行。下表是当前版本（0.2.12）的期望输出；§2 是 0.2.5 的空 HOME 记录，§2.1 是 0.2.4 的历史对照，§2.2 是 0.2.12 的干净导出记录（不是空 HOME）。
 
 ```bash
 moon check --deny-warn
@@ -245,7 +245,7 @@ unknown benchmark stage: not_a_stage
 
 0.2.4 的同一套命令曾在 `moonc v0.10.20` 上得到 `168/168`；0.2.5 的空 HOME 记录也在 `moonc v0.10.20` 上得到 `174/174`。0.2.6 与 0.2.7 只改工具与文档，未改变测试结果。
 
-### 2.2 0.2.11 的干净导出实跑（不是空 HOME）
+### 2.2 0.2.12 的干净导出实跑（不是空 HOME）
 
 本节只回答"干净树能否构建并测试通过"，不冒充空 HOME 记录。
 
@@ -257,13 +257,13 @@ Total tests: 178, passed: 178, failed: 0.
 exit=0
 ```
 
-- 被测提交：本条文档修复所在的分支 HEAD（导出后目录内无 `.git`，故不写死短 sha，避免本条改动本身让它过期）。
+- 被测提交：0.2.12 发布提交 `79fa6f7`（导出后目录内无 `.git`，故不写死短 sha，避免本条改动本身让它过期）。
 - 工具链：本机 `moon 0.1.20261104` / `moonc v0.10.20+65efd5b93`，不是 CI 的
   `0.1.20261207` / `v1.0.0-rc2`。
-- `HOME` 沿用本机，registry 缓存存在。**0.2.11 的空 HOME、无缓存重测没有做**，
-  所以干净环境证据仍止于 §2 的 0.2.5 记录（`174/174`，那张树与 0.2.11 不同）。
+- `HOME` 沿用本机，registry 缓存存在。**0.2.12 的空 HOME、无缓存重测没有做**，
+  所以干净环境证据仍止于 §2 的 0.2.5 记录（`174/174`，那张树与 0.2.12 不同）。
 - 脚本退出码取 `moon check` 与 `moon test` 的结果；Windows 上删除临时目录报
-  `Device or resource busy` 只会打印，不会把绿跑改成红（见 `CHANGELOG` Unreleased）。
+  `Device or resource busy` 只会打印，不会把绿跑改成红（见 `CHANGELOG` 0.2.12）。
 
 ## 3. 申报书 §5 功能点逐条证据
 
@@ -388,14 +388,14 @@ cases=20 equal=20 unequal=0
 
 ## 5. CI 证据
 
-0.2.11 的发布提交是 annotated tag `v0.2.11` 指向的提交 `cbb471a`，也是 `main` HEAD；0.2.10 的发布提交是 `13e1920`，0.2.9 是 `70ea4af`，0.2.8 是 `0cdae4c`，0.2.4 是 `06472cc`。该提交的检查页：
+0.2.12 的发布提交是 annotated tag `v0.2.12` 指向的提交 `79fa6f7`，也是 `main` HEAD；0.2.11 对应 `cbb471a`，0.2.10 的发布提交是 `13e1920`，0.2.9 是 `70ea4af`，0.2.8 是 `0cdae4c`，0.2.4 是 `06472cc`。该提交的检查页：
 
-https://github.com/qqq66668/groklite/commit/cbb471a9ead439e6a835b21209bf722f8cb4ff9e/checks
+https://github.com/qqq66668/groklite/commit/79fa6f7e37155e45a7beff2a5715fc055c30de8e/checks
 
 - 结论要求：`status=completed, conclusion=success`，且下列步骤全部为 `success`，不允许 `skipped`。
-- 具体运行：https://github.com/qqq66668/groklite/actions/runs/49318743816（`2026-12-14T15:13:04Z` 起，`15:13:39Z` 完成，`success`，25 个步骤全部 `success`，0 个 `skipped`）。
+- 具体运行：https://github.com/qqq66668/groklite/actions/runs/49534215024（`2026-12-15T11:55:35Z` 起，`11:56:07Z` 完成，`success`，25 个步骤全部 `success`，0 个 `skipped`）。0.2.11 的运行是 https://github.com/qqq66668/groklite/actions/runs/49318743816。
 - 步骤顺序（第 21 步 `sample provenance` 实测为 `success`）：`Set up job` → `checkout` → `install the latest MoonBit toolchain` → `moon version --all` → `repository hygiene` → `format` → `check` → `build` → `test` → `example access log` → `example syslog` → `example record pipeline` → `example output matches the README` → `benchmark harness` → `benchmark rejects an unknown stage` → `install Node for the js target` → `test on wasm-gc` → `test on js` → `tests do not modify tracked files` → `scripts default to read-only` → `sample provenance` → `publish verification evidence` → `Post install Node for the js target` → `Post checkout` → `Complete job`。
-- 测试数：默认目标 178/178（日志 `15:13:20.7104494Z`），`wasm-gc` 178/178（`15:13:28.4772721Z`），`js` 178/178（`15:13:30.0971575Z`）；每条 `Total tests` 前一行就是产生它的命令，目标归属不靠顺序推断。
+- 测试数：默认目标 178/178（日志 `11:55:53.2042199Z`），`wasm-gc` 178/178（`11:56:03.5750733Z`），`js` 178/178（`11:56:05.6480702Z`）；每条 `Total tests` 前一行就是产生它的命令，目标归属不靠顺序推断。
 - 构建阶段任务数：`moon fmt` 64 tasks、`moon check --deny-warn` 40 tasks、`moon build` 17 tasks（`Finished. moon: ran N tasks`）。
 - 留存：`publish verification evidence` 把工具链、三目标测试汇总、三个示例输出、七阶段基准写进该运行的 job summary；`sample provenance` 的结论同样进 summary。
 - 一键复核：`bash tools/verify_all.sh`（装了 `just` 时等价 `just verify`）一次输出 `moon.mod` 版本、默认/`wasm-gc`/`js` 三个测试总数、`builtin_rules=42`、三个示例真实输出，以及 HEAD 对应的 CI run URL；不写盘。
@@ -406,7 +406,7 @@ https://github.com/qqq66668/groklite/commit/cbb471a9ead439e6a835b21209bf722f8cb4
 
 ## 6. 一句话总结
 
-申报书承诺的每个功能点都有源码、命令和实际输出三列可查；0.2.11 在 CI 与本机的默认、`wasm`、`wasm-gc`、`js` 上均为 178/178（见 §2.2、§5）；三个示例、七阶段基准与该运行的步骤级结论见 §5。版本 0.2.11 不低于申报的 0.2.0，commit 数 84 不低于申报的 55，测试数 178 不低于申报的 159，且三者都只增不减。
+申报书承诺的每个功能点都有源码、命令和实际输出三列可查；0.2.12 在 CI 与本机的默认、`wasm`、`wasm-gc`、`js` 上均为 178/178（见 §2.2、§5）；三个示例、七阶段基准与该运行的步骤级结论见 §5。版本 0.2.12 不低于申报的 0.2.0，commit 数 91 不低于申报的 55，测试数 178 不低于申报的 159，且三者都只增不减。
 
 ## 7. 已发布包与 tag 的逐版本同源核对（含已知缺陷）
 
@@ -432,12 +432,13 @@ bash tools/check_package_same_source.sh /tmp/<version>.zip /tmp/wt-<version>   #
 | **0.2.9** | `70ea4af` | 2026-12-13T06:29:21 | `003108a9716f` | **0.2.9** | **0.2.8** | **`differs: moon.mod`** |
 | 0.2.10 | `13e1920` | 2026-12-14T15:02:45 | `d8bf679a9ac3` | 0.2.10 | 0.2.10 | 一致 |
 | **0.2.11** | `cbb471a` | 2026-12-14T15:17:40 | `c4951197d303` | **0.2.11** | **0.2.10** | **`differs: moon.mod`** |
+| 0.2.12 | `79fa6f7` | 2026-12-15T11:56:42 | `ba74b152470d` | 0.2.12 | 0.2.12 | 一致 |
 
 **缺陷说明**：0.2.9 与 0.2.11 发布时，版本号只在工作区改过、没有进入提交。GitHub 上 `v0.2.11` 指向的 `cbb471a` 里 `moon.mod` 写的是 `0.2.10`（`gh api repos/qqq66668/groklite/contents/moon.mod?ref=v0.2.11` 可复现），而 mooncakes 上 0.2.11 的包里是 `0.2.11`。因此「tag / HEAD / 包」在 0.2.11 上**并非三者同源**，只有这一个文件的一行不同，其余 99 个受控文件逐字节一致。
 
-修复只有两条路，都需要发布动作，本文档不假装已经修好：
+0.2.12 是修复后的第一次发布：版本号随提交进入 git，`v0.2.12`、`main` HEAD 与 mooncakes 上的 0.2.12 包指向同一棵树，同源比对退出码为 0、无输出。0.2.9 与 0.2.11 作为已发布的历史保留原样，不重指 tag。修复的两条路与实际走法：
 
-1. 把 `moon.mod` 的 0.2.11 版本行提交，并把 tag `v0.2.11` 重指到该提交（改写已发布的 tag，需申请人授权）；
-2. 从修复提交发布 0.2.12，让 tag、HEAD 与包重新指向同一棵树。
+1. ~~把 `moon.mod` 的 0.2.11 版本行提交，并把 tag `v0.2.11` 重指到该提交~~ —— **未采用**：改写已发布的 tag 会改动发布历史；
+2. ~~从修复提交发布 0.2.12，让 tag、HEAD 与包重新指向同一棵树~~ —— **已采用**：0.2.12 发布自 `79fa6f7`，tag `v0.2.12`、HEAD 与包三者同源。
 
 **发布时刻与 checksum 的来源**：`https://mooncakes.io/api/v0/modules/qqq66668/groklite` 的 `versions` 数组只给版本号与 `yanked`，不给时间；但每个版本的文档页 `https://mooncakes.io/docs/qqq66668/groklite@<version>` 内嵌了该版本的 manifest JSON，含 `created_at` 与 `checksum`，上表第二、四列即从该 JSON 逐版取出（十二个版本各取一次，脚本与原始输出见验收证据目录 `15_registry_created_at.txt`）。0.2.11 的 `created_at` 换成 UTC+8 是 `2026-12-14 23:17:40`，与先前记录的本地时间一致。0.2.0–0.2.3 没有 git tag（远端 `git ls-remote --tags origin` 只有 `v0.2.4` 到 `v0.2.11`），它们的「包↔提交」绑定靠上表的逐字节比对完成，不依赖 tag；事后补打 tag 会改写历史声明，本文档不做。

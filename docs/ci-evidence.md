@@ -4,12 +4,23 @@ This file records machine output, not prose claims. It has three parts:
 continuous-integration runs GitHub executed, clean-environment transcripts
 produced locally with the same commands, and the package same-source check.
 The top clean-environment snapshot below is 0.2.5, and it stays that: 0.2.6 through
-0.2.11 changed tools, tests and documentation, and no empty-`HOME` rerun was made for
-them. What 0.2.11 does have is a clean-export run (§"Clean-export run (0.2.11)") and
+0.2.12 changed tools, tests and documentation, and no empty-`HOME` rerun was made for
+them. What 0.2.12 does have is a clean-export run (§"Clean-export run (0.2.12)") and
 the CI run quoted first. The 0.2.4 section further down is kept as historical
 comparison and is not the current count.
 
-## Local rerun on 0.2.11 (the post-release documentation commit)
+## GitHub Actions run (0.2.12, current)
+
+- Run: https://github.com/qqq66668/groklite/actions/runs/49534215024
+- Trigger commit: `79fa6f7e37155e45a7beff2a5715fc055c30de8e`
+  (`docs: carry the 0.2.12 version into the crash note, demo note and provenance link`),
+  which is the commit tag `v0.2.12` points at and the tree the mooncakes 0.2.12
+  package was built from
+- Conclusion: `success`; 25 steps, none `skipped`
+- The three `Total tests: 178, passed: 178, failed: 0.` lines in the job summary are
+  the default, `wasm-gc` and `js` targets
+
+## Local rerun on 0.2.12 (the release commit)
 
 These are the two commands the acceptance note asks for, run on the working tree that
 carries the documentation fixes, on Windows, with `moon 0.1.20261104` /
@@ -18,7 +29,7 @@ carries the documentation fixes, on Windows, with `moon 0.1.20261104` /
 ```text
 $ bash tools/verify_all.sh
 == version (moon.mod)
-version = "0.2.11"
+version = "0.2.12"
 == hygiene
 hygiene: clean
 == format drift
@@ -36,11 +47,11 @@ Total tests: 178, passed: 178, failed: 0.
 == built-in rules
 builtin_rules=42
 == ci run for this commit
-https://github.com/qqq66668/groklite/actions/runs/49318743816 success 2026-12-14T15:13:04Z
+https://github.com/qqq66668/groklite/actions/runs/49534215024 success 2026-12-15T11:55:35Z
 == same source: tag, HEAD
-cbb471a9ead439e6a835b21209bf722f8cb4ff9e
-v0.2.11
-cbb471a9ead439e6a835b21209bf722f8cb4ff9e
+79fa6f7e37155e45a7beff2a5715fc055c30de8e
+v0.2.12
+79fa6f7e37155e45a7beff2a5715fc055c30de8e
 exit=0
 
 $ moon test --target wasm
@@ -64,7 +75,7 @@ exit=0
 `HOME` is inherited from the machine, so this says nothing about an empty cache; the
 empty-`HOME` transcript is still the 0.2.5 one described below.
 
-## GitHub Actions run (0.2.11, current)
+## GitHub Actions run (0.2.11, historical)
 
 - Run: https://github.com/qqq66668/groklite/actions/runs/49318743816
 - Trigger commit: `cbb471a9ead439e6a835b21209bf722f8cb4ff9e`
@@ -76,6 +87,25 @@ empty-`HOME` transcript is still the 0.2.5 one described below.
   `moonc v1.0.0-rc2+ca74ebe6d (2026-12-04)`
 - Source of the excerpts below: `gh run view 49318743816 --log`, copied verbatim
   (timestamps kept, ANSI colour codes stripped, leading `verify` job prefix removed)
+
+The 0.2.12 run's own excerpts, copied the same way from
+`gh run view 49534215024 --log`:
+
+```text
+2026-12-15T11:55:49.8892879Z ##[group]Run moon fmt
+2026-12-15T11:55:50.0268621Z Finished. moon: ran 64 tasks, now up to date
+2026-12-15T11:55:50.0386547Z ##[group]Run moon check --deny-warn
+2026-12-15T11:55:50.3100562Z Finished. moon: ran 40 tasks, now up to date
+2026-12-15T11:55:50.3154714Z ##[group]Run moon build
+2026-12-15T11:55:50.7072277Z Finished. moon: ran 17 tasks, now up to date
+2026-12-15T11:55:53.2042199Z Total tests: 178, passed: 178, failed: 0.
+2026-12-15T11:56:03.5750733Z Total tests: 178, passed: 178, failed: 0.
+2026-12-15T11:56:05.6480702Z Total tests: 178, passed: 178, failed: 0.
+```
+
+The three `Total tests` lines are the default, `wasm-gc` and `js` targets in that order.
+
+The 0.2.11 run's excerpts:
 
 ```text
 2026-12-14T15:13:17.9831344Z ##[group]Run moon fmt
@@ -187,7 +217,7 @@ PASS limits 5/5
 
 0.2.6 changes the differential script and documentation only; it reuses this
 0.2.5 clean-environment snapshot rather than claiming a new clean run. The same holds
-for 0.2.7 through 0.2.11: this section is the only empty-`HOME` transcript in this
+for 0.2.7 through 0.2.12: this section is the only empty-`HOME` transcript in this
 repository, and every later version cites it as such instead of re-labelling it.
 
 ## GitHub Actions (0.2.4 snapshot)

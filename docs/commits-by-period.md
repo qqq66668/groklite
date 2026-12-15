@@ -1,16 +1,13 @@
 # Commits by contest period
 
-- Generated at the 0.2.11 release commit `cbb471a` by
-  `python tools/commits_by_period.py`. Commits made after that release (the
-  documentation fixes tracked in issue #1) are not rows here, because this release
-  is the baseline every count in `docs/acceptance.md` refers to.
+- Generated at `HEAD = 79fa6f7` by `python tools/commits_by_period.py`.
 - Period baseline: 2026-12-01 through 2026-12-31 (natural-month baseline).
   Official page wording: "十二月赛"; second quarter "2026-11 至 2027-01";
   registration and acceptance dates "以官方通知为准".
   https://moonbitlang.github.io/Hackathon2026/
 - This table does not claim 2026-12-31 is the official cutoff; it applies
   the natural-month baseline above.
-- Rows in this table: 84; prior accumulation: 54; current period: 30.
+- Rows in this table: 91; prior accumulation: 54; current period: 37.
 
 | # | commit | date | layer | subject |
 |---:|---|---|---|---|
@@ -98,3 +95,10 @@
 | 82 | `13e1920` | 2026-12-14 | 本期新增 | docs: regenerate the commits table for 0.2.10 |
 | 83 | `b27a5f4` | 2026-12-14 | 本期新增 | release: 0.2.11 align examples and CI evidence headings |
 | 84 | `cbb471a` | 2026-12-14 | 本期新增 | docs: regenerate the commits table for 0.2.11 |
+| 85 | `17b856d` | 2026-12-15 | 本期新增 | docs: sync every version number to 0.2.11 and commit the published manifest |
+| 86 | `c361d09` | 2026-12-15 | 本期新增 | docs: take the per-version publish times from the mooncakes manifest payload |
+| 87 | `c005ad9` | 2026-12-15 | 本期新增 | docs: stop pinning the post-release commit count to a single number |
+| 88 | `fc2d3b3` | 2026-12-15 | 本期新增 | Merge pull request #2 from qqq66668/docs/0.2.11-evidence |
+| 89 | `61fb6bd` | 2026-12-15 | 本期新增 | release: 0.2.12 publish from the commit that carries the version line |
+| 90 | `22caa85` | 2026-12-15 | 本期新增 | release: 0.2.12 commit the moon.mod version line (same-length edit bypassed the stat cache) |
+| 91 | `79fa6f7` | 2026-12-15 | 本期新增 | docs: carry the 0.2.12 version into the crash note, demo note and provenance link |
