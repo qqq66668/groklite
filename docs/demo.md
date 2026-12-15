@@ -1,7 +1,7 @@
 # Demo: what the recording shows, and how to re-run it
 
 **Status: `docs/demo.gif` is a historical recording, not evidence for the current
-release.** It was captured at 0.2.0 and the repository is now at 0.2.11; a GIF cannot
+release.** It was captured at 0.2.0 and the repository is now at 0.2.12; a GIF cannot
 carry a version stamp, so this file does not pretend the two agree. The authoritative
 demo is the command list in the next section, run against the current checkout.
 
@@ -10,7 +10,7 @@ demo is the command list in the next section, run against the current checkout.
 - File: `docs/demo.gif`, 80320 bytes
 - Added in commit `d1fc40b` on 2026-11-13, when the library was at 0.2.0
 - Not re-recorded since: 70+ commits and eleven releases landed after it was
-  captured (0.2.0 → 0.2.11). It illustrates the examples' behaviour; it does not
+  captured (0.2.0 → 0.2.12). It illustrates the examples' behaviour; it does not
   prove that the current tree behaves the same way.
 
 Per the README text that introduced it, the recording shows an access-log line parsed
@@ -55,7 +55,7 @@ them there on every run:
 
 ```text
 $ grep -E '^version' moon.mod
-version = "0.2.11"
+version = "0.2.12"
 
 $ moon version --all
 moon 0.1.20261104 (940aa18 2026-11-04)

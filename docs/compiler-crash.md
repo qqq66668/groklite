@@ -93,7 +93,7 @@ target runs.
 - Known surviving text: the `Oops, the compiler has encountered ...` fragment.
 - Stability runs quoted above were taken on 0.2.5, where the count was 174/174 on
   `wasm`, `wasm-gc` and `js`, three runs each.
-- Current release (0.2.11) is 178/178 on `default`, `wasm`, `wasm-gc` and `js`
+- Current release (0.2.12) is 178/178 on `default`, `wasm`, `wasm-gc` and `js`
   (see `docs/ci-evidence.md`); that is a different test count on a different tree,
   so it does not supersede the 0.2.5 stability record — it replaces the number, not
   the experiment.

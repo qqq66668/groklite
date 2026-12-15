@@ -16,7 +16,7 @@ publisher are the same account:
   (the `users.noreply.github.com` address is GitHub's private address for that
   account, not a separate person).
 - mooncakes publisher: `qqq66668`; the package is
-  https://mooncakes.io/docs/qqq66668/groklite@0.2.11.
+  https://mooncakes.io/docs/qqq66668/groklite@0.2.12.
 - The application form's contact number is the applicant's contact channel; it
   is intentionally not stored in the public repository.
 
