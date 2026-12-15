@@ -1,6 +1,6 @@
 # groklite
 
-> Current release: 0.2.11 · 178 tests — https://mooncakes.io/qqq66668/groklite
+> Current release: 0.2.11 · 178 tests — https://mooncakes.io/docs/qqq66668/groklite@0.2.11
 >
 > Commit history: `docs/commits-by-period.md`, regenerated at each release.
 >
@@ -23,6 +23,24 @@ groklite keeps the decision in one place. A pattern names what to extract:
 a registry gives each name a rule, and one call turns a line into fields. Patterns are
 data, so adding a format is a table entry with a corpus line behind it, not a new
 regular expression in a new service.
+
+## Since the application
+
+The application form quotes 0.2.0, 159 tests and 55 commits. Those were the numbers at
+submission; the repository has moved on without changing the API:
+
+| | At application (0.2.0) | Now (0.2.11) | What changed |
+|---|---|---|---|
+| Version | 0.2.0 | 0.2.11 | eleven forward-compatible releases, no API change |
+| Tests | 159 | 178 | 159 → 168 by 0.2.4, then 168 → 178: 25 real samples / 177 field assertions plus 20 differential cases (0.2.5), 4 line-ending cases (0.2.8) |
+| Commits | 55 | 84 | +29, each tied to a code, evidence or release change |
+| Built-in rules | 42 | 42 | unchanged |
+| Capability | four layers, 3 examples, 7 benchmark stages | the same, plus line-ending cases, upstream sample verification and a differential gate | superset: nothing removed |
+
+Both counts are machine output — `git rev-list --count HEAD` and `moon test` — and
+`bash tools/verify_all.sh` prints them together. `docs/acceptance.md` §0 has the
+item-by-item table, including the two releases whose `moon.mod` bump was published
+without being committed (§7 there).
 
 ## Demo
 
@@ -252,7 +270,10 @@ No code and no pattern body is copied from that collection. Every rule here is w
 in this repository, restricted to the grammar in `docs/limits.md`, and exercised by a row
 in `src/corpus_test.mbt`. What is shared is the vocabulary, not the implementation; where
 this library refuses a construct that collection relies on, `docs/limits.md` records the
-refusal. The attribution table (and the upstream NOTICE text) is in `THIRD_PARTY_NOTICES.md`.
+refusal. One thing *is* copied verbatim: the 25 test log lines in
+`docs/fixtures/real_logs.md` come from that project's Apache-2.0 specification files
+(`spec/patterns/{httpd,syslog,java}_spec.rb`), used as test input only. The attribution
+table (and the upstream NOTICE text) is in `THIRD_PARTY_NOTICES.md`.
 
 ### What comes from upstream, and what does not
 
@@ -376,6 +397,19 @@ behaviour behind each one.
 
 A caller who hands in a string gets a value back; the library is not a drop-in
 replacement for an upstream pattern collection.
+
+## History and issue tracking
+
+- Every commit is authored and pushed by `qqq66668`. There are no co-authors and, for
+  the first 84 commits, no pull requests: the work went straight to `main`, and each
+  release is recorded in `CHANGELOG.md`. `gh api repos/qqq66668/groklite/issues`
+  returned `[]` for that whole period, and nothing was retro-fitted to make the record
+  look more collaborative than it was.
+- From 2026-12-15 the repairs to this documentation are tracked openly: issue
+  [#1](https://github.com/qqq66668/groklite/issues/1) lists the gaps that were found
+  (uncommitted `moon.mod` bump, stale version numbers, the 404 package link, the broken
+  `docs/design.md` sentences), and pull request
+  [#2](https://github.com/qqq66668/groklite/pull/2) carries the fix.
 
 ## Licence
 

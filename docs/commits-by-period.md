@@ -1,13 +1,16 @@
 # Commits by contest period
 
-- Generated at `HEAD = b27a5f4` by `python tools/commits_by_period.py`.
+- Generated at the 0.2.11 release commit `cbb471a` by
+  `python tools/commits_by_period.py`. Commits made after that release (the
+  documentation fixes tracked in issue #1) are not rows here, because this release
+  is the baseline every count in `docs/acceptance.md` refers to.
 - Period baseline: 2026-12-01 through 2026-12-31 (natural-month baseline).
   Official page wording: "十二月赛"; second quarter "2026-11 至 2027-01";
   registration and acceptance dates "以官方通知为准".
   https://moonbitlang.github.io/Hackathon2026/
 - This table does not claim 2026-12-31 is the official cutoff; it applies
   the natural-month baseline above.
-- Rows in this table: 83; prior accumulation: 54; current period: 29.
+- Rows in this table: 84; prior accumulation: 54; current period: 30.
 
 | # | commit | date | layer | subject |
 |---:|---|---|---|---|
@@ -94,3 +97,4 @@
 | 81 | `eb4693f` | 2026-12-14 | 本期新增 | release: 0.2.10 documentation and evidence sync |
 | 82 | `13e1920` | 2026-12-14 | 本期新增 | docs: regenerate the commits table for 0.2.10 |
 | 83 | `b27a5f4` | 2026-12-14 | 本期新增 | release: 0.2.11 align examples and CI evidence headings |
+| 84 | `cbb471a` | 2026-12-14 | 本期新增 | docs: regenerate the commits table for 0.2.11 |

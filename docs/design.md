@@ -2,7 +2,8 @@
 
 ## Layers
 
-Seven packages with one direction of dependency:
+Seven packages: one public facade and six internal packages, with one direction of
+dependency:
 
 - `syntax` turns pattern text into an AST and reports offsets. It knows nothing
   about matching.
@@ -10,14 +11,16 @@ Seven packages with one direction of dependency:
   or matching.
 - `compile` walks the AST, expands registry references recursively, detects cycles
   and lowers the result into a program with numbered slots plus a field table.
+  Static analysis lives inside this package (`src/compile/analysis.mbt`), not in a
+  package of its own, because it reads the same instruction tree the compiler builds.
 - `engine` executes a program over one line and returns a field map or an error. It
-- `analysis` reports static bounds and pattern defects without running the program.
+  knows nothing about pattern syntax.
 - `record` assembles physical lines into logical records before matching.
 - `contract` validates matched fields against declared semantic constraints.
-  knows nothing about pattern syntax.
 
-`src/lib.mbt` is the only package with public exports. The four packages above are
-internal and reach callers only through it.
+`src` is the seventh package and the only one with public exports: `src/lib.mbt`
+re-exports every caller-visible name, and the six packages above reach callers only
+through it.
 
 ## Why compilation is separate from matching
 
@@ -51,6 +54,7 @@ regular-expression package.
   plus the expected field map, so a behaviour change appears as one row of data.
 - The example under `examples/` is compiled and run in continuous integration,
   which keeps the README honest.
+
 ## Post-match stages
 
 Three stages surround matching and none of them depends on the matcher internals.
@@ -58,12 +62,12 @@ Three stages surround matching and none of them depends on the matcher internals
 - `record` owns the boundary between physical lines and a logical record. It is a
   state machine over one line at a time, so a caller can stream input through it
   without buffering the whole file.
-- `analysis` walks the compiled instruction tree and reports length bounds, a step
-  bound and five defects: an unbounded repetition over a nullable body, an end
-  anchor followed by a consumer, a start anchor after a consumer, a repeated
-  alternation branch, and a greedy repetition followed by a literal. These need
-  the tree, which is why they belong to this repository rather than to a matcher
-  dependency.
+- `analysis` (the module in `src/compile/analysis.mbt`) walks the compiled instruction
+  tree and reports length bounds, a step bound and five defects: an unbounded
+  repetition over a nullable body, an end anchor followed by a consumer, a start
+  anchor after a consumer, a repeated alternation branch, and a greedy repetition
+  followed by a literal. These need the tree, which is why they belong to this
+  repository rather than to a matcher dependency.
 - `contract` validates a field table against declared checks. It reads only the
   field map, so it works with any producer of that map.
 

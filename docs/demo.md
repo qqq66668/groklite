@@ -1,12 +1,17 @@
 # Demo: what the recording shows, and how to re-run it
 
+**Status: `docs/demo.gif` is a historical recording, not evidence for the current
+release.** It was captured at 0.2.0 and the repository is now at 0.2.11; a GIF cannot
+carry a version stamp, so this file does not pretend the two agree. The authoritative
+demo is the command list in the next section, run against the current checkout.
+
 ## What `docs/demo.gif` is
 
 - File: `docs/demo.gif`, 80320 bytes
 - Added in commit `d1fc40b` on 2026-11-13, when the library was at 0.2.0
-- It has not been re-recorded since. The file cannot carry a version stamp, so on
-  its own it cannot prove it matches the current HEAD — and it does not: 60+ commits
-  and eight releases landed after it was captured.
+- Not re-recorded since: 70+ commits and eleven releases landed after it was
+  captured (0.2.0 → 0.2.11). It illustrates the examples' behaviour; it does not
+  prove that the current tree behaves the same way.
 
 Per the README text that introduced it, the recording shows an access-log line parsed
 into four fields, a contract violation on a second line, and a syslog line read with
@@ -22,11 +27,13 @@ recording:
 ## Re-run it on the current checkout (the authoritative demo)
 
 Any of these is a live demo of the current version. The version, test total and rule
-count come from `just verify` (see below), not from the gif.
+count come from `bash tools/verify_all.sh` (see below), not from the gif.
 
 ```sh
-# 0. What version is this?
+# 0. Which version, and which toolchain?
 grep -E '^version' moon.mod
+moon version --all
+git rev-parse --short HEAD
 
 # 1. Access log: four fields, then a contract violation
 moon run examples/nginx_to_json
@@ -41,9 +48,21 @@ moon run examples/record_pipeline
 bash tools/verify_all.sh     # or: just verify
 ```
 
-Recorded output of steps 1–3 on 0.2.8 (commit `0cdae4c`, 2026-12-12, Windows,
-`moon 0.1.20261104` / `moonc v0.10.20+65efd5b93`); the same lines are quoted in
-`README.md`, and `tools/check_example_output.sh` compares them there on every run:
+Recorded output on 0.2.11 (commit `cbb471a`, 2026-12-14, Windows, toolchain
+`moon 0.1.20261104 (940aa18 2026-11-04)` / `moonc v0.10.20+65efd5b93 (2026-11-05)`);
+the same lines are quoted in `README.md`, and `tools/check_example_output.sh` compares
+them there on every run:
+
+```text
+$ grep -E '^version' moon.mod
+version = "0.2.11"
+
+$ moon version --all
+moon 0.1.20261104 (940aa18 2026-11-04)
+moonc v0.10.20+65efd5b93 (2026-11-05)
+moonrun 0.1.20261104 (940aa18 2026-11-04)
+Feature flags enabled: rr_moon_mod,rr_moon_pkg
+```
 
 ```text
 client=10.0.0.7
@@ -79,7 +98,9 @@ record 2 violation field ms is out of range 0..1000: 1500
 ## If a recording of the current version is required
 
 A replacement recording has to be captured on a machine with a screen recorder; it
-cannot be synthesised here. When it is captured, replace `docs/demo.gif`, and update
-the commit and version in this file so the two agree. Until then this file, not the
-gif, is the demo evidence: it names the version, the commands, the exact output and
-the script that keeps that output honest.
+cannot be synthesised here, and this evidence round did not fabricate one. When it is
+captured, replace `docs/demo.gif`, and update the commit and version in this file so
+the two agree. Until then this file, not the gif, is the demo evidence: it names the
+version, the commit, the commands and the exact output, and
+`tools/check_example_output.sh` compares those same lines in `README.md` on every CI
+run, so a drift in either file shows up as a red step.
