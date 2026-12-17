@@ -1,6 +1,9 @@
 # Commits by contest period
 
-- Generated at `HEAD = 65dcf9e` by `python tools/commits_by_period.py`.
+- Generated at `HEAD = 634df8f` by `python tools/commits_by_period.py`.
+- Baseline: this table records the tree at `634df8f` (93 commits); documentation
+  commits made after that baseline are not rows here, matching the release-baseline
+  convention used at 0.2.11.
 - Period baseline: 2026-12-01 through 2026-12-31 (natural-month baseline).
   Official page wording: "十二月赛"; second quarter "2026-11 至 2027-01";
   registration and acceptance dates "以官方通知为准".
@@ -103,4 +106,4 @@
 | 90 | `22caa85` | 2026-12-15 | 本期新增 | release: 0.2.12 commit the moon.mod version line (same-length edit bypassed the stat cache) |
 | 91 | `79fa6f7` | 2026-12-15 | 本期新增 | docs: carry the 0.2.12 version into the crash note, demo note and provenance link |
 | 92 | `e031952` | 2026-12-15 | 本期新增 | docs: record the 0.2.12 release evidence (CI run, same-source check, commit table) |
-| 93 | `65dcf9e` | 2026-12-17 | 本期新增 | docs: re-sync evidence baseline to current checkout and re-run gates |
+| 93 | `634df8f` | 2026-12-17 | 本期新增 | docs: re-sync evidence baseline to current checkout and re-run gates |

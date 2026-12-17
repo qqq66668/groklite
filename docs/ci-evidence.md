@@ -47,9 +47,9 @@ Total tests: 178, passed: 178, failed: 0.
 == built-in rules
 builtin_rules=42
 == ci run for this commit
-https://github.com/qqq66668/groklite/actions/runs/49535545448 success 2026-12-15T12:03:14Z
+no run found for HEAD in the last 20; see docs/ci-evidence.md
 == same source: tag, HEAD
-<git rev-parse HEAD of this checkout>
+634df8faea03e7c34c885db7ab0d44f2154e1fe0
 79fa6f7e37155e45a7beff2a5715fc055c30de8e
 exit=0
 
@@ -58,9 +58,11 @@ Total tests: 178, passed: 178, failed: 0.
 exit=0
 ```
 
-The run cited above (https://github.com/qqq66668/groklite/actions/runs/49535545448) is the latest green remote run, on `e031952`; the
-unpushed local documentation checkout has no run yet, and `verify_all.sh` prints
-"no run found for HEAD in the last 20" until that checkout is pushed and CI completes.
+This transcript was recorded on the baseline checkout `634df8f`, which had not been
+pushed at the time; `verify_all.sh` therefore printed "no run found for HEAD in the
+last 20". The run cited at the top of this file
+(https://github.com/qqq66668/groklite/actions/runs/49535545448) is the latest green
+remote run at the time of writing, on `e031952`.
 
 CI runs the default, `wasm-gc` and `js` targets; `wasm` is measured here because the
 workflow has no step for it. Both commands exit 0.

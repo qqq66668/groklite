@@ -8,9 +8,10 @@ version is cut.
 - No API or behaviour change yet. Documentation, evidence and tooling only.
 - Docs: `docs/acceptance.md`, `docs/ci-evidence.md`, `docs/commits-by-period.md`,
   `docs/demo.md` and `docs/provenance.md` re-synced to the current checkout
-  (0.2.12, 93 commits, 178 tests, 42 built-in rules, latest green CI run
-  https://github.com/qqq66668/groklite/actions/runs/49535545448 , success).
-  The commit table regenerated at this HEAD (93 rows).
+  (0.2.12, 93 commits at baseline `634df8f`, 178 tests, 42 built-in rules, latest
+  green remote CI run https://github.com/qqq66668/groklite/actions/runs/49535545448 ,
+  success). The commit table records that baseline (93 rows); later doc commits
+  are not rows.
 - Docs: the 0.2.12 package same-source check against the release commit
   `79fa6f7` exits 0 with no output; the 0.2.9 and 0.2.11 `moon.mod` manifest
   defects were reproduced and are kept as published history, tags not
@@ -20,7 +21,7 @@ version is cut.
   `wasm-gc` and `js` each reports `Total tests: 178, passed: 178, failed: 0.`.
 - Open items, recorded honestly rather than filled in: the registration-form
   receipt, event-group join record and Tier 2 platform binding proof are not
-  in the repository; the demo GIF remains the 0.2.0 historical recording and
+  in the repository; the demo GIF remains the 0.1.0 historical recording and
   the current command list in `docs/demo.md` is the authoritative demo.
 
 ## 0.2.12 - 2026-12-15
@@ -56,11 +57,11 @@ version is cut.
   https://mooncakes.io/docs/qqq66668/groklite@<version> — the old
   `https://mooncakes.io/qqq66668/groklite` renders "404 Page not found".
 - Docs: `README.md` gains a "Since the application" table (0.2.0 → 0.2.12,
-  159 → 178 tests, 55 → 92 commits at HEAD `e031952`; the release commit
+  159 → 178 tests, 55 → 93 commits at baseline `634df8f`; the release commit
   `79fa6f7` had 91, superset) and a "History and issue tracking"
   section stating that every commit is a direct push by one author and that
   Issues/PRs were empty until issue #1.
-- Docs: `docs/demo.md` marks `docs/demo.gif` as a historical 0.2.0 recording and
+- Docs: `docs/demo.md` marks `docs/demo.gif` as a historical 0.1.0 recording and
   makes the current command list the authoritative demo.
 - Docs: the 25 sample log lines are now named as copied text in the README
   provenance sentence and in the application form's §6, matching

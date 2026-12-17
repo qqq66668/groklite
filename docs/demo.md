@@ -1,16 +1,17 @@
 # Demo: what the recording shows, and how to re-run it
 
 **Status: `docs/demo.gif` is a historical recording, not evidence for the current
-release.** It was captured at 0.2.0 and the repository is now at 0.2.12; a GIF cannot
+release.** It was captured at 0.1.0 and the repository is now at 0.2.12; a GIF cannot
 carry a version stamp, so this file does not pretend the two agree. The authoritative
 demo is the command list in the next section, run against the current checkout.
 
 ## What `docs/demo.gif` is
 
 - File: `docs/demo.gif`, 80320 bytes
-- Added in commit `d1fc40b` on 2026-11-13, when the library was at 0.2.0
-- Not re-recorded since: 93 commits and twelve releases landed after it was
-  captured (0.2.0 → 0.2.12). It illustrates the examples' behaviour; it does not
+- Added in commit `d1fc40b` on 2026-11-13, when `moon.mod` declared 0.1.0
+- Not re-recorded since: 83 commits and 25 published releases landed after it
+  was captured (`0.1.0` was published the same day; `0.2.0` on 2026-12-07;
+  current version 0.2.12). It illustrates the examples' behaviour; it does not
   prove that the current tree behaves the same way.
 
 Per the README text that introduced it, the recording shows an access-log line parsed

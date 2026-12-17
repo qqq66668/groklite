@@ -33,16 +33,17 @@ submission; the repository has moved on without changing the API:
 |---|---|---|---|
 | Version | 0.2.0 | 0.2.12 | twelve forward-compatible releases, no API change |
 | Tests | 159 | 178 | 159 → 168 by 0.2.4, then 168 → 178: 25 real samples / 177 field assertions plus 20 differential cases (0.2.5), 4 line-ending cases (0.2.8) |
-| Commits | 55 | 93 | +38, each tied to a code, evidence or release change |
+| Commits | 55 | 93 | +38, each tied to a code, evidence or release change (93 at baseline `634df8f`; later doc commits are not counted) |
 | Built-in rules | 42 | 42 | unchanged |
 | Capability | four layers, 3 examples, 7 benchmark stages | the same, plus line-ending cases, upstream sample verification and a differential gate | superset: nothing removed |
 
-The commit count is the one at the current HEAD (93); the 0.2.12
-release commit `79fa6f7` had 91, and the documentation commits after it are
-listed in `docs/commits-by-period.md`.
+The commit count is the one at the table baseline `634df8f` (93); the 0.2.12
+release commit `79fa6f7` had 91, and `docs/commits-by-period.md` lists every
+commit up to that baseline. Documentation commits made after it are not rows.
 
-Both counts are machine output — `git rev-list --count HEAD` and `moon test` — and
-`bash tools/verify_all.sh` prints them together. `docs/acceptance.md` §0 has the
+Both counts are machine output — `git rev-list --count 634df8f` and `moon test` —
+and `bash tools/verify_all.sh` prints the test total together with the current
+version, rule count and example output. `docs/acceptance.md` §0 has the
 item-by-item table, including the two releases whose `moon.mod` bump was published
 without being committed (§7 there).
 
@@ -55,7 +56,7 @@ One recording, captured from a real run of both examples:
 The first block reads an access-log line; the second reads a syslog line with the
 syslog family. Nothing in the recording is typed by hand.
 
-The recording was made at 0.2.0 and has not been re-recorded, so it illustrates the
+The recording was made at 0.1.0 (commit `d1fc40b`, 2026-11-13) and has not been re-recorded, so it illustrates the
 behaviour rather than certifying this commit. What certifies it is
 `tools/check_example_output.sh`, which compares all three examples against the output
 blocks in this file on every CI run. `docs/demo.md` records the recording's commit,

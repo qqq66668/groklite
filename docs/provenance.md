@@ -28,7 +28,11 @@ curl -s https://api.github.com/repos/qqq66668/groklite | grep '"login"'
 ```
 
 Both commands point at `qqq66668`; the application form points at 黄惠欣. There
-is no second contributor identity in the history.
+is no second contributor identity in the history. One GitHub web-merge commit
+(`fc2d3b3`, PR #2) carries the merge tool's author metadata with an older personal
+address in the commit object; that address appears in commit metadata only, not in
+any tracked file, and the history is left unrewritten because rewriting it would
+re-point published tags.
 
 ## Externally checkable binding
 
