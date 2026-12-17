@@ -9,22 +9,22 @@ them. What 0.2.12 does have is a clean-export run (§"Clean-export run (0.2.12)"
 the CI run quoted first. The 0.2.4 section further down is kept as historical
 comparison and is not the current count.
 
-## GitHub Actions run (0.2.12, current)
+## GitHub Actions run (0.2.12, HEAD `e031952`)
 
-- Run: https://github.com/qqq66668/groklite/actions/runs/49534215024
-- Trigger commit: `79fa6f7e37155e45a7beff2a5715fc055c30de8e`
-  (`docs: carry the 0.2.12 version into the crash note, demo note and provenance link`),
-  which is the commit tag `v0.2.12` points at and the tree the mooncakes 0.2.12
-  package was built from
-- Conclusion: `success`; 25 steps, none `skipped`
+- Run: https://github.com/qqq66668/groklite/actions/runs/49535545448
+- Trigger commit: `e031952fd7eb338e34628275f6038370c1b1e278`
+  (`docs: record the 0.2.12 release evidence (CI run, same-source check, commit table)`)
+- Started `2026-12-15T12:03:14Z`, completed `2026-12-15T12:03:51Z`; conclusion `success`,
+  25 steps, none `skipped`; step 21 `sample provenance` is `success`
+- The tag/release commit `79fa6f7` has its own run:
+  https://github.com/qqq66668/groklite/actions/runs/49534215024 (also success, 25 steps)
 - The three `Total tests: 178, passed: 178, failed: 0.` lines in the job summary are
   the default, `wasm-gc` and `js` targets
 
-## Local rerun on 0.2.12 (the release commit)
+## Local rerun on the current checkout
 
-These are the two commands the acceptance note asks for, run on the working tree that
-carries the documentation fixes, on Windows, with `moon 0.1.20261104` /
-`moonc v0.10.20+65efd5b93`:
+These are the commands the acceptance note asks for, run on the current working
+tree, on Windows, with `moon 0.1.20261104` / `moonc v0.10.20+65efd5b93`:
 
 ```text
 $ bash tools/verify_all.sh
@@ -47,10 +47,9 @@ Total tests: 178, passed: 178, failed: 0.
 == built-in rules
 builtin_rules=42
 == ci run for this commit
-https://github.com/qqq66668/groklite/actions/runs/49534215024 success 2026-12-15T11:55:35Z
+https://github.com/qqq66668/groklite/actions/runs/49535545448 success 2026-12-15T12:03:14Z
 == same source: tag, HEAD
-79fa6f7e37155e45a7beff2a5715fc055c30de8e
-v0.2.12
+<git rev-parse HEAD of this checkout>
 79fa6f7e37155e45a7beff2a5715fc055c30de8e
 exit=0
 
@@ -59,8 +58,16 @@ Total tests: 178, passed: 178, failed: 0.
 exit=0
 ```
 
+The run cited above (https://github.com/qqq66668/groklite/actions/runs/49535545448) is the latest green remote run, on `e031952`; the
+unpushed local documentation checkout has no run yet, and `verify_all.sh` prints
+"no run found for HEAD in the last 20" until that checkout is pushed and CI completes.
+
 CI runs the default, `wasm-gc` and `js` targets; `wasm` is measured here because the
 workflow has no step for it. Both commands exit 0.
+
+The middle `git tag --points-at HEAD` line is empty: tag `v0.2.12` points at the
+release commit `79fa6f7`, and the checkout HEAD is a documentation commit after
+it. The third line resolves the tag object to that same release commit.
 
 A clean export of the same commit (`git archive HEAD` into a fresh temporary directory,
 no `.git`, no `_build`) also builds and tests:
@@ -88,19 +95,19 @@ empty-`HOME` transcript is still the 0.2.5 one described below.
 - Source of the excerpts below: `gh run view 49318743816 --log`, copied verbatim
   (timestamps kept, ANSI colour codes stripped, leading `verify` job prefix removed)
 
-The 0.2.12 run's own excerpts, copied the same way from
-`gh run view 49534215024 --log`:
+The HEAD run's own excerpts, copied the same way from
+`gh run view 49535545448 --log`:
 
 ```text
-2026-12-15T11:55:49.8892879Z ##[group]Run moon fmt
-2026-12-15T11:55:50.0268621Z Finished. moon: ran 64 tasks, now up to date
-2026-12-15T11:55:50.0386547Z ##[group]Run moon check --deny-warn
-2026-12-15T11:55:50.3100562Z Finished. moon: ran 40 tasks, now up to date
-2026-12-15T11:55:50.3154714Z ##[group]Run moon build
-2026-12-15T11:55:50.7072277Z Finished. moon: ran 17 tasks, now up to date
-2026-12-15T11:55:53.2042199Z Total tests: 178, passed: 178, failed: 0.
-2026-12-15T11:56:03.5750733Z Total tests: 178, passed: 178, failed: 0.
-2026-12-15T11:56:05.6480702Z Total tests: 178, passed: 178, failed: 0.
+2026-12-15T12:03:28.4741496Z ##[group]Run moon fmt
+2026-12-15T12:03:28.5922637Z Finished. moon: ran 64 tasks, now up to date
+2026-12-15T12:03:28.6037493Z ##[group]Run moon check --deny-warn
+2026-12-15T12:03:28.8790982Z Finished. moon: ran 40 tasks, now up to date
+2026-12-15T12:03:28.8845754Z ##[group]Run moon build
+2026-12-15T12:03:29.2722938Z Finished. moon: ran 17 tasks, now up to date
+2026-12-15T12:03:31.6532123Z Total tests: 178, passed: 178, failed: 0.
+2026-12-15T12:03:40.7500699Z Total tests: 178, passed: 178, failed: 0.
+2026-12-15T12:03:42.5949330Z Total tests: 178, passed: 178, failed: 0.
 ```
 
 The three `Total tests` lines are the default, `wasm-gc` and `js` targets in that order.

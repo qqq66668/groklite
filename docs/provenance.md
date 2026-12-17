@@ -64,11 +64,11 @@ account. `name` is still `null` for the account.
 
 This tier is empty. It is recorded as empty rather than implied by Tier 1.
 
-- GitHub account public email: `null`. Checked 2026-12-12 with
+- GitHub account public email: `null`. Checked 2026-12-17 with
   `gh api users/qqq66668 --jq '{login:.login,name:.name,email:.email}'`, which
-  returns `{"blog":"","email":null,"login":"qqq66668","name":null}`. With no
-  public address there is nothing to compare against the registration address,
-  so the "same email" route is not satisfied.
+  returns `{"email":null,"login":"qqq66668","name":null}`. With no public address
+  there is nothing to compare against the registration address, so the "same
+  email" route is not satisfied.
 - Event account-binding form: no screenshot and no submission id were available
   when this file was written.
 - Consequence: the applicant-to-account link rests on Tier 1 plus the ownership

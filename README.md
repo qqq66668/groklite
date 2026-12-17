@@ -33,13 +33,13 @@ submission; the repository has moved on without changing the API:
 |---|---|---|---|
 | Version | 0.2.0 | 0.2.12 | twelve forward-compatible releases, no API change |
 | Tests | 159 | 178 | 159 → 168 by 0.2.4, then 168 → 178: 25 real samples / 177 field assertions plus 20 differential cases (0.2.5), 4 line-ending cases (0.2.8) |
-| Commits | 55 | 91 | +36, each tied to a code, evidence or release change |
+| Commits | 55 | 93 | +38, each tied to a code, evidence or release change |
 | Built-in rules | 42 | 42 | unchanged |
 | Capability | four layers, 3 examples, 7 benchmark stages | the same, plus line-ending cases, upstream sample verification and a differential gate | superset: nothing removed |
 
-The commit count is the one at the 0.2.12 release commit `79fa6f7`; evidence
-commits made after the release are listed in `docs/commits-by-period.md` and are
-not counted in it.
+The commit count is the one at the current HEAD (93); the 0.2.12
+release commit `79fa6f7` had 91, and the documentation commits after it are
+listed in `docs/commits-by-period.md`.
 
 Both counts are machine output — `git rev-list --count HEAD` and `moon test` — and
 `bash tools/verify_all.sh` prints them together. `docs/acceptance.md` §0 has the

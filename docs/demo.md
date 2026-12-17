@@ -9,7 +9,7 @@ demo is the command list in the next section, run against the current checkout.
 
 - File: `docs/demo.gif`, 80320 bytes
 - Added in commit `d1fc40b` on 2026-11-13, when the library was at 0.2.0
-- Not re-recorded since: 70+ commits and eleven releases landed after it was
+- Not re-recorded since: 93 commits and twelve releases landed after it was
   captured (0.2.0 → 0.2.12). It illustrates the examples' behaviour; it does not
   prove that the current tree behaves the same way.
 
@@ -48,7 +48,7 @@ moon run examples/record_pipeline
 bash tools/verify_all.sh     # or: just verify
 ```
 
-Recorded output on 0.2.11 (commit `cbb471a`, 2026-12-14, Windows, toolchain
+Re-run on the current 0.2.12 tree (2026-12-17, Windows, toolchain
 `moon 0.1.20261104 (940aa18 2026-11-04)` / `moonc v0.10.20+65efd5b93 (2026-11-05)`);
 the same lines are quoted in `README.md`, and `tools/check_example_output.sh` compares
 them there on every run:
