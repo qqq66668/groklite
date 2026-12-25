@@ -9,21 +9,21 @@ them. What 0.2.12 does have is a clean-export run (§"Clean-export run (0.2.12)"
 the CI run quoted first. The 0.2.4 section further down is kept as historical
 comparison and is not the current count.
 
-## GitHub Actions run (0.2.12, HEAD `0e5bf72`)
+## GitHub Actions run (0.2.12, HEAD `af80bf1`)
 
-- Run: https://github.com/qqq66668/groklite/actions/runs/51738674654
-- Trigger commit: `0e5bf724d70228f2d588f400b707611d6b862f78`
+- Run: https://github.com/qqq66668/groklite/actions/runs/51739115445
+- Trigger commit: `af80bf1425e8ede9890f9293ca5f804b3e6eee67`
   (the docs commit that records this evidence)
-- Started `2026-12-25T06:20:40Z`, completed `2026-12-25T06:21:34Z`; conclusion
+- Started `2026-12-25T06:23:59Z`, completed `2026-12-25T06:24:37Z`; conclusion
   `success`, 25 steps, none `skipped`; step 21 `sample provenance` is `success`
 - The tag/release commit `79fa6f7` has its own run:
   https://github.com/qqq66668/groklite/actions/runs/49534215024 (also success, 25 steps)
-- Previous green runs: https://github.com/qqq66668/groklite/actions/runs/51738233311
-  (`15d33ad`, success, 25 steps),
+- Previous green runs: https://github.com/qqq66668/groklite/actions/runs/51738674654
+  (`0e5bf72`, success, 25 steps),
+  https://github.com/qqq66668/groklite/actions/runs/51738233311
+  (`15d33ad`, success, 25 steps) and
   https://github.com/qqq66668/groklite/actions/runs/51737782358
-  (`2035db5`, success, 25 steps) and
-  https://github.com/qqq66668/groklite/actions/runs/51737029546
-  (`f137d83`, success, 25 steps)
+  (`2035db5`, success, 25 steps)
 - The three `Total tests: 178, passed: 178, failed: 0.` lines in the job summary are
   the default, `wasm-gc` and `js` targets
 
@@ -74,9 +74,9 @@ msg=panic
 {"record":1,"lines":3,"first":1,"match":"failed"}
 {"record":2,"lines":1,"first":5,"fields":{"level":"WARN","event":"slow_query","ms":"1500"},"violations":["field ms is out of range 0..1000: 1500"]}
 == ci run for this commit
-https://github.com/qqq66668/groklite/actions/runs/51738674654 success 2026-12-25T06:20:40Z
+https://github.com/qqq66668/groklite/actions/runs/51739115445 success 2026-12-25T06:23:59Z
 == same source: tag, HEAD
-0e5bf724d70228f2d588f400b707611d6b862f78
+af80bf1425e8ede9890f9293ca5f804b3e6eee67
 79fa6f7e37155e45a7beff2a5715fc055c30de8e
 exit=0
 
@@ -85,9 +85,9 @@ Total tests: 178, passed: 178, failed: 0.
 exit=0
 ```
 
-This transcript was recorded on the pushed checkout `0e5bf72`; the matching green
+This transcript was recorded on the pushed checkout `af80bf1`; the matching green
 remote run is the one cited at the top of this file
-(https://github.com/qqq66668/groklite/actions/runs/51738674654).
+(https://github.com/qqq66668/groklite/actions/runs/51739115445).
 
 CI runs the default, `wasm-gc` and `js` targets; `wasm` is measured here because the
 workflow has no step for it. Both commands exit 0.
