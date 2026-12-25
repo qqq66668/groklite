@@ -81,8 +81,62 @@ Total tests: 178, passed: 178, failed: 0.
 exit=0
 ```
 
-`HOME` is inherited from the machine, so this says nothing about an empty cache; the
-empty-`HOME` transcript is still the 0.2.5 one described below.
+`HOME` is inherited from the machine, so the clean-export run above says nothing
+about an empty cache. A separate empty-`HOME`, no-registry-cache rerun was made
+on the `b5da44f` tree (0.2.12): a fresh `MOON_HOME` with only the copied
+`bin`/`lib`/`include`/`share` toolchain (no `registry`, no `cache`), a fresh
+empty `HOME`, and the tree exported with `git archive HEAD`. Full raw transcript
+is in the local evidence directory `30_clean_home_0.2.12.txt`; the committed
+excerpt below omits the local temporary paths:
+
+```text
+== HEAD ==
+b5da44fc1249c213f76f5371bfaff8dad7cb907f
+== moon.mod ==
+version = "0.2.12"
+== moon version --all ==
+moon 0.1.20261104 (940aa18 2026-11-04)
+moonc v0.10.20+65efd5b93 (2026-11-05)
+moonrun 0.1.20261104 (940aa18 2026-11-04)
+
+== moon check --deny-warn ==
+Finished. moon: ran 40 tasks, now up to date
+EXIT=0
+
+== moon test ==
+Total tests: 178, passed: 178, failed: 0.
+EXIT=0
+
+== moon run examples/nginx_to_json ==
+client=10.0.0.7
+method=GET
+status=404
+bytes=1234
+violations=0
+client=10.0.0.7
+method=GET
+status=999
+bytes=1234
+violation=field status is out of range 100..599: 999
+EXIT=0
+
+== moon run examples/syslog_to_json ==
+pattern=0
+ts=Jan  5 14:22:01
+host=web-01
+prog=sshd
+msg=panic
+EXIT=0
+
+== moon run examples/record_pipeline ==
+{"bounds":{"min":5,"max":null,"issues":0}}
+{"record":1,"lines":3,"first":1,"match":"failed"}
+{"record":2,"lines":1,"first":5,"fields":{"level":"WARN","event":"slow_query","ms":"1500"},"violations":["field ms is out of range 0..1000: 1500"]}
+EXIT=0
+```
+
+The earlier 0.2.5 empty-`HOME` record further below is kept as history; it
+predates the 25 real samples and the differential gate.
 
 ## GitHub Actions run (0.2.11, historical)
 

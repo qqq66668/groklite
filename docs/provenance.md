@@ -68,13 +68,16 @@ account. `name` is still `null` for the account.
 
 This tier is empty. It is recorded as empty rather than implied by Tier 1.
 
-- GitHub account public email: `null`. Checked 2026-12-17 with
+- GitHub account public email: `null`. Checked 2026-12-17 and rechecked
+  2026-12-25 with
   `gh api users/qqq66668 --jq '{login:.login,name:.name,email:.email}'`, which
   returns `{"email":null,"login":"qqq66668","name":null}`. With no public address
   there is nothing to compare against the registration address, so the "same
   email" route is not satisfied.
 - Event account-binding form: no screenshot and no submission id were available
-  when this file was written.
+  when this file was written. The form receipt, the event-group join record and
+  this binding record are applicant-side evidence; none is reproduced here, and
+  none was fabricated.
 - Consequence: the applicant-to-account link rests on Tier 1 plus the ownership
   statement. A reviewer who needs platform-level proof must ask the event
   organiser for the binding record, or ask the applicant to publish an email

@@ -14,9 +14,9 @@ version is cut.
   new stdout.
 - Docs: `docs/acceptance.md`, `docs/ci-evidence.md`, `docs/commits-by-period.md`,
   `docs/demo.md` and `docs/provenance.md` re-synced to the current checkout
-  (0.2.12, 93 commits at baseline `634df8f`, 178 tests, 42 built-in rules, latest
+  (0.2.12, 95 commits at baseline `b5da44f`, 178 tests, 42 built-in rules, latest
   green remote CI run https://github.com/qqq66668/groklite/actions/runs/49535545448 ,
-  success). The commit table records that baseline (93 rows); later doc commits
+  success). The commit table records that baseline (95 rows); later doc commits
   are not rows.
 - Docs: the 0.2.12 package same-source check against the release commit
   `79fa6f7` exits 0 with no output; the 0.2.9 and 0.2.11 `moon.mod` manifest
@@ -25,10 +25,17 @@ version is cut.
 - Verification on this checkout (local, Windows): `bash tools/verify_all.sh`
   and `bash tools/verify_clean.sh .` exit 0; `moon test` on default, `wasm`,
   `wasm-gc` and `js` each reports `Total tests: 178, passed: 178, failed: 0.`.
+- Demo: `docs/demo.gif` re-recorded on the `b5da44f` tree (0.2.12): a real PTY
+  session shows the `moon.mod` version, `moon version --all`, `git rev-parse
+  --short HEAD`, and all three examples. The 0.1.0 recording from `d1fc40b` is
+  replaced and remains only in git history.
+- Evidence: an empty-`HOME`, no-registry-cache rerun was made on `b5da44f`
+  (fresh copied toolchain, fresh `HOME`); `moon check --deny-warn`, `moon test`
+  and the three examples all exit 0, tests 178/178. Raw transcript is in the
+  local evidence directory `30_clean_home_0.2.12.txt`.
 - Open items, recorded honestly rather than filled in: the registration-form
   receipt, event-group join record and Tier 2 platform binding proof are not
-  in the repository; the demo GIF remains the 0.1.0 historical recording and
-  the current command list in `docs/demo.md` is the authoritative demo.
+  in the repository.
 
 ## 0.2.12 - 2026-12-15
 

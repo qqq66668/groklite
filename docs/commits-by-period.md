@@ -1,16 +1,13 @@
 # Commits by contest period
 
-- Generated at `HEAD = 634df8f` by `python tools/commits_by_period.py`.
-- Baseline: this table records the tree at `634df8f` (93 commits); documentation
-  commits made after that baseline are not rows here, matching the release-baseline
-  convention used at 0.2.11.
+- Generated at `HEAD = b5da44f` by `python tools/commits_by_period.py`.
 - Period baseline: 2026-12-01 through 2026-12-31 (natural-month baseline).
   Official page wording: "十二月赛"; second quarter "2026-11 至 2027-01";
   registration and acceptance dates "以官方通知为准".
   https://moonbitlang.github.io/Hackathon2026/
 - This table does not claim 2026-12-31 is the official cutoff; it applies
   the natural-month baseline above.
-- Rows in this table: 93; prior accumulation: 54; current period: 39.
+- Rows in this table: 95; prior accumulation: 54; current period: 41.
 
 | # | commit | date | layer | subject |
 |---:|---|---|---|---|
@@ -107,3 +104,5 @@
 | 91 | `79fa6f7` | 2026-12-15 | 本期新增 | docs: carry the 0.2.12 version into the crash note, demo note and provenance link |
 | 92 | `e031952` | 2026-12-15 | 本期新增 | docs: record the 0.2.12 release evidence (CI run, same-source check, commit table) |
 | 93 | `634df8f` | 2026-12-17 | 本期新增 | docs: re-sync evidence baseline to current checkout and re-run gates |
+| 94 | `a063125` | 2026-12-17 | 本期新增 | docs: fix baseline sha, transcript placeholder and demo version facts |
+| 95 | `b5da44f` | 2026-12-25 | 本期新增 | feat: record_pipeline emits JSON records and joins Caused by continuation |
