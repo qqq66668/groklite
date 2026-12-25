@@ -241,21 +241,19 @@ Both examples run in continuous integration.
 ## The whole pipeline in one run
 
 `examples/record_pipeline` walks the four stages on one input: assemble, analyse,
-match, validate. It prints the records the indented stack frame joins, the static
-bounds, and the contract violation an out-of-range `ms` produces:
+match, validate. Indented stack frames and the `Caused by:` prefix join into the
+record they follow, and each record is printed as one JSON object ready to feed a
+store: the static bounds, the matched fields, and the contract violations an
+out-of-range `ms` produces:
 
 ```
 moon run examples/record_pipeline
 ```
 
 ```
-records=2
-record 1 lines=2 first=1
-record 2 lines=1 first=4
-bounds min=5 max=unbounded issues=0
-record 1 match=failed
-record 2 fields level=WARN event=slow_query ms=1500
-record 2 violation field ms is out of range 0..1000: 1500
+{"bounds":{"min":5,"max":null,"issues":0}}
+{"record":1,"lines":3,"first":1,"match":"failed"}
+{"record":2,"lines":1,"first":5,"fields":{"level":"WARN","event":"slow_query","ms":"1500"},"violations":["field ms is out of range 0..1000: 1500"]}
 ```
 
 Continuous integration runs this example too, and `tools/check_example_output.sh`

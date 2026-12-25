@@ -5,7 +5,13 @@ version is cut.
 
 ## Unreleased
 
-- No API or behaviour change yet. Documentation, evidence and tooling only.
+- Examples: `examples/record_pipeline` registers `Caused by:` as a continuation
+  prefix and prints each record as one JSON object (record metadata, matched
+  fields, contract violations), so the multi-line stack-trace scenario produces
+  storable JSON. The example carries the small JSON writer it needs; the library
+  still returns field tables and does not serialize JSON. README and
+  `docs/demo.md` output blocks and `tools/check_example_output.sh` follow the
+  new stdout.
 - Docs: `docs/acceptance.md`, `docs/ci-evidence.md`, `docs/commits-by-period.md`,
   `docs/demo.md` and `docs/provenance.md` re-synced to the current checkout
   (0.2.12, 93 commits at baseline `634df8f`, 178 tests, 42 built-in rules, latest

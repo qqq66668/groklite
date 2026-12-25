@@ -87,13 +87,9 @@ msg=panic
 ```
 
 ```text
-records=2
-record 1 lines=2 first=1
-record 2 lines=1 first=4
-bounds min=5 max=unbounded issues=0
-record 1 match=failed
-record 2 fields level=WARN event=slow_query ms=1500
-record 2 violation field ms is out of range 0..1000: 1500
+{"bounds":{"min":5,"max":null,"issues":0}}
+{"record":1,"lines":3,"first":1,"match":"failed"}
+{"record":2,"lines":1,"first":5,"fields":{"level":"WARN","event":"slow_query","ms":"1500"},"violations":["field ms is out of range 0..1000: 1500"]}
 ```
 
 ## If a recording of the current version is required

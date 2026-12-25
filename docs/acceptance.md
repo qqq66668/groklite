@@ -119,7 +119,7 @@ bash tools/check_no_pii.sh
 | `moon test` | `Total tests: 178, passed: 178, failed: 0.` |
 | `moon run examples/nginx_to_json` | 见 §3.8，10 行，最后一行 `violation=field status is out of range 100..599: 999` |
 | `moon run examples/syslog_to_json` | 见 §3.8，5 行，首行 `pattern=0` |
-| `moon run examples/record_pipeline` | 见 §3.8，8 行，首行 `records=2` |
+| `moon run examples/record_pipeline` | 见 README「The whole pipeline in one run」与 docs/demo.md，3 行 JSON 对象，首行 `{"bounds":...}` |
 | `bash tools/check_example_output.sh` | `example output: README matches all three examples` |
 | `bash tools/check_no_pii.sh` | 有 `.git` 时为 `hygiene: clean`；tarball 上为 `hygiene: skipped (no git metadata; ...)` |
 
@@ -341,7 +341,7 @@ exit=0
 
 | 功能点 | 源码位置 | 可复现命令 | 实际输出 |
 |---|---|---|---|
-| 3 个可运行示例 | `examples/nginx_to_json/main.mbt`、`examples/syslog_to_json/main.mbt`、`examples/record_pipeline/main.mbt` | `moon run examples/nginx_to_json` 等三条（见 §2） | 与 §2 逐字一致；`tools/check_example_output.sh` 断言 README 三块输出逐字相等 |
+| 3 个可运行示例 | `examples/nginx_to_json/main.mbt`、`examples/syslog_to_json/main.mbt`、`examples/record_pipeline/main.mbt` | `moon run examples/nginx_to_json` 等三条（当前输出见 README 与 docs/demo.md） | 与 README 三块输出逐字一致；`tools/check_example_output.sh` 断言三者逐字相等；§2 为 0.2.5 历史记录 |
 | 七阶段基准 | `benchmarks/main.mbt:144`（`main`）+ 六个 `bench_*` 函数 | `moon run benchmarks -- <stage>`，stage 取 `noop/parse/compile/match/analysis/validate/assemble` | 见 §2；未知 stage 退出码 1 |
 | 五篇 ADR | `docs/decisions/0001..0005` | `ls docs/decisions` | `0001-in-repository-matcher.md` 到 `0005-streaming-assembly.md` 共 5 个 |
 | 178 个测试 | `src/*_test.mbt`、`src/*/*_test.mbt`、`src/*/*_wbtest.mbt` | `moon test` | `Total tests: 178, passed: 178, failed: 0.` |
