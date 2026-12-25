@@ -83,15 +83,16 @@ exit=0
 
 `HOME` is inherited from the machine, so the clean-export run above says nothing
 about an empty cache. A separate empty-`HOME`, no-registry-cache rerun was made
-on the `b5da44f` tree (0.2.12): a fresh `MOON_HOME` with only the copied
-`bin`/`lib`/`include`/`share` toolchain (no `registry`, no `cache`), a fresh
+on the current docs HEAD (0.2.12; code baseline `b5da44f`): a fresh
+`MOON_HOME` with only the copied `bin`/`lib`/`include`/`share` toolchain (no
+`registry`, no `cache`), a fresh
 empty `HOME`, and the tree exported with `git archive HEAD`. Full raw transcript
 is in the local evidence directory `30_clean_home_0.2.12.txt`; the committed
 excerpt below omits the local temporary paths:
 
 ```text
 == HEAD ==
-b5da44fc1249c213f76f5371bfaff8dad7cb907f
+current docs commit (code baseline `b5da44f`; sha in local transcript 30)
 == moon.mod ==
 version = "0.2.12"
 == moon version --all ==

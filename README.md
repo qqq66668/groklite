@@ -33,7 +33,7 @@ submission; the repository has moved on without changing the API:
 |---|---|---|---|
 | Version | 0.2.0 | 0.2.12 | twelve forward-compatible releases, no API change |
 | Tests | 159 | 178 | 159 → 168 by 0.2.4, then 168 → 178: 25 real samples / 177 field assertions plus 20 differential cases (0.2.5), 4 line-ending cases (0.2.8) |
-| Commits | 55 | 95 | +40, each tied to a code, evidence or release change (95 at table baseline `b5da44f`; the docs commit carrying this note is not a row) |
+| Commits | 55 | 95 | +40, each tied to a code, evidence or release change (95 at table baseline `b5da44f`; the docs/GIF commits after that baseline are not rows) |
 | Built-in rules | 42 | 42 | unchanged |
 | Capability | four layers, 3 examples, 7 benchmark stages | the same, plus line-ending cases, upstream sample verification and a differential gate | superset: nothing removed |
 

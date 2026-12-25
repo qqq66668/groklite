@@ -260,10 +260,18 @@ exit=0
 - 被测提交：0.2.12 发布提交 `79fa6f7`（导出后目录内无 `.git`，故不写死短 sha，避免本条改动本身让它过期）。
 - 工具链：本机 `moon 0.1.20261104` / `moonc v0.10.20+65efd5b93`，不是 CI 的
   `0.1.20261207` / `v1.0.0-rc2`。
-- `HOME` 沿用本机，registry 缓存存在。**0.2.12 的空 HOME、无缓存重测没有做**，
-  所以干净环境证据仍止于 §2 的 0.2.5 记录（`174/174`，那张树与 0.2.12 不同）。
+- `HOME` 沿用本机，registry 缓存存在。0.2.12 的空 HOME、无缓存复测见 §2.3。
 - 脚本退出码取 `moon check` 与 `moon test` 的结果；Windows 上删除临时目录报
   `Device or resource busy` 只会打印，不会把绿跑改成红（见 `CHANGELOG` 0.2.12）。
+
+### 2.3 0.2.12 的空 HOME、无 registry 缓存复测
+
+在当前文档 HEAD（代码基线 `b5da44f`，`moon.mod` 0.2.12）上，用全新
+`MOON_HOME`（仅拷贝 `bin`/`lib`/`include`/`share`，无 `registry`、无
+`cache`）、全新空 `HOME` 与 `git archive HEAD` 导出树重跑：`moon check
+--deny-warn`、`moon test` 与三个示例全部 `EXIT=0`，测试 `178/178`。被测提交
+的具体 sha 记录在本地证据目录 `30_clean_home_0.2.12.txt`；仓库受控摘录见
+`docs/ci-evidence.md` 的空 HOME 段。
 
 ## 3. 申报书 §5 功能点逐条证据
 
