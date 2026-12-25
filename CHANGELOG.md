@@ -15,7 +15,7 @@ version is cut.
 - Docs: `docs/acceptance.md`, `docs/ci-evidence.md`, `docs/commits-by-period.md`,
   `docs/demo.md` and `docs/provenance.md` re-synced to the current checkout
   (0.2.12, 95 commits at baseline `b5da44f`, 178 tests, 42 built-in rules, latest
-  green remote CI run https://github.com/qqq66668/groklite/actions/runs/51737029546 ,
+  green remote CI run https://github.com/qqq66668/groklite/actions/runs/51737782358 ,
   success). The commit table records that baseline (95 rows); later doc commits
   are not rows.
 - Docs: the 0.2.12 package same-source check against the release commit
