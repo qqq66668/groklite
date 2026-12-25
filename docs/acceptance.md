@@ -29,7 +29,7 @@
 | 「55 条有效 commit」 | 55 条基线，基线 `b5da44f` 上 95 条 | 每条对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分；逐条见 `docs/commits-by-period.md`（95 行，至基线 `b5da44f`）。发布提交 `79fa6f7` 为 91 条，其后 4 条提交（至基线）；其中 84 条是 0.2.11 发布时的计数，其余为 PR #2 与 0.2.12 的发布提交，均已入表。基线之后的纯文档提交不在表内。 |
 | 「`moon add` 后核对版本 0.2.0」 | `moon add` 会固定当前最新 0.2.12 | 0.2.0 仍在 registry 的版本列表中且未被撤回；核对到 0.2.12 属于预期，不是缺口。 |
 | 「159 个测试」 | 178 个测试 | 159 → 168（0.2.4 时点），168 → 178（0.2.5 的 25 个真实样本与 20 例差分，0.2.8 的 4 条行尾归一化逐字段用例）。原有测试未删。 |
-| 「三目标（wasm/wasm-gc/js）CI 全绿」 | 三个目标各 178/178 | 最新 CI run https://github.com/qqq66668/groklite/actions/runs/51734637721 （HEAD `51954ed`，success，25 步 0 skipped）的 default / `wasm-gc` / `js` 均为 178/178；本地四个目标（含 `wasm`）同为 178/178，见 §5。0.2.11 的历史 run 见 `docs/ci-evidence.md`。 |
+| 「三目标（wasm/wasm-gc/js）CI 全绿」 | 三个目标各 178/178 | 最新 CI run https://github.com/qqq66668/groklite/actions/runs/51735100554 （HEAD `7e0b91e`，success，25 步 0 skipped）的 default / `wasm-gc` / `js` 均为 178/178；本地四个目标（含 `wasm`）同为 178/178，见 §5。0.2.11 的历史 run 见 `docs/ci-evidence.md`。 |
 | 「42 条内置规则」 | 42 条 | 数量未变（`src/registry/builtin.mbt` 的 `registry.add(` 在 0.2.0 与当前同为 42 处）；可执行计数 `moon run tools/verify -- rules`。 |
 | （申报书未列 GitHub 账号，署名为黄惠欣） | GitHub 账号 qqq66668 即本申报书申请人黄惠欣 | 仓库 owner、提交作者与 mooncakes 发布账号均为 `qqq66668`；提交邮箱 `300481600+qqq66668@users.noreply.github.com` 是该账号的 GitHub noreply 地址。这是**声明**，平台侧核验见 `docs/provenance.md` 的两档标注。 |
 | （申报书未列 AI 使用） | 已声明 AI 辅助工具与范围 | 工具为豆包（Doubao）；范围是本轮验证脚本、测试数据整理、文档初稿与校对；所有 AI 辅助改动经申请人审查并在本地门禁与 CI 中验证后提交。详见 `docs/provenance.md`。 |
@@ -396,14 +396,14 @@ cases=20 equal=20 unequal=0
 
 ## 5. CI 证据
 
-0.2.12 的发布提交是 annotated tag `v0.2.12` 指向的提交 `79fa6f7`；当前 `main` HEAD 为 `51954ed`（代码基线 `b5da44f`，其后为文档/GIF 提交）。0.2.11 对应 `cbb471a`，0.2.10 的发布提交是 `13e1920`，0.2.9 是 `70ea4af`，0.2.8 是 `0cdae4c`，0.2.4 是 `06472cc`。HEAD 的检查页：
+0.2.12 的发布提交是 annotated tag `v0.2.12` 指向的提交 `79fa6f7`；当前 `main` HEAD 为 `7e0b91e`（代码基线 `b5da44f`，其后为文档/GIF 提交）。0.2.11 对应 `cbb471a`，0.2.10 的发布提交是 `13e1920`，0.2.9 是 `70ea4af`，0.2.8 是 `0cdae4c`，0.2.4 是 `06472cc`。HEAD 的检查页：
 
-https://github.com/qqq66668/groklite/commit/51954edd537751598bc8e02545f8ba42aa42f610/checks
+https://github.com/qqq66668/groklite/commit/7e0b91e2494363e8408decd5bc946fb8fbd439c5/checks
 
 - 结论要求：`status=completed, conclusion=success`，且下列步骤全部为 `success`，不允许 `skipped`。
-- 具体运行：https://github.com/qqq66668/groklite/actions/runs/51734637721（HEAD `51954ed`，`2026-12-25T05:49:03Z` 起，`05:49:41Z` 完成，`success`，25 个步骤全部 `success`，0 个 `skipped`）。发布提交 `79fa6f7` 的运行是 https://github.com/qqq66668/groklite/actions/runs/49534215024；前一绿色运行（HEAD `98f6fa7`）是 https://github.com/qqq66668/groklite/actions/runs/51733989521；0.2.11 的运行是 https://github.com/qqq66668/groklite/actions/runs/49318743816。
+- 具体运行：https://github.com/qqq66668/groklite/actions/runs/51735100554（HEAD `7e0b91e`，`2026-12-25T05:52:46Z` 起，`05:53:33Z` 完成，`success`，25 个步骤全部 `success`，0 个 `skipped`）。发布提交 `79fa6f7` 的运行是 https://github.com/qqq66668/groklite/actions/runs/49534215024；前一绿色运行（HEAD `51954ed`）是 https://github.com/qqq66668/groklite/actions/runs/51734637721；0.2.11 的运行是 https://github.com/qqq66668/groklite/actions/runs/49318743816。
 - 步骤顺序（第 21 步 `sample provenance` 实测为 `success`）：`Set up job` → `checkout` → `install the latest MoonBit toolchain` → `moon version --all` → `repository hygiene` → `format` → `check` → `build` → `test` → `example access log` → `example syslog` → `example record pipeline` → `example output matches the README` → `benchmark harness` → `benchmark rejects an unknown stage` → `install Node for the js target` → `test on wasm-gc` → `test on js` → `tests do not modify tracked files` → `scripts default to read-only` → `sample provenance` → `publish verification evidence` → `Post install Node for the js target` → `Post checkout` → `Complete job`。
-- 测试数：默认目标 178/178（日志 `05:49:26.5294966Z`），`wasm-gc` 178/178（`05:49:34.9545238Z`），`js` 178/178（`05:49:36.7274354Z`）；每条 `Total tests` 前一行就是产生它的命令，目标归属不靠顺序推断。
+- 测试数：默认目标 178/178（日志 `05:53:13.0809825Z`），`wasm-gc` 178/178（`05:53:22.7635730Z`），`js` 178/178（`05:53:24.7382174Z`）；每条 `Total tests` 前一行就是产生它的命令，目标归属不靠顺序推断。
 - 构建阶段任务数：`moon fmt` 64 tasks、`moon check --deny-warn` 40 tasks、`moon build` 29 tasks（`Finished. moon: ran N tasks`）。
 - 留存：`publish verification evidence` 把工具链、三目标测试汇总、三个示例输出、七阶段基准写进该运行的 job summary；`sample provenance` 的结论同样进 summary。
 - 一键复核：`bash tools/verify_all.sh`（装了 `just` 时等价 `just verify`）一次输出 `moon.mod` 版本、默认/`wasm-gc`/`js` 三个测试总数、`builtin_rules=42`、三个示例真实输出，以及 HEAD 对应的 CI run URL；不写盘。
