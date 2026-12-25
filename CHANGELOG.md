@@ -15,9 +15,9 @@ version is cut.
 - Docs: `docs/acceptance.md`, `docs/ci-evidence.md`, `docs/commits-by-period.md`,
   `docs/demo.md` and `docs/provenance.md` re-synced to the current checkout
   (0.2.12, 95 commits at baseline `b5da44f`, 178 tests, 42 built-in rules, latest
-  green remote CI run https://github.com/qqq66668/groklite/actions/runs/51739115445 ,
-  success). The commit table records that baseline (95 rows); later doc commits
-  are not rows.
+  green remote CI run https://github.com/qqq66668/groklite/actions/runs/51739548416 ,
+  success; the prior green run on `af80bf1` is listed in the evidence file). The
+  commit table records that baseline (95 rows); later doc commits are not rows.
 - Docs: the 0.2.12 package same-source check against the release commit
   `79fa6f7` exits 0 with no output; the 0.2.9 and 0.2.11 `moon.mod` manifest
   defects were reproduced and are kept as published history, tags not
