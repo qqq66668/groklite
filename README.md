@@ -33,15 +33,15 @@ submission; the repository has moved on without changing the API:
 |---|---|---|---|
 | Version | 0.2.0 | 0.2.12 | twelve forward-compatible releases, no API change |
 | Tests | 159 | 178 | 159 → 168 by 0.2.4, then 168 → 178: 25 real samples / 177 field assertions plus 20 differential cases (0.2.5), 4 line-ending cases (0.2.8) |
-| Commits | 55 | 93 | +38, each tied to a code, evidence or release change (93 at baseline `634df8f`; later doc commits are not counted) |
+| Commits | 55 | 95 | +40, each tied to a code, evidence or release change (95 at table baseline `b5da44f`; the docs commit carrying this note is not a row) |
 | Built-in rules | 42 | 42 | unchanged |
 | Capability | four layers, 3 examples, 7 benchmark stages | the same, plus line-ending cases, upstream sample verification and a differential gate | superset: nothing removed |
 
-The commit count is the one at the table baseline `634df8f` (93); the 0.2.12
+The commit count is the one at the table baseline `b5da44f` (95); the 0.2.12
 release commit `79fa6f7` had 91, and `docs/commits-by-period.md` lists every
 commit up to that baseline. Documentation commits made after it are not rows.
 
-Both counts are machine output — `git rev-list --count 634df8f` and `moon test` —
+Both counts are machine output — `git rev-list --count b5da44f` and `moon test` —
 and `bash tools/verify_all.sh` prints the test total together with the current
 version, rule count and example output. `docs/acceptance.md` §0 has the
 item-by-item table, including the two releases whose `moon.mod` bump was published
@@ -49,18 +49,21 @@ without being committed (§7 there).
 
 ## Demo
 
-One recording, captured from a real run of both examples:
+One recording, captured from a real terminal session on the `b5da44f` checkout
+(0.2.12):
 
-![Both examples in one run](docs/demo.gif)
+![Three examples in one run](docs/demo.gif)
 
-The first block reads an access-log line; the second reads a syslog line with the
-syslog family. Nothing in the recording is typed by hand.
+The session shows the version and toolchain, the `git` HEAD, then all three
+examples: an access-log line with a contract violation, a syslog line from the
+syslog family, and the record-pipeline JSON output. Nothing in the recording is
+typed by hand.
 
-The recording was made at 0.1.0 (commit `d1fc40b`, 2026-11-13) and has not been re-recorded, so it illustrates the
-behaviour rather than certifying this commit. What certifies it is
-`tools/check_example_output.sh`, which compares all three examples against the output
-blocks in this file on every CI run. `docs/demo.md` records the recording's commit,
-the commands to reproduce it live, and the current output.
+The recording was made on commit `b5da44f` (2026-12-25, 0.2.12); what certifies
+the current tree is `tools/check_example_output.sh`, which compares all three
+examples against the output blocks in this file on every CI run. `docs/demo.md`
+records the recording's commit, the commands to reproduce it live, and the
+current output.
 
 ## Install
 
