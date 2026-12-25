@@ -47,13 +47,13 @@ scan_fixed() {
 
 scan 'absolute Windows path' '[A-Za-z]:[\/](Users|Documents|Desktop|AppData|projects|workspace)'
 scan 'absolute POSIX home path' '/(home|Users)/[A-Za-z0-9._-]+/'
-# A GitHub Actions run id is an 11+ digit public record that has to appear when a
-# document cites the run, either inside a URL or after `gh run view`. Those two
-# forms are exempt; a bare long digit run anywhere else is still refused, which
+# A GitHub Actions run id, a commit URL and a bare 40-hex commit SHA are public
+# records that have to appear when a document cites the run or commit; those
+# forms are exempt. A bare long digit run anywhere else is still refused, which
 # is what catches phone numbers.
 long_digits=$(git grep -nIE -- '[0-9]{11,}' || true)
 if [ -n "$long_digits" ]; then
-  unexpected=$(printf '%s' "$long_digits" | grep -vE '(actions/runs/|gh run view )[0-9]{11,}' || true)
+  unexpected=$(printf '%s' "$long_digits" | grep -vE '(actions/runs/|gh run view )[0-9]{11,}|/commit/[0-9a-f]{40}|[0-9a-f]{40}' || true)
   if [ -n "$unexpected" ]; then
     echo 'hygiene: long digit run' >&2
     echo "$unexpected" >&2

@@ -15,7 +15,7 @@ version is cut.
 - Docs: `docs/acceptance.md`, `docs/ci-evidence.md`, `docs/commits-by-period.md`,
   `docs/demo.md` and `docs/provenance.md` re-synced to the current checkout
   (0.2.12, 95 commits at baseline `b5da44f`, 178 tests, 42 built-in rules, latest
-  green remote CI run https://github.com/qqq66668/groklite/actions/runs/51735495967 ,
+  green remote CI run https://github.com/qqq66668/groklite/actions/runs/51737029546 ,
   success). The commit table records that baseline (95 rows); later doc commits
   are not rows.
 - Docs: the 0.2.12 package same-source check against the release commit
@@ -25,6 +25,8 @@ version is cut.
 - Verification on this checkout (local, Windows): `bash tools/verify_all.sh`
   and `bash tools/verify_clean.sh .` exit 0; `moon test` on default, `wasm`,
   `wasm-gc` and `js` each reports `Total tests: 178, passed: 178, failed: 0.`.
+  The hygiene gate treats commit URLs and bare 40-hex SHAs as public records
+  alongside Actions run ids.
 - Demo: `docs/demo.gif` re-recorded on the `b5da44f` tree (0.2.12): a real PTY
   session shows the `moon.mod` version, `moon version --all`, `git rev-parse
   --short HEAD`, and all three examples. The 0.1.0 recording from `d1fc40b` is
