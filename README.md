@@ -1,6 +1,6 @@
 # groklite
 
-> Current release: 0.2.12 · 178 tests — https://mooncakes.io/docs/qqq66668/groklite@0.2.12
+> Current release: 0.2.13 · 178 tests — https://mooncakes.io/docs/qqq66668/groklite@0.2.13
 >
 > Commit history: `docs/commits-by-period.md`, regenerated at each release.
 >
@@ -29,9 +29,9 @@ regular expression in a new service.
 The application form quotes 0.2.0, 159 tests and 55 commits. Those were the numbers at
 submission; the repository has moved on without changing the API:
 
-| | At application (0.2.0) | Now (0.2.12) | What changed |
+| | At application (0.2.0) | Now (0.2.13) | What changed |
 |---|---|---|---|
-| Version | 0.2.0 | 0.2.12 | twelve forward-compatible releases, no API change |
+| Version | 0.2.0 | 0.2.13 | thirteen forward-compatible releases, no API change |
 | Tests | 159 | 178 | 159 → 168 by 0.2.4, then 168 → 178: 25 real samples / 177 field assertions plus 20 differential cases (0.2.5), 4 line-ending cases (0.2.8) |
 | Commits | 55 | 95 | +40, each tied to a code, evidence or release change (95 at table baseline `b5da44f`; the docs/GIF commits after that baseline are not rows) |
 | Built-in rules | 42 | 42 | unchanged |
@@ -74,7 +74,7 @@ moon add qqq66668/groklite
 Check the version the install landed on:
 
 ```
-grep groklite moon.mod        #   "qqq66668/groklite@0.2.12",
+grep groklite moon.mod        #   "qqq66668/groklite@0.2.13",
 ```
 
 `moon add` records an exact version, and it refreshes the registry index first.
@@ -87,7 +87,7 @@ To find out whether the pinned version is behind, ask the registry directly:
 
 ```
 MOON_REGISTRY_API=1 moon update
-qqq66668/groklite@0.2.12: latest 0.2.12
+qqq66668/groklite@0.2.13: latest 0.2.13
 ```
 
 This mode queries the registry over its API instead of cloning the index, so it

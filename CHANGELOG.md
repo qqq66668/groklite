@@ -5,6 +5,12 @@ version is cut.
 
 ## Unreleased
 
+- No changes yet.
+
+## 0.2.13 - 2026-12-25
+
+- Release: cut 0.2.13 so the published package carries the example and demo work
+  that landed after 0.2.12. No library API or test change (178 tests, 42 rules).
 - Examples: `examples/record_pipeline` registers `Caused by:` as a continuation
   prefix and prints each record as one JSON object (record metadata, matched
   fields, contract violations), so the multi-line stack-trace scenario produces

@@ -1,6 +1,6 @@
 # Demo: what the recording shows, and how to re-run it
 
-**Status: `docs/demo.gif` was re-recorded on the 0.2.12 tree.** It was captured
+**Status: `docs/demo.gif` was re-recorded on the 0.2.12 tree (current release 0.2.13 reuses it; no example output changed).** It was captured
 on commit `b5da44f` (2026-12-25, UTC+8), `moon.mod` version `0.2.12`, toolchain
 `moon 0.1.20261104 (940aa18 2026-11-04)` / `moonc v0.10.20+65efd5b93` /
 `moonrun 0.1.20261104`. The GIF itself is carried by the docs commit that
