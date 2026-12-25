@@ -9,15 +9,17 @@ them. What 0.2.12 does have is a clean-export run (§"Clean-export run (0.2.12)"
 the CI run quoted first. The 0.2.4 section further down is kept as historical
 comparison and is not the current count.
 
-## GitHub Actions run (0.2.12, HEAD `e031952`)
+## GitHub Actions run (0.2.12, HEAD `98f6fa7`)
 
-- Run: https://github.com/qqq66668/groklite/actions/runs/49535545448
-- Trigger commit: `e031952fd7eb338e34628275f6038370c1b1e278`
-  (`docs: record the 0.2.12 release evidence (CI run, same-source check, commit table)`)
-- Started `2026-12-15T12:03:14Z`, completed `2026-12-15T12:03:51Z`; conclusion `success`,
-  25 steps, none `skipped`; step 21 `sample provenance` is `success`
+- Run: https://github.com/qqq66668/groklite/actions/runs/51733989521
+- Trigger commit: `98f6fa79fb19ca7bc775fd87400bf92fdddf6be9`
+  (`docs: record 0.2.12 empty-HOME rerun and clarify post-baseline commit rows`)
+- Started `2026-12-25T05:43:46Z`, completed `2026-12-25T05:44:33Z`; conclusion
+  `success`, 25 steps, none `skipped`; step 21 `sample provenance` is `success`
 - The tag/release commit `79fa6f7` has its own run:
   https://github.com/qqq66668/groklite/actions/runs/49534215024 (also success, 25 steps)
+- Previous green run on the pre-push HEAD `e031952`:
+  https://github.com/qqq66668/groklite/actions/runs/49535545448 (success, 25 steps)
 - The three `Total tests: 178, passed: 178, failed: 0.` lines in the job summary are
   the default, `wasm-gc` and `js` targets
 
@@ -46,10 +48,31 @@ Total tests: 178, passed: 178, failed: 0.
 Total tests: 178, passed: 178, failed: 0.
 == built-in rules
 builtin_rules=42
+== example: nginx_to_json
+client=10.0.0.7
+method=GET
+status=404
+bytes=1234
+violations=0
+client=10.0.0.7
+method=GET
+status=999
+bytes=1234
+violation=field status is out of range 100..599: 999
+== example: syslog_to_json
+pattern=0
+ts=Jan  5 14:22:01
+host=web-01
+prog=sshd
+msg=panic
+== example: record_pipeline
+{"bounds":{"min":5,"max":null,"issues":0}}
+{"record":1,"lines":3,"first":1,"match":"failed"}
+{"record":2,"lines":1,"first":5,"fields":{"level":"WARN","event":"slow_query","ms":"1500"},"violations":["field ms is out of range 0..1000: 1500"]}
 == ci run for this commit
-no run found for HEAD in the last 20; see docs/ci-evidence.md
+https://github.com/qqq66668/groklite/actions/runs/51733989521 success 2026-12-25T05:43:46Z
 == same source: tag, HEAD
-634df8faea03e7c34c885db7ab0d44f2154e1fe0
+98f6fa79fb19ca7bc775fd87400bf92fdddf6be9
 79fa6f7e37155e45a7beff2a5715fc055c30de8e
 exit=0
 
@@ -58,11 +81,9 @@ Total tests: 178, passed: 178, failed: 0.
 exit=0
 ```
 
-This transcript was recorded on the baseline checkout `634df8f`, which had not been
-pushed at the time; `verify_all.sh` therefore printed "no run found for HEAD in the
-last 20". The run cited at the top of this file
-(https://github.com/qqq66668/groklite/actions/runs/49535545448) is the latest green
-remote run at the time of writing, on `e031952`.
+This transcript was recorded on the pushed checkout `98f6fa7`; the matching green
+remote run is the one cited at the top of this file
+(https://github.com/qqq66668/groklite/actions/runs/51733989521).
 
 CI runs the default, `wasm-gc` and `js` targets; `wasm` is measured here because the
 workflow has no step for it. Both commands exit 0.

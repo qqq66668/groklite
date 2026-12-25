@@ -15,7 +15,7 @@ version is cut.
 - Docs: `docs/acceptance.md`, `docs/ci-evidence.md`, `docs/commits-by-period.md`,
   `docs/demo.md` and `docs/provenance.md` re-synced to the current checkout
   (0.2.12, 95 commits at baseline `b5da44f`, 178 tests, 42 built-in rules, latest
-  green remote CI run https://github.com/qqq66668/groklite/actions/runs/49535545448 ,
+  green remote CI run https://github.com/qqq66668/groklite/actions/runs/51733989521 ,
   success). The commit table records that baseline (95 rows); later doc commits
   are not rows.
 - Docs: the 0.2.12 package same-source check against the release commit
@@ -29,10 +29,11 @@ version is cut.
   session shows the `moon.mod` version, `moon version --all`, `git rev-parse
   --short HEAD`, and all three examples. The 0.1.0 recording from `d1fc40b` is
   replaced and remains only in git history.
-- Evidence: an empty-`HOME`, no-registry-cache rerun was made on `b5da44f`
-  (fresh copied toolchain, fresh `HOME`); `moon check --deny-warn`, `moon test`
-  and the three examples all exit 0, tests 178/178. Raw transcript is in the
-  local evidence directory `30_clean_home_0.2.12.txt`.
+- Evidence: an empty-`HOME`, no-registry-cache rerun was made on the current
+  docs HEAD (code baseline `b5da44f`; fresh copied toolchain, fresh `HOME`);
+  `moon check --deny-warn`, `moon test` and the three examples all exit 0,
+  tests 178/178. Raw transcript is in the local evidence directory
+  `30_clean_home_0.2.12.txt`.
 - Open items, recorded honestly rather than filled in: the registration-form
   receipt, event-group join record and Tier 2 platform binding proof are not
   in the repository.
