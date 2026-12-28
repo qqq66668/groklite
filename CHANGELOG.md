@@ -7,6 +7,13 @@ version is cut.
 
 - No changes yet.
 
+## 0.2.14 - 2026-12-28
+
+- Release: docs-only. Correct the stale release line in `docs/acceptance.md`
+  (it still named 0.2.12 as the latest publish) and align the version references
+  in README and evidence docs with 0.2.14. No library API or test change
+  (178 tests, 42 rules).
+
 ## 0.2.13 - 2026-12-25
 
 - Release: cut 0.2.13 so the published package carries the example and demo work
