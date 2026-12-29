@@ -1,141 +1,135 @@
-# CI evidence snapshot
+# CI evidence, anchored to release tags
 
-This file records machine output, not prose claims. It has three parts:
-continuous-integration runs GitHub executed, clean-environment transcripts
-produced locally with the same commands, and the package same-source check.
-The top clean-environment snapshot below is 0.2.5, and it stays that: 0.2.6 through
-0.2.12 changed tools, tests and documentation, and no empty-`HOME` rerun was made for
-them. What 0.2.12 does have is a clean-export run (§"Clean-export run (0.2.12)") and
-the CI run quoted first. The 0.2.4 section further down is kept as historical
-comparison and is not the current count.
+Every CI claim in this file is tied to a release tag and the commit that tag
+points at. Nothing here says "the newest commit" or "the latest run": those
+wording forms go stale on the next push, and a file that has to be rewritten
+after every push is a file an evaluator has to re-trust. A run id is written
+once, in the release commit the tag points at, and later commits do not update
+it.
 
-## GitHub Actions run (0.2.12, HEAD `a9f31fb`)
+To find the run for a release without trusting a stored id:
 
-- Run: https://github.com/qqq66668/groklite/actions/runs/51739548416
-- Trigger commit: `a9f31fb78857122ead2e4a7c9cf68287d7c9f247`
-  (the docs commit that records this evidence)
-- Started `2026-12-25T06:27:19Z`, completed `2026-12-25T06:27:51Z`; conclusion
-  `success`, 25 steps, none `skipped`; step 21 `sample provenance` is `success`
-- The tag/release commit `79fa6f7` has its own run:
-  https://github.com/qqq66668/groklite/actions/runs/49534215024 (also success, 25 steps)
-- Previous green runs: https://github.com/qqq66668/groklite/actions/runs/51739115445
-  (`af80bf1`, success, 25 steps),
-  https://github.com/qqq66668/groklite/actions/runs/51738674654
-  (`0e5bf72`, success, 25 steps),
-  https://github.com/qqq66668/groklite/actions/runs/51738233311
-  (`15d33ad`, success, 25 steps) and
-  https://github.com/qqq66668/groklite/actions/runs/51737782358
-  (`2035db5`, success, 25 steps)
-- The three `Total tests: 178, passed: 178, failed: 0.` lines in the job summary are
-  the default, `wasm-gc` and `js` targets
+```sh
+git rev-parse v0.2.14^{}                      # the release commit
+gh run list --json headSha,url,conclusion \
+  --jq '.[] | select(.headSha == "<sha above>")'
+```
 
-## Local rerun on the current checkout
+The same page without the CLI:
+`https://github.com/qqq66668/groklite/commit/<sha above>/checks`.
 
-These are the commands the acceptance note asks for, run on the current working
-tree, on Windows, with `moon 0.1.20261104` / `moonc v0.10.20+65efd5b93`:
+Two kinds of record follow: runs GitHub executed (one section per release tag,
+facts from `gh run view <id> --json status,conclusion,headSha,jobs` and
+`gh run view <id> --log`), and transcripts produced locally with the same
+commands. A local transcript is not a CI run and is never written as one.
+
+## Runs by release tag
+
+| Release | Tag → release commit | Run | Conclusion | Steps | Runner toolchain | Test totals |
+|---|---|---|---|---|---|---|
+| 0.2.14 | `v0.2.14` → `be3a00e` | [52324560780](https://github.com/qqq66668/groklite/actions/runs/52324560780) | success | 25, none skipped | `moon 0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9` | 178/178 on default, `wasm-gc`, `js` |
+| 0.2.13 | `v0.2.13` → `0ef9418` | [51785512368](https://github.com/qqq66668/groklite/actions/runs/51785512368) | success | 25, none skipped | `moon 0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9` | 178/178 on default, `wasm-gc`, `js` |
+| 0.2.12 | `v0.2.12` → `79fa6f7` | [49534215024](https://github.com/qqq66668/groklite/actions/runs/49534215024) | success | 25, none skipped | `moon 0.1.20261207` / `moonc v1.0.0-rc2+ca74ebe6d` | 178/178 on default, `wasm-gc`, `js` |
+| 0.2.11 | `v0.2.11` → `cbb471a` | [49318743816](https://github.com/qqq66668/groklite/actions/runs/49318743816) | success | 25, none skipped | `moon 0.1.20261207` / `moonc v1.0.0-rc2+ca74ebe6d` | 178/178 on default, `wasm-gc`, `js` |
+| 0.2.10 | `v0.2.10` → `13e1920` | [49316409768](https://github.com/qqq66668/groklite/actions/runs/49316409768) | success | 25, none skipped | `moon 0.1.20261207` / `moonc v1.0.0-rc2+ca74ebe6d` | 178/178 on default, `wasm-gc`, `js` |
+| 0.2.9 | `v0.2.9` → `70ea4af` | [49075623966](https://github.com/qqq66668/groklite/actions/runs/49075623966) | success | 25, none skipped | `moon 0.1.20261207` / `moonc v1.0.0-rc2+ca74ebe6d` | 178/178 on default, `wasm-gc`, `js` |
+| 0.2.8 | `v0.2.8` → `0cdae4c` | [48986032658](https://github.com/qqq66668/groklite/actions/runs/48986032658) | success | 25, none skipped | `moon 0.1.20261207` / `moonc v1.0.0-rc2+ca74ebe6d` | 178/178 on default, `wasm-gc`, `js` |
+
+`25` counts the steps `gh run view --json` reports for the single `verify` job:
+the 21 steps defined in `.github/workflows/ci.yml`, plus `Set up job`,
+`Post install Node`, `Post checkout` and `Complete job`. No row has a `skipped`
+or failed step. CI has no `wasm` step; that target is measured locally only
+(below).
+
+0.2.15 has no row here: its run is created by the very commit that carries this
+file, so a typed id would need a second docs-only commit after the tag. Resolve
+it with the two commands at the top of the file.
+
+## 0.2.14 (`v0.2.14` → `be3a00e`), run [52324560780](https://github.com/qqq66668/groklite/actions/runs/52324560780)
+
+- Started `2026-12-28T15:19:47Z` (workflow created), job `verify` ran
+  `15:19:54Z`–`15:20:22Z`; `status=completed`, `conclusion=success`
+- 25 steps, all `success`, none `skipped`; step 21 `sample provenance` is
+  `success`
+- Runner toolchain, printed by step 4 `moon version --all`:
 
 ```text
-$ bash tools/verify_all.sh
-== version (moon.mod)
-version = "0.2.12"
-== hygiene
-hygiene: clean
-== format drift
-Finished. moon: no work to do
-== check (wasm-gc, warnings are errors)
-Finished. moon: no work to do
-== build
-Finished. moon: no work to do
-== tests: default target
-Total tests: 178, passed: 178, failed: 0.
-== tests: wasm-gc
-Total tests: 178, passed: 178, failed: 0.
-== tests: js
-Total tests: 178, passed: 178, failed: 0.
-== built-in rules
-builtin_rules=42
-== example: nginx_to_json
-client=10.0.0.7
-method=GET
-status=404
-bytes=1234
-violations=0
-client=10.0.0.7
-method=GET
-status=999
-bytes=1234
-violation=field status is out of range 100..599: 999
-== example: syslog_to_json
-pattern=0
-ts=Jan  5 14:22:01
-host=web-01
-prog=sshd
-msg=panic
-== example: record_pipeline
-{"bounds":{"min":5,"max":null,"issues":0}}
-{"record":1,"lines":3,"first":1,"match":"failed"}
-{"record":2,"lines":1,"first":5,"fields":{"level":"WARN","event":"slow_query","ms":"1500"},"violations":["field ms is out of range 0..1000: 1500"]}
-== ci run for this commit
-https://github.com/qqq66668/groklite/actions/runs/51739548416 success 2026-12-25T06:27:19Z
-== same source: tag, HEAD
-a9f31fb78857122ead2e4a7c9cf68287d7c9f247
-79fa6f7e37155e45a7beff2a5715fc055c30de8e
-exit=0
+2026-12-28T15:20:05.6857352Z moon 0.1.20261218 (6ec65ea 2026-12-18)
+2026-12-28T15:20:05.6858237Z moonc v1.0.0-rc3+59b6157b9 (2026-12-22)
+2026-12-28T15:20:05.6858917Z moonrun 0.1.20261218 (6ec65ea 2026-12-18)
+```
 
+- Test totals, each line preceded in the log by the command that produced it:
+
+```text
+2026-12-28T15:20:08.7042004Z Total tests: 178, passed: 178, failed: 0.   (moon test)
+2026-12-28T15:20:15.9077232Z Total tests: 178, passed: 178, failed: 0.   (moon test --target wasm-gc)
+2026-12-28T15:20:17.4091736Z Total tests: 178, passed: 178, failed: 0.   (moon test --target js)
+```
+
+- Job summary: generated by the `publish verification evidence` step, which
+  appends the commit, the `moon version --all` block, the three test files, the
+  three example outputs, the seven benchmark lines and the sample-provenance
+  output. Read it on the run page; it is produced by the run, not typed here.
+
+## 0.2.13 (`v0.2.13` → `0ef9418`), run [51785512368](https://github.com/qqq66668/groklite/actions/runs/51785512368)
+
+- Workflow created `2026-12-25T12:31:46Z`; job `verify` ran
+  `12:31:53Z`–`12:32:18Z`; `status=completed`, `conclusion=success`
+- 25 steps, all `success`, none `skipped`; step 21 `sample provenance` is
+  `success`
+- Runner toolchain (same block as 0.2.14, printed by `moon version --all`):
+
+```text
+2026-12-25T12:32:03.6778695Z moon 0.1.20261218 (6ec65ea 2026-12-18)
+2026-12-25T12:32:03.6779076Z moonc v1.0.0-rc3+59b6157b9 (2026-12-22)
+2026-12-25T12:32:03.6779473Z moonrun 0.1.20261218 (6ec65ea 2026-12-18)
+```
+
+- Test totals:
+
+```text
+2026-12-25T12:32:06.2948739Z Total tests: 178, passed: 178, failed: 0.   (moon test)
+2026-12-25T12:32:11.9602550Z Total tests: 178, passed: 178, failed: 0.   (moon test --target wasm-gc)
+2026-12-25T12:32:13.2682275Z Total tests: 178, passed: 178, failed: 0.   (moon test --target js)
+```
+
+- The job summary is described in the 0.2.14 section; the same step produces it.
+
+## Local rerun on the 0.2.15 release tree
+
+This is the transcript the acceptance note asks for: the same commands, on
+Windows, on the tree of tag `v0.2.15` (sha resolved with
+`git rev-parse v0.2.15^{}`, not typed here). `HOME` is the machine's own, so
+this says nothing about an empty cache; the only empty-`HOME` record in this
+repository is the 0.2.5 one further down. The run started from a deleted
+`_build`, so the task counts below are the cold ones. Paths in the `Artifacts`
+list are dropped; nothing else is edited. Every command exited 0.
+
+```text
+$ moon version --all
+moon 0.1.20261218 (6ec65ea 2026-12-18)
+moonc v1.0.0-rc3+59b6157b9 (2026-12-22)
+moonrun 0.1.20261218 (6ec65ea 2026-12-18)
+
+$ moon check --deny-warn
+Finished. moon: ran 40 tasks, now up to date
+
+$ moon build
+Finished. moon: ran 29 tasks, now up to date
+Artifacts: benchmarks, examples/nginx_to_json, examples/record_pipeline,
+examples/syslog_to_json, tools/verify
+
+$ moon test
+Total tests: 178, passed: 178, failed: 0.
 $ moon test --target wasm
 Total tests: 178, passed: 178, failed: 0.
-exit=0
-```
-
-This transcript was recorded on the pushed checkout `a9f31fb`; the matching green
-remote run is the one cited at the top of this file
-(https://github.com/qqq66668/groklite/actions/runs/51739548416).
-
-CI runs the default, `wasm-gc` and `js` targets; `wasm` is measured here because the
-workflow has no step for it. Both commands exit 0.
-
-The middle `git tag --points-at HEAD` line is empty: tag `v0.2.12` points at the
-release commit `79fa6f7`, and the checkout HEAD is a documentation commit after
-it. The third line resolves the tag object to that same release commit.
-
-A clean export of the same commit (`git archive HEAD` into a fresh temporary directory,
-no `.git`, no `_build`) also builds and tests:
-
-```text
-$ bash tools/verify_clean.sh .
-Finished. moon: ran 40 tasks, now up to date
+$ moon test --target wasm-gc
 Total tests: 178, passed: 178, failed: 0.
-exit=0
-```
-
-`HOME` is inherited from the machine, so the clean-export run above says nothing
-about an empty cache. A separate empty-`HOME`, no-registry-cache rerun was made
-on the current docs HEAD (0.2.12; code baseline `b5da44f`): a fresh
-`MOON_HOME` with only the copied `bin`/`lib`/`include`/`share` toolchain (no
-`registry`, no `cache`), a fresh
-empty `HOME`, and the tree exported with `git archive HEAD`. Full raw transcript
-is in the local evidence directory `30_clean_home_0.2.12.txt`; the committed
-excerpt below omits the local temporary paths:
-
-```text
-== HEAD ==
-current docs commit (code baseline `b5da44f`; sha in local transcript 30)
-== moon.mod ==
-version = "0.2.12"
-== moon version --all ==
-moon 0.1.20261104 (940aa18 2026-11-04)
-moonc v0.10.20+65efd5b93 (2026-11-05)
-moonrun 0.1.20261104 (940aa18 2026-11-04)
-
-== moon check --deny-warn ==
-Finished. moon: ran 40 tasks, now up to date
-EXIT=0
-
-== moon test ==
+$ moon test --target js
 Total tests: 178, passed: 178, failed: 0.
-EXIT=0
 
-== moon run examples/nginx_to_json ==
+$ moon run examples/nginx_to_json
 client=10.0.0.7
 method=GET
 status=404
@@ -146,137 +140,39 @@ method=GET
 status=999
 bytes=1234
 violation=field status is out of range 100..599: 999
-EXIT=0
 
-== moon run examples/syslog_to_json ==
+$ moon run examples/syslog_to_json
 pattern=0
 ts=Jan  5 14:22:01
 host=web-01
 prog=sshd
 msg=panic
-EXIT=0
 
-== moon run examples/record_pipeline ==
+$ moon run examples/record_pipeline
 {"bounds":{"min":5,"max":null,"issues":0}}
 {"record":1,"lines":3,"first":1,"match":"failed"}
 {"record":2,"lines":1,"first":5,"fields":{"level":"WARN","event":"slow_query","ms":"1500"},"violations":["field ms is out of range 0..1000: 1500"]}
-EXIT=0
+
+$ bash tools/verify_all.sh
+# the chain above, plus hygiene, moon fmt --check and the CI-run lookup;
+# the last content line it prints is:
+builtin_rules=42
 ```
 
-The earlier 0.2.5 empty-`HOME` record further below is kept as history; it
-predates the 25 real samples and the differential gate.
+`tools/verify_all.sh` prints the whole chain (version line, hygiene, format
+drift, check, build, the three CI targets, `builtin_rules=42`, the three
+examples) and exits 0; its `ci run for this commit` line resolves the run
+through `gh run list` against HEAD, so it names the right run without a stored
+id. The `wasm` target is measured locally because the workflow has no step for
+it.
 
-## GitHub Actions run (0.2.11, historical)
+The runner toolchain above is the one the 0.2.13 and 0.2.14 CI runs used
+(`moonc v1.0.0-rc3+59b6157b9`, `moon 0.1.20261218`), so this local run and those
+CI runs are the same toolchain. Earlier local records in this file were taken on
+`moonc v0.10.20+65efd5b93`, which is older than `1.0.0-rc3`; they are kept as
+history and are not presented as CI equivalents.
 
-- Run: https://github.com/qqq66668/groklite/actions/runs/49318743816
-- Trigger commit: `cbb471a9ead439e6a835b21209bf722f8cb4ff9e`
-  (`docs: regenerate the commits table for 0.2.11`), which is tag `v0.2.11`
-- Started `2026-12-14T15:13:04Z`, completed `2026-12-14T15:13:39Z` (35s)
-- Conclusion: `success`; 25 steps, none `skipped`; step 21 `sample provenance` is
-  `success`
-- Runner toolchain: `moon 0.1.20261207 (454d7df 2026-12-07)`,
-  `moonc v1.0.0-rc2+ca74ebe6d (2026-12-04)`
-- Source of the excerpts below: `gh run view 49318743816 --log`, copied verbatim
-  (timestamps kept, ANSI colour codes stripped, leading `verify` job prefix removed)
-
-The HEAD run's own excerpts, copied the same way from
-`gh run view 49535545448 --log`:
-
-```text
-2026-12-15T12:03:28.4741496Z ##[group]Run moon fmt
-2026-12-15T12:03:28.5922637Z Finished. moon: ran 64 tasks, now up to date
-2026-12-15T12:03:28.6037493Z ##[group]Run moon check --deny-warn
-2026-12-15T12:03:28.8790982Z Finished. moon: ran 40 tasks, now up to date
-2026-12-15T12:03:28.8845754Z ##[group]Run moon build
-2026-12-15T12:03:29.2722938Z Finished. moon: ran 17 tasks, now up to date
-2026-12-15T12:03:31.6532123Z Total tests: 178, passed: 178, failed: 0.
-2026-12-15T12:03:40.7500699Z Total tests: 178, passed: 178, failed: 0.
-2026-12-15T12:03:42.5949330Z Total tests: 178, passed: 178, failed: 0.
-```
-
-The three `Total tests` lines are the default, `wasm-gc` and `js` targets in that order.
-
-The 0.2.11 run's excerpts:
-
-```text
-2026-12-14T15:13:17.9831344Z ##[group]Run moon fmt
-2026-12-14T15:13:18.0937698Z Finished. moon: ran 64 tasks, now up to date
-2026-12-14T15:13:18.1029771Z ##[group]Run moon check --deny-warn
-2026-12-14T15:13:18.3362890Z Finished. moon: ran 40 tasks, now up to date
-2026-12-14T15:13:18.3408119Z ##[group]Run moon build
-2026-12-14T15:13:18.6607607Z Finished. moon: ran 17 tasks, now up to date
-```
-
-```text
-2026-12-14T15:13:18.6649146Z ##[group]Run moon test | tee "$RUNNER_TEMP/test.txt"
-2026-12-14T15:13:20.7104494Z Total tests: 178, passed: 178, failed: 0.
-2026-12-14T15:13:27.0454671Z ##[group]Run moon test --target wasm-gc | tee "$RUNNER_TEMP/test-wasm-gc.txt"
-2026-12-14T15:13:28.4772721Z Total tests: 178, passed: 178, failed: 0.
-2026-12-14T15:13:28.4825338Z ##[group]Run moon test --target js | tee "$RUNNER_TEMP/test-js.txt"
-2026-12-14T15:13:30.0971575Z Total tests: 178, passed: 178, failed: 0.
-```
-
-Each `Total tests` line is preceded by the command that produced it, so the target
-assignment is read off the log rather than inferred from ordering. CI does not run
-the `wasm` target; that one is measured locally (below).
-
-## GitHub Actions run (0.2.10)
-
-- Run: https://github.com/qqq66668/groklite/actions/runs/49316409768
-- Trigger commit: `13e1920f4bf58cd6be5953da3a0315b1caed8011`
-  (`docs: regenerate the commits table for 0.2.10`)
-- Started `2026-12-14T15:02:24Z`, duration 36s
-- Conclusion: `success`; 25 steps, none `skipped`
-
-## GitHub Actions run (0.2.9)
-
-- Run: https://github.com/qqq66668/groklite/actions/runs/49075623966
-- Trigger commit: `70ea4afa3eef720ee530e35d0666a0eeebe3f8a8`
-  (`docs: regenerate the commits table and stop hardcoding the commit count`)
-- Started `2026-12-13T06:14:26Z`, duration 42s
-- Conclusion: `success`
-- Verification entry point on this commit: `bash tools/verify_all.sh` exits 0 and
-  prints the same version, test totals, rule count and example output quoted here.
-
-## GitHub Actions run (0.2.8)
-
-- Run: https://github.com/qqq66668/groklite/actions/runs/48986032658
-- Trigger commit: `0cdae4ceeb4c08dffc1594fb1de667fc0930be49`
-  (`test: cover line endings and verify sample provenance`)
-- Started `2026-12-12T14:32:39Z`, completed `2026-12-12T14:33:16Z`
-- Conclusion: `success`; 22 executed steps, none `skipped`
-- Runner toolchain: `moon 0.1.20261207 (454d7df 2026-12-07)`,
-  `moonc v1.0.0-rc2+ca74ebe6d (2026-12-04)`
-- Source of the excerpts below: `gh run view 48986032658 --log`, copied verbatim
-  (timestamps kept, ANSI colour codes stripped).
-
-```text
-2026-12-12T14:32:53.5224692Z ##[group]Run moon fmt
-2026-12-12T14:32:53.6540700Z Finished. moon: ran 63 tasks, now up to date
-2026-12-12T14:32:53.6638355Z ##[group]Run moon check --deny-warn
-2026-12-12T14:32:53.9368233Z Finished. moon: ran 40 tasks, now up to date
-2026-12-12T14:32:53.9421287Z ##[group]Run moon build
-2026-12-12T14:32:54.3735740Z Finished. moon: ran 17 tasks, now up to date
-```
-
-`check` and `build` are the two steps that can fail silently in a summary-only view, so
-their task counts are recorded: 40 and 17. `fmt` reports 63 tasks and is followed by
-`git diff --exit-code`, which is what makes formatting drift fatal rather than cosmetic.
-
-```text
-2026-12-12T14:32:54.3784689Z ##[group]Run moon test | tee "$RUNNER_TEMP/test.txt"
-2026-12-12T14:32:56.9166788Z Total tests: 178, passed: 178, failed: 0.
-2026-12-12T14:33:05.2929171Z ##[group]Run moon test --target wasm-gc | tee "$RUNNER_TEMP/test-wasm-gc.txt"
-2026-12-12T14:33:07.0751167Z Total tests: 178, passed: 178, failed: 0.
-2026-12-12T14:33:07.0811569Z ##[group]Run moon test --target js | tee "$RUNNER_TEMP/test-js.txt"
-2026-12-12T14:33:09.0595641Z Total tests: 178, passed: 178, failed: 0.
-```
-
-The three `Total tests` lines are the default, `wasm-gc` and `js` targets in that order;
-each is preceded by the command that produced it, so the target assignment is not
-inferred from ordering alone.
-
-## Clean-environment transcript (0.2.5, latest empty-`HOME` run)
+## Clean-environment transcript (0.2.5, the only empty-`HOME` run)
 
 - Date: 2026-12-12
 - Source: `git archive v0.2.5` export of annotated tag `v0.2.5`, commit `d6823f1`;
@@ -306,10 +202,24 @@ PASS limits pattern=[a*?] line=[aaa] compile=ok match=refused
 PASS limits 5/5
 ```
 
-0.2.6 changes the differential script and documentation only; it reuses this
-0.2.5 clean-environment snapshot rather than claiming a new clean run. The same holds
-for 0.2.7 through 0.2.12: this section is the only empty-`HOME` transcript in this
-repository, and every later version cites it as such instead of re-labelling it.
+0.2.6 onwards reuse this snapshot instead of claiming a new empty-`HOME` run.
+The test count at this snapshot was 174; the runs in the table above, from
+0.2.8 on, report 178.
+
+## Clean-export runs that are not empty-`HOME`
+
+A clean export of the 0.2.12 release commit (`git archive` into a fresh
+temporary directory, no `.git`, no `_build`, the machine's own `HOME`):
+
+```text
+$ bash tools/verify_clean.sh .
+Finished. moon: ran 40 tasks, now up to date
+Total tests: 178, passed: 178, failed: 0.
+exit=0
+```
+
+This answers "does a clean tree build and test", not "does an empty cache
+work"; see the 0.2.5 section for the latter.
 
 ## GitHub Actions (0.2.4 snapshot)
 
@@ -328,19 +238,16 @@ The `verify` job runs, in order: install the latest MoonBit toolchain,
 `tools/check_example_output.sh`, all seven benchmark stages, the unknown-stage
 refusal, `moon test --target wasm-gc`, and `moon test --target js`.
 
-The final `publish verification evidence` step writes the toolchain line, the
-default (wasm)/wasm-gc/js test summaries, all three example outputs and all seven
-benchmark lines to the run's job summary. Open the run URL above and read the
-summary panel; it is produced by the run, not typed here.
+`f653ad9` failed at the format step and every later step is `skipped`; it is
+listed to show that a red run is recorded as red.
 
-## Clean-environment transcript (local)
+## Clean-environment transcript (0.2.4, historical)
 
 - Date: 2026-12-12
 - Source: clean `git archive` export of the 0.2.4 release tree (annotated tag `v0.2.4`)
 - HOME/USERPROFILE: newly created empty directory
 - `MOON_HOME`: newly created directory with `bin/lib/include/share` only; no `registry` directory
 - Toolchain: `moon 0.1.20261104`, `moonc v0.10.20+65efd5b93`, `moonrun 0.1.20261104`
-- Working directory: root of the clean release tree
 
 ```text
 $ moon check --deny-warn
@@ -418,35 +325,42 @@ unknown benchmark stage: not_a_stage
 exit code 1
 ```
 
-The same suite is also green on the CI toolchain (`moon 0.1.20261207`,
-`moonc v1.0.0-rc2+ca74ebe6d`): default, wasm, wasm-gc and js targets each report
-168/168, and the three examples print the same lines.
+0.2.4 was also green on the `moonc v1.0.0-rc2+ca74ebe6d` toolchain: default,
+`wasm`, `wasm-gc` and `js` each reported 168/168, and the three examples
+printed the same lines.
 
-## Package same-source check (0.2.4)
+## Package same-source check
 
-`moon package` builds the archive that `moon publish` sends. The archive below
-was built from the tagged tree, then every tracked file in package scope was
-compared with its entry using `cmp`:
-
-```bash
-moon package
-bash tools/check_package_same_source.sh \
-  _build/publish/qqq66668-groklite-0.2.4.zip .
-```
-
-Output (empty means zero differences):
-
-```text
-(no output)
-```
-
-The post-publish registry archive is checked with the same rule:
+`moon package` builds the archive that `moon publish` sends. For 0.2.4 the
+archive was built from the tagged tree, and for 0.2.12, 0.2.13 and 0.2.14 the
+downloaded registry archive was compared with a detached worktree of the tag's
+release commit:
 
 ```bash
-curl -L -o /tmp/groklite-0.2.4.zip \
-  https://download.mooncakes.io/user/qqq66668/groklite/0.2.4.zip
-bash tools/check_package_same_source.sh /tmp/groklite-0.2.4.zip .
+git worktree add --detach /tmp/wt-<version> <release commit>
+curl -sL -o /tmp/<version>.zip \
+  https://download.mooncakes.io/user/qqq66668/groklite/<version>.zip
+bash tools/check_package_same_source.sh /tmp/<version>.zip /tmp/wt-<version>
 ```
 
-Observed output: `(no output)`, exit code 0. The archive and the tagged commit
-are the same source for every file the package contains.
+| Version | Release commit | Exit code | Output |
+|---|---|---|---|
+| 0.2.4 (local `moon package`) | `06472cc` | 0 | none |
+| 0.2.12 | `79fa6f7` | 0 | none |
+| 0.2.13 | `0ef9418` | 0 | none |
+| 0.2.14 | `be3a00e` | 0 | none |
+
+Empty output means zero differing files: the archive and the tagged commit are
+the same source for every file the package contains. 0.2.9 and 0.2.11 are the
+known exceptions (`moon.mod` only); they are documented in
+`docs/acceptance.md` §7 and their tags were not re-pointed.
+
+A version's own row cannot be written before the version exists. 0.2.15 is
+published after its tag is pushed, so its row is added by the next release
+that touches this file; until then the check for 0.2.15 is run against
+`git rev-parse v0.2.15^{}` and the live registry archive with the command
+above, and its result is reported in the release note for that tag rather than
+typed back into the tagged commit. Recording it here would need a docs-only
+commit after the tag, which is exactly the pattern this file no longer
+follows: it would make the published archive older than `HEAD` again, the
+defect 0.2.2 had to fix.

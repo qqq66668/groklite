@@ -7,6 +7,39 @@ version is cut.
 
 - No changes yet.
 
+## 0.2.15 - 2026-12-29
+
+- Release: documentation and evidence only. No library API, example output or
+  test change (178 tests, 42 built-in rules).
+- Docs: CI evidence is anchored to release tags instead of a moving HEAD.
+  `docs/ci-evidence.md` drops the "newest commit / latest run" wording, adds a
+  runs-by-release-tag table (`v0.2.8` through `v0.2.14`) and records the 0.2.13
+  (`0ef9418`, https://github.com/qqq66668/groklite/actions/runs/51785512368) and
+  0.2.14 (`be3a00e`, https://github.com/qqq66668/groklite/actions/runs/52324560780)
+  runs with what the logs show: `success`, 25 steps, none skipped, `moon
+  0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9`, 178/178 on default, `wasm-gc` and
+  `js`. The
+  earlier claim that CI ran `rc3` pointed at a section that only held a `rc2`
+  record; those toolchain lines now come from the runs themselves.
+- Docs: `docs/acceptance.md` no longer names one run as "the latest". §0, §1.1
+  and §5 point at the tag-anchored table, the 0.2.14 run, and
+  `git rev-parse v0.2.15^{}` instead of a sha typed into the package. §7 gains
+  the 0.2.12/0.2.13/0.2.14 same-source rows, re-run on Windows (exit 0, empty
+  output), and states that a version's own row cannot live in its own tagged
+  commit.
+- Toolchain: the verification machine moved from `moonc v0.10.20+65efd5b93`
+  (below `1.0.0-rc3`) to `moonc v1.0.0-rc3+59b6157b9` with `moon`/`moonrun
+  0.1.20261218` — the same versions the 0.2.13 and 0.2.14 CI runs used.
+  Verification on this tree: `moon check --deny-warn`, `moon build`, `moon test`
+  on default, `wasm`, `wasm-gc` and `js` (178/178 each), the three examples and
+  `bash tools/verify_all.sh` all exit 0; the transcript is in
+  `docs/ci-evidence.md`.
+- Process: this ends the "record the green run in a new docs commit" pattern.
+  A docs commit after the tag is exactly what made 0.2.2 publish a tree that
+  was not `HEAD`; from here the evidence file states the query (`gh run list
+  --json headSha,url,conclusion`, `git rev-parse v0.2.15^{}`) rather than a
+  number the next push would invalidate.
+
 ## 0.2.14 - 2026-12-28
 
 - Release: docs-only. Correct the stale release line in `docs/acceptance.md`
