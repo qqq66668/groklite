@@ -1,6 +1,6 @@
 # groklite
 
-> Current release: 0.2.16 · 180 tests · 45 built-in rules — https://mooncakes.io/docs/qqq66668/groklite@0.2.16
+> Current release: 0.2.17 · 180 tests · 45 built-in rules — https://mooncakes.io/docs/qqq66668/groklite@0.2.17
 >
 > Commit history: `docs/commits-by-period.md`; provenance and AI-assistance scope: `docs/provenance.md`.
 
@@ -24,8 +24,7 @@ another matches a line. The excerpt below is the core of the verified snippet in
 let pattern = "%{IP:client} %{WORD:method} %{STATUS:status}"
 let program = @groklite.compile_builtin(pattern)   // Ok(program) or Err(compile error)
 let fields = @groklite.match_line(program, "10.0.0.7 GET 404")
-
-中文一句话：把非结构化日志行按 grok 风格模式拆成命名字段，纯计算、无 IO、多目标可用。
+```
 
 ## Why the decision lives here
 
@@ -71,11 +70,11 @@ that example, so the shape of the call stays honest.
 The application form quotes 0.2.0, 159 tests, 42 rules and 55 commits. Those were the
 numbers at submission; the repository has moved on without changing the API:
 
-| | At application (0.2.0) | Now (0.2.16) | What changed |
+| | At application (0.2.0) | Now (0.2.17) | What changed |
 |---|---|---|---|
-| Version | 0.2.0 | 0.2.16 | sixteen forward-compatible releases, no API change |
-| Tests | 159 | 180 | 159 → 168 by 0.2.4, 168 → 178 by 0.2.8 (samples, differential cases, line endings), 178 → 180 in 0.2.16 |
-| Built-in rules | 42 | 45 | `NONNEGINT`, `UNIXPATH`, `URIPATH`'s query string partner `URIPARAM` added in 0.2.16 |
+| Version | 0.2.0 | 0.2.17 | seventeen forward-compatible releases, no API change |
+| Tests | 159 | 180 | 159 → 168 by 0.2.4, 168 → 178 by 0.2.8 (samples, differential cases, line endings), 178 → 180 in 0.2.16; the corpus table covers all 45 rules from 0.2.17 |
+| Built-in rules | 42 | 45 | `NONNEGINT`, `UNIXPATH`, `URIPATH`'s query string partner `URIPARAM` added in 0.2.16; no rule changed in 0.2.17 |
 | Commits | 55 | 95 | the count at table baseline `b5da44f`; later documentation commits are not rows |
 | Capability | four layers, 3 examples, 7 benchmark stages | the same, plus line-ending cases, upstream sample verification and a differential gate | superset: nothing removed |
 
@@ -94,7 +93,7 @@ moon add qqq66668/groklite
 Check the version the install landed on:
 
 ```
-grep groklite moon.mod        #   "qqq66668/groklite@0.2.16",
+grep groklite moon.mod        #   "qqq66668/groklite@0.2.17",
 ```
 
 `moon add` records an exact version and refreshes the registry index first. On a

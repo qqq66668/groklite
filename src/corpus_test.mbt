@@ -142,8 +142,25 @@ test "a stream of mixed formats lands on the first pattern that fits" {
 }
 
 ///|
-test "every new builtin rule compiles and matches its sample" {
+test "every builtin rule compiles and matches its corpus sample" {
   let cases : Array[(String, String)] = [
+    ("WORD", "deploy"),
+    ("NOTSPACE", "/api/v1"),
+    ("NUMBER", "42"),
+    ("INT", "-17"),
+    ("SPACE", "   "),
+    ("STATUS", "404"),
+    ("USER", "deploy"),
+    ("HOST", "web-01"),
+    ("IP", "10.0.0.7"),
+    ("IPORHOST", "10.9.8.7"),
+    ("MONTH", "Jan"),
+    ("MONTHDAY", " 5"),
+    ("TIME", "14:22:01"),
+    ("SYSLOGTIMESTAMP", "Jan  5 14:22:01"),
+    ("PROG", "sshd"),
+    ("SYSLOGPROG", "sshd[1234]:"),
+    ("SYSLOGBASE", "Jan  5 14:22:01 web-01 sshd[1234]:"),
     ("DATA", "anything at all"),
     ("GREEDYDATA", "a b c"),
     ("QS", "\"hello world\""),
@@ -168,10 +185,14 @@ test "every new builtin rule compiles and matches its sample" {
     ("EMAILADDRESS", "a.b+c" + "@" + "example.com"),
     ("TZ", "+08:00"),
     ("SYSLOGHOST", "web-01"),
+    ("CJK", "日志"),
     ("NONNEGINT", "0"),
     ("UNIXPATH", "/var/log/nginx/access.log"),
     ("URIPARAM", "?page=2&size=10"),
   ]
+  // The table is the whole registry, not a subset: a rule added without a line
+  // behind it fails here instead of shipping unexercised.
+  assert_eq(cases.length(), @src.builtin_registry().size())
   let mut index = 0
   while index < cases.length() {
     let pair = cases[index]

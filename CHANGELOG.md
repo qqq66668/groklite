@@ -7,6 +7,30 @@ version is cut.
 
 - No changes yet.
 
+## 0.2.17 - 2026-12-30
+
+- Fix: README code fences. The 0.2.16 quick look opened a `moonbit` fence and
+  never closed it, so every fence after line 23 was off by one and the file
+  rendered as code from the third line of the new section onward. The stray
+  non-English line that sat inside that block is gone; the excerpt is now a
+  closed three-line block and the file has 14 balanced pairs.
+- Test: the corpus sample table now covers the whole registry (45 of 45, was
+  27) and asserts `cases.length() == builtin_registry().size()`, so a rule
+  added without a line behind it fails in `moon test` rather than shipping
+  unexercised. `WORD`, `NOTSPACE`, `NUMBER`, `INT`, `SPACE`, `STATUS`, `USER`,
+  `HOST`, `IP`, `IPORHOST`, `MONTH`, `MONTHDAY`, `TIME`, `SYSLOGTIMESTAMP`,
+  `PROG`, `SYSLOGPROG`, `SYSLOGBASE` and `CJK` gained their first sample lines;
+  the test is renamed `every builtin rule compiles and matches its corpus
+  sample`. Test count is unchanged at 180; rule count is unchanged at 45.
+- Docs: version references move to 0.2.17 in README, `docs/acceptance.md`,
+  `docs/provenance.md`, `docs/demo.md` and `docs/compiler-crash.md`;
+  `docs/ci-evidence.md` gains the 0.2.16 run row (`70f7a67`, success, 25 steps,
+  180/180 on default, `wasm-gc` and `js`, `moonc v1.0.0-rc3+59b6157b9`) now that
+  it is a completed earlier release.
+- Release: 0.2.16 shipped with the broken README, so the fix needs its own
+  patch version: 0.2.17 carries code-adjacent test change, docs and the manifest
+  bump in one commit.
+
 ## 0.2.16 - 2026-12-30
 
 - Feature: three curated built-in rules, all upstream-named and all written here
