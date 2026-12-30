@@ -877,10 +877,11 @@ test "a long line with one repetition still matches" {
 }
 
 ///|
-/// The curated registry is exactly the 42 rules the application promises; a
+/// The curated registry is exactly the 45 rules the application promises (42 at
+/// the 0.2.0 baseline, plus `NONNEGINT`, `UNIXPATH` and `URIPARAM` in 0.2.16); a
 /// rule silently added or dropped changes this count.
-test "the builtin registry ships 42 rules" {
-  assert_eq(@src.builtin_registry().size(), 42)
+test "the builtin registry ships 45 rules" {
+  assert_eq(@src.builtin_registry().size(), 45)
 }
 
 ///|

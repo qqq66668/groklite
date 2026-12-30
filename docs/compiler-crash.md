@@ -93,8 +93,8 @@ target runs.
 - Known surviving text: the `Oops, the compiler has encountered ...` fragment.
 - Stability runs quoted above were taken on 0.2.5, where the count was 174/174 on
   `wasm`, `wasm-gc` and `js`, three runs each.
-- The current release tree is 178/178 on `default`, `wasm`, `wasm-gc` and `js`
-  (see `docs/ci-evidence.md`, "Local rerun on the 0.2.15 release tree"); that is a
+- The current release tree (0.2.16) is 180/180 on `default`, `wasm`, `wasm-gc` and `js`
+  (see `docs/acceptance.md` §5.1, the 0.2.16 local rerun; the 0.2.15 transcript is in `docs/ci-evidence.md`); that is a
   different test count on a different tree,
   so it does not supersede the 0.2.5 stability record — it replaces the number, not
   the experiment.

@@ -27,6 +27,7 @@ commands. A local transcript is not a CI run and is never written as one.
 
 | Release | Tag → release commit | Run | Conclusion | Steps | Runner toolchain | Test totals |
 |---|---|---|---|---|---|---|
+| 0.2.15 | `v0.2.15` → `6990f3a` | [52532091255](https://github.com/qqq66668/groklite/actions/runs/52532091255) | success | 25, none skipped | `moon 0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9` | 178/178 on default, `wasm-gc`, `js` |
 | 0.2.14 | `v0.2.14` → `be3a00e` | [52324560780](https://github.com/qqq66668/groklite/actions/runs/52324560780) | success | 25, none skipped | `moon 0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9` | 178/178 on default, `wasm-gc`, `js` |
 | 0.2.13 | `v0.2.13` → `0ef9418` | [51785512368](https://github.com/qqq66668/groklite/actions/runs/51785512368) | success | 25, none skipped | `moon 0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9` | 178/178 on default, `wasm-gc`, `js` |
 | 0.2.12 | `v0.2.12` → `79fa6f7` | [49534215024](https://github.com/qqq66668/groklite/actions/runs/49534215024) | success | 25, none skipped | `moon 0.1.20261207` / `moonc v1.0.0-rc2+ca74ebe6d` | 178/178 on default, `wasm-gc`, `js` |
@@ -41,9 +42,11 @@ the 21 steps defined in `.github/workflows/ci.yml`, plus `Set up job`,
 or failed step. CI has no `wasm` step; that target is measured locally only
 (below).
 
-0.2.15 has no row here: its run is created by the very commit that carries this
-file, so a typed id would need a second docs-only commit after the tag. Resolve
-it with the two commands at the top of the file.
+0.2.16 has no row here: its run is created by the very commit that carries this
+file, so a typed id would need a second docs-only commit after the tag — the move
+that made 0.2.2 publish a tree that was not `HEAD`. Resolve it with the two
+commands at the top of the file; the local transcript for 0.2.16 is
+`docs/acceptance.md` §5.1.
 
 ## 0.2.14 (`v0.2.14` → `be3a00e`), run [52324560780](https://github.com/qqq66668/groklite/actions/runs/52324560780)
 

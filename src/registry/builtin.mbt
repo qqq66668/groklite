@@ -59,5 +59,12 @@ pub fn builtin() -> Registry {
   registry.add("TZ", "(UTC|[+-][0-9]{2}:?[0-9]{2})")
   registry.add("SYSLOGHOST", "%{IPORHOST}")
   registry.add("CJK", "[\u{3400}-\u{4DBF}\u{4E00}-\u{9FFF}]+")
+  // The three rules below cover what an access log or a shell transcript carries
+  // past the fields above: a byte count that cannot be negative, a filesystem path
+  // taken from a log line, and the query string that follows a path. Each one is
+  // written in the bracket-class form, so it stays single-target and readable.
+  registry.add("NONNEGINT", "[0-9]+")
+  registry.add("UNIXPATH", "(?:/[A-Za-z0-9_%!$@:.,+~-]+)+")
+  registry.add("URIPARAM", "\\?[A-Za-z0-9$.+!*'|(){},~@#%&/=:;_\\[\\]<>-]*")
   registry
 }

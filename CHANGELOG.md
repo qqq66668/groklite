@@ -7,6 +7,32 @@ version is cut.
 
 - No changes yet.
 
+## 0.2.16 - 2026-12-30
+
+- Feature: three curated built-in rules, all upstream-named and all written here
+  in bracket-class form — `NONNEGINT` (`[0-9]+`), `UNIXPATH`
+  (`(?:/[A-Za-z0-9_%!$@:.,+~-]+)+`) and `URIPARAM` (the `?`-prefixed query
+  string). The registry goes 42 -> 45. This is the first change to `src/` outside
+  test files since the 0.2.0 baseline `f14fd2b`; no exported function signature
+  changed.
+- Tests: each new rule gets its sample line in the existing corpus table, plus
+  two field-table rows (`/api/v1/users?page=2 1234` and
+  `/var/log/app.log started`). 178 -> 180 tests; the three assertions that pin
+  the rule count now expect 45.
+- Docs: README gains a ten-line quick look at the top (one-line scope, install,
+  minimal call, the three `moon run examples/...` commands) and hands the
+  built-in rule table and the evidence narrative to `docs/acceptance.md` §8 / §9,
+  where they are kept current; README keeps the three verified example output
+  blocks, which `tools/check_example_output.sh` compares on every CI run.
+- Docs: counts updated to measured values in this same commit — 0.2.16, 180
+  tests, 45 rules — including `docs/limits.md`, `THIRD_PARTY_NOTICES.md` (41 of
+  45 names exist upstream; the three new bodies are written here) and the
+  acceptance tables. `moon.mod` is bumped inside the commit, not around it: the
+  0.2.9 / 0.2.11 manifest defect cannot repeat.
+- Process: the documentation edits above ride along with this feature commit;
+  no separate evidence commit is cut, so the tag, `HEAD` and the published tree
+  stay the same source.
+
 ## 0.2.15 - 2026-12-29
 
 - Release: documentation and evidence only. No library API, example output or

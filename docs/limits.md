@@ -271,9 +271,10 @@ shapes are a known gap in this release, not a guarantee.
   line closes a record instead of starting a new one.
 ## Rule set scope
 
-- The built-in registry ships 42 curated rules. They cover the families the
+- The built-in registry ships 45 curated rules. They cover the families the
   bundled corpus exercises: access logs, RFC 3164 syslog, and the common field
-  shapes (free text, quoted fields, numbers, addresses, timestamps, levels, ids).
+  shapes (free text, quoted fields, numbers, addresses, paths and query strings,
+  timestamps, levels, ids).
 - The set is curated, not a copy: it does not claim equivalence with the upstream
   grok pattern collection, and a pattern written against that collection may need
   rules this registry does not ship. Adding one is a call to `registry.add`.

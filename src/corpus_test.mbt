@@ -168,6 +168,9 @@ test "every new builtin rule compiles and matches its sample" {
     ("EMAILADDRESS", "a.b+c" + "@" + "example.com"),
     ("TZ", "+08:00"),
     ("SYSLOGHOST", "web-01"),
+    ("NONNEGINT", "0"),
+    ("UNIXPATH", "/var/log/nginx/access.log"),
+    ("URIPARAM", "?page=2&size=10"),
   ]
   let mut index = 0
   while index < cases.length() {
@@ -184,4 +187,22 @@ test "every new builtin rule compiles and matches its sample" {
     }
     index = index + 1
   }
+}
+
+///|
+test "a request tail splits path, query string and byte count" {
+  assert_eq(
+    render_fields(
+      "%{URIPATH:path}%{URIPARAM:query} %{NONNEGINT:bytes}", "/api/v1/users?page=2 1234",
+    ),
+    "path=/api/v1/users|query=?page=2|bytes=1234",
+  )
+}
+
+///|
+test "a unix path rule stops at the field after it" {
+  assert_eq(
+    render_fields("%{UNIXPATH:file} %{WORD:msg}", "/var/log/app.log started"),
+    "file=/var/log/app.log|msg=started",
+  )
 }
