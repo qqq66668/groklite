@@ -88,3 +88,10 @@ The table below is the name-by-name check against the pinned file. `yes` means t
 | `URIPARAM` | yes | 46 |
 
 Bodies differ on names that exist in both files, which shows they are independent definitions rather than translations: upstream `NUMBER` expands to `BASE10NUM` and accepts decimals, while this repository uses `[0-9]+`; upstream `SPACE` is `\s*`, while this repository uses `" +"`; upstream `DATA` is `.*?`, while this repository uses `.*`; upstream `MAC` is an alternation of three vendor formats, while this repository uses one `[:-]`-separated form. The three names added in 0.2.16 are written here too: `NONNEGINT` is `[0-9]+` (upstream wraps it in `\b` boundaries), and `UNIXPATH` / `URIPARAM` use explicit bracket classes instead of upstream's POSIX class and escaped-literal forms.
+
+## pygrok (differential reference only)
+
+- Upstream project: [pygrok](https://github.com/garyelephant/pygrok), pinned version `1.0.0` (`requirements-differential.txt` pins `pygrok==1.0.0`).
+- License: MIT (per the PyPI 1.0.0 metadata).
+- Scope: pygrok is used only as the Python-side reference implementation for the 20-case offline differential check during the test period (`tools/differential.py`, `docs/fixtures/differential_cases.tsv`). It is not a runtime dependency of this library; the shipped module has no Python code path.
+- No pygrok code, rule body or test was copied into this repository. The case table repeats its own rule bodies from `src/registry/builtin.mbt`, so the two engines compare the same definitions rather than pygrok's own patterns.

@@ -17,8 +17,8 @@
 
 - 验收对象：https://github.com/qqq66668/groklite
 - 证据生成日期：2026-12-17
-- 代码提交：提交表基线为 `b5da44f`（95 条提交，表见 `docs/commits-by-period.md`，95 行）；基线之后的提交不计入该表。发布版本以 annotated tag 为准：当前 tag 为 `v0.2.17`，其发布提交用 `git rev-parse v0.2.17^{}` 解析（包内不写死，避免下一次提交让它过期）；`v0.2.16` 指向 `70f7a67`，`v0.2.15` 指向 `6990f3a`，`v0.2.14` 指向 `be3a00e`，`v0.2.13` 指向 `0ef9418`，`v0.2.12` 指向 `79fa6f7`（该发布提交为 91 条，其后至基线 4 条提交）。0.2.11 对应 `cbb471a`，0.2.10 对应 `13e1920`，0.2.9 对应 `70ea4af`，0.2.8 对应 `0cdae4c`。
-- 发布版本：mooncakes.io `qqq66668/groklite@0.2.17`（当前 `latest_version`；`build_status`、`checksum` 与 `created_at` 以 registry API 实时返回为准，避免在包内自引用校验和导致漂移。上一版 0.2.16 的发布记录：`latest_version = 0.2.16`、`checksum = 385e2fb9a2dd609af0ad17cdab217cc036d9b69baeec66af99fea78713c8972e`，发布时刻 `2026-12-30T13:34:12+00:00`；再上一版 0.2.15 为 `checksum = 34e8ccff9bb2cc8b6ce3b7bc0c25d131287cea91df3a0953b957e5e68c6cbcf5`、`2026-12-29T13:43:00+00:00`）
+- 代码提交：提交表基线为当前 tag `v0.2.17` → `58073af`（113 条提交，`git rev-list --count v0.2.17` = 113，表见 `docs/commits-by-period.md`，113 行，由 `python tools/commits_by_period.py` 生成）；基线之后的提交不计入该表。发布版本以 annotated tag 为准：其发布提交用 `git rev-parse v0.2.17^{}` 解析（包内不写死，避免下一次提交让它过期）；`v0.2.16` 指向 `70f7a67`，`v0.2.15` 指向 `6990f3a`，`v0.2.14` 指向 `be3a00e`，`v0.2.13` 指向 `0ef9418`，`v0.2.12` 指向 `79fa6f7`。0.2.11 对应 `cbb471a`，0.2.10 对应 `13e1920`，0.2.9 对应 `70ea4af`，0.2.8 对应 `0cdae4c`。
+- 发布版本：mooncakes.io `qqq66668/groklite@0.2.17`（当前 `latest_version`，`build_status = success`；0.2.17 已发布并与 tag 树逐文件同源，`checksum = 4e1dd8dd14a7a0d40eab51dbc20ad100d70f219bf54616dceefa489646ad0218`，发布时刻 `2026-12-30T13:41:15+00:00`；其余版本的 `checksum` 与 `created_at` 以 registry API 实时返回为准，避免在包内自引用校验和导致漂移。上一版 0.2.16 的发布记录：`latest_version = 0.2.16`、`checksum = 385e2fb9a2dd609af0ad17cdab217cc036d9b69baeec66af99fea78713c8972e`，发布时刻 `2026-12-30T13:34:12+00:00`；再上一版 0.2.15 为 `checksum = 34e8ccff9bb2cc8b6ce3b7bc0c25d131287cea91df3a0953b957e5e68c6cbcf5`、`2026-12-29T13:43:00+00:00`）
 - **已知缺陷（如实记录）**：0.2.9 与 0.2.11 发布时，`moon.mod` 的版本号改动没有进入提交，因此这两个版本的**已发布包与 tag 树在 `moon.mod` 一行上不一致**。逐版本对照与复现命令见 §7；本文档不把它写成「同源已核完」。
 
 ## 0. 申报书承诺与当前实际
@@ -28,10 +28,10 @@
 | 申报书原文（申报时） | 当前实际 | 说明 |
 |---|---|---|
 | 「已发布 mooncakes.io qqq66668/groklite@0.2.0」 | 当前 0.2.17 | 0.2.0 至 0.2.17 共 17 次向前兼容发布，公开函数签名均未变；0.2.16 新增三条内置规则名（`NONNEGINT`、`UNIXPATH`、`URIPARAM`），0.2.17 不加规则、只补样本覆盖并修正 README 围栏。逐版做了什么见本文件顶部与 §0.2。 |
-| 「55 条有效 commit」 | 55 条基线，基线 `b5da44f` 上 95 条 | 每条对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分；逐条见 `docs/commits-by-period.md`（95 行，至基线 `b5da44f`）。发布提交 `79fa6f7` 为 91 条，其后 4 条提交（至基线）；其中 84 条是 0.2.11 发布时的计数，其余为 PR #2 与 0.2.12 的发布提交，均已入表。基线之后的提交（含 0.2.13–0.2.17）不在表内，也不再单独制造纯文档提交。 |
+| 「55 条有效 commit」 | 55 条基线，当前 tag `v0.2.17` → `58073af` 上 113 条 | 每条对应代码、证据或发布状态的实际变化，没有空提交，也没有为凑数拆分；逐条见 `docs/commits-by-period.md`（113 行，至基线 `58073af`，由 `python tools/commits_by_period.py` 生成）。基线之后的提交不计入该表，也不再单独制造纯文档提交。 |
 | 「`moon add` 后核对版本 0.2.0」 | `moon add` 会固定当前最新 0.2.17 | 0.2.0 仍在 registry 的版本列表中且未被撤回；核对到 0.2.17 属于预期，不是缺口。 |
 | 「159 个测试」 | 180 个测试 | 159 → 168（0.2.4），168 → 178（0.2.5 的 25 个真实样本与 20 例差分，0.2.8 的 4 条行尾归一化逐字段用例），178 → 180（0.2.16 为三条新规则各补样本行，并加两个字段表用例）。原有测试未删，三条断言规则数的单元测试同步改为 45。0.2.17 不增测试数，只把 `src/corpus_test.mbt` 的样本表补到覆盖全部 45 条规则，并要求表长等于 registry 规则数。 |
-| 「三目标（wasm/wasm-gc/js）CI 全绿」 | `v0.2.16` 的 CI 运行三目标各 180/180（success）；`v0.2.14`、`v0.2.13`、`v0.2.15` 各 178/178；0.2.17 本机四目标 180/180 | 按发布 tag 锚定：`v0.2.14`（`be3a00e`）的 run https://github.com/qqq66668/groklite/actions/runs/52324560780 与 `v0.2.13`（`0ef9418`）的 run https://github.com/qqq66668/groklite/actions/runs/51785512368 均为 `success`、25 步 0 skipped，default / `wasm-gc` / `js` 各 178/178；`v0.2.15`（`6990f3a`）的 run https://github.com/qqq66668/groklite/actions/runs/52532091255 同为 `success`、25 步全 success、178/178。0.2.16 改了代码与测试（180 个），其 run https://github.com/qqq66668/groklite/actions/runs/52759886040（`v0.2.16` → `70f7a67`）为 `success`、25 步全 success、default / `wasm-gc` / `js` 各 180/180。0.2.17 只改测试与文档（测试数仍 180），其 run 在 `v0.2.17` 指向的提交上产生，本文件不预写结论，验收时按上面的 tag 解析方式现查；本机 `moonc v1.0.0-rc3+59b6157b9` 上四目标 180/180 的实跑见 §5。 |
+| 「三目标（wasm/wasm-gc/js）CI 全绿」 | `v0.2.17`、`v0.2.16` 的 CI 运行三目标各 180/180（success）；`v0.2.14`、`v0.2.13`、`v0.2.15` 各 178/178；本机四目标 180/180 | 按发布 tag 锚定：`v0.2.14`（`be3a00e`）的 run https://github.com/qqq66668/groklite/actions/runs/52324560780 与 `v0.2.13`（`0ef9418`）的 run https://github.com/qqq66668/groklite/actions/runs/51785512368 均为 `success`、25 步 0 skipped，default / `wasm-gc` / `js` 各 178/178；`v0.2.15`（`6990f3a`）的 run https://github.com/qqq66668/groklite/actions/runs/52532091255 同为 `success`、25 步全 success、178/178。0.2.16 改了代码与测试（180 个），其 run https://github.com/qqq66668/groklite/actions/runs/52759886040（`v0.2.16` → `70f7a67`）为 `success`、25 步全 success、default / `wasm-gc` / `js` 各 180/180。0.2.17 只改测试与文档（测试数仍 180），其 run https://github.com/qqq66668/groklite/actions/runs/52761764458（`v0.2.17` → `58073af`）为 `success`、25 步全 success、0 skipped，default / `wasm-gc` / `js` 各 180/180，工具链 `moon 0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9`；本机 `moonc v1.0.0-rc3+59b6157b9` 上四目标 180/180 的实跑见 §5。 |
 | 「42 条内置规则」 | 45 条 | 0.2.16 新增 `NONNEGINT`（`[0-9]+`）、`UNIXPATH`（绝对路径）、`URIPARAM`（`?` 起的查询串），三条在 pinned 上游文件里同名存在；可执行计数 `moon run tools/verify -- rules` 末行 `builtin_rules=45`，全表见 §8。0.2.17 未改规则数。 |
 | （申报书未列 GitHub 账号，署名为黄惠欣） | GitHub 账号 qqq66668 即本申报书申请人黄惠欣 | 仓库 owner、提交作者与 mooncakes 发布账号均为 `qqq66668`；提交邮箱 `300481600+qqq66668@users.noreply.github.com` 是该账号的 GitHub noreply 地址。这是**声明**，平台侧核验见 `docs/provenance.md` 的两档标注。 |
 | （申报书未列 AI 使用） | 已声明 AI 辅助工具与范围 | 工具为豆包（Doubao）；范围是本轮验证脚本、测试数据整理、文档初稿与校对；所有 AI 辅助改动经申请人审查并在本地门禁与 CI 中验证后提交。详见 `docs/provenance.md`。 |
@@ -42,7 +42,7 @@
 | 维度 | 申报时（0.2.0） | 当前（0.2.17） | 增量与依据 |
 |---|---|---|---|
 | 版本 | 0.2.0 | 0.2.17 | 17 次向前兼容发布，公开函数签名未变；0.2.16 新增三条内置规则名，0.2.17 只补测试与文档；逐版见顶部清单与 §0.2 |
-| 提交 | 55 | 95 | +40；在基线 `b5da44f` 上 `git rev-list --count` = 95，`docs/commits-by-period.md` 95 行。发布提交 `79fa6f7` 为 91 条，其后 4 条提交（至基线）；基线之后的提交不计入；0.2.16、0.2.17 的文档改动都随代码或测试提交，没有单独的纯文档提交 |
+| 提交 | 55 | 113 | +58；在基线 `58073af`（`v0.2.17`）上 `git rev-list --count v0.2.17` = 113，`docs/commits-by-period.md` 113 行（脚本生成）。基线之后的提交不计入；0.2.16、0.2.17 的文档改动都随代码或测试提交，没有单独的纯文档提交 |
 | 测试 | 159 | 180 | +21；0.2.16 与 0.2.17 本机默认 / `wasm` / `wasm-gc` / `js` 四目标各 180/180（§5.1） |
 | 内置规则 | 42 | 45 | +3：`NONNEGINT`、`UNIXPATH`、`URIPARAM`；`moon run tools/verify -- rules` 末行 `builtin_rules=45`，逐条样本见 §8 |
 | 示例 | 3 | 3 | 未变；CI 逐步实跑并与 README 逐字比对 |
@@ -52,7 +52,7 @@
 
 0.2.1 示例与文档；0.2.2 修正发布产物不同源；0.2.3 补 `verify_clean.sh`；0.2.4 修正 `docs/limits.md` 错误承诺与 `moon.mod` 换行、改正第三方声明；0.2.5 并入证据提交并新增样本与差分门禁；0.2.6 差分脚本只读、补干净环境与身份两档标注；0.2.7 提交表脚本只读并在 CI 守住；0.2.8 行尾归一化用例与上游逐字核验；0.2.9 文档与工具落库；0.2.10 记录 0.2.9 的 CI 与发布状态；0.2.11 对齐示例版本号与 CI 证据标题；0.2.12–0.2.14 把示例、demo 与版本引用逐次随包发布；0.2.15 把 CI 证据按发布 tag 锚定并补记 0.2.13、0.2.14 的运行事实；0.2.16 首次恢复代码增量：新增 `NONNEGINT`、`UNIXPATH`、`URIPARAM` 三条规则与对应样本测试（42 → 45 规则、178 → 180 测试），并把 README 的规则表与证据叙述移入本文件 §8 / §9、给 README 加首屏速览；0.2.17 修掉 0.2.16 首屏摘录漏掉的那条代码围栏（否则该文件后续围栏全部错位），并把样本表补到覆盖全部 45 条规则、加上「表长 == registry 规则数」的断言，测试数与规则数都不变。**0.2.9 与 0.2.11 的 manifest 提交缺陷见 §7。**
 
-结论：申报时版本是 0.2.0，当前版本是 0.2.17；0.2.0 之后按语义化版本继续发布了 0.2.1 至 0.2.17，公开函数签名均未变；commit 数 55 → 95、测试数 159 → 180、规则数 42 → 45 都只增不减。**实际版本为申报版本的向前兼容增量，能力覆盖申报承诺。**
+结论：申报时版本是 0.2.0，当前版本是 0.2.17；0.2.0 之后按语义化版本继续发布了 0.2.1 至 0.2.17，公开函数签名均未变；commit 数 55 → 113、测试数 159 → 180、规则数 42 → 45 都只增不减。**实际版本为申报版本的向前兼容增量，能力覆盖申报承诺。**
 
 联系方式一致性：申报书所留联系人是黄惠欣；仓库 owner、提交作者和 mooncakes 发布账号均为 `qqq66668`，提交使用该账号的 GitHub noreply 地址，mooncakes 账号由同一人持有。仓库不公开私人电话或邮箱，验收方可按申报书联系方式直接向申请人核验。
 
@@ -402,7 +402,7 @@ CI 证据按发布 tag 锚定，不按「最新 HEAD / 最新 run」写：后者
 
 - 结论要求：`status=completed, conclusion=success`，且下列步骤全部为 `success`，不允许 `skipped`。
 - 已按 tag 复核的两个运行：0.2.14（`be3a00e`）https://github.com/qqq66668/groklite/actions/runs/52324560780 与 0.2.13（`0ef9418`）https://github.com/qqq66668/groklite/actions/runs/51785512368，均为 `success`、25 步 0 `skipped`；创建/完成时刻与逐条日志见 `docs/ci-evidence.md`。
-- 0.2.15 只改版本号与文档，代码与测试未变；0.2.16 改回代码（新增三条规则与两个字段表用例，180 个测试）；0.2.17 只改测试覆盖与文档。三次运行都在各自 tag 指向的提交上产生：`v0.2.15` → `6990f3a` 的 run https://github.com/qqq66668/groklite/actions/runs/52532091255（`success`、25 步全 success、178/178），`v0.2.16` → `70f7a67` 的 run https://github.com/qqq66668/groklite/actions/runs/52759886040（`success`、25 步全 success、180/180）。`v0.2.17` 的 run 在验收时按上面的 tag 解析方式现查，本文件不预写结论。
+- 0.2.15 只改版本号与文档，代码与测试未变；0.2.16 改回代码（新增三条规则与两个字段表用例，180 个测试）；0.2.17 只改测试覆盖与文档。三次运行都在各自 tag 指向的提交上产生：`v0.2.15` → `6990f3a` 的 run https://github.com/qqq66668/groklite/actions/runs/52532091255（`success`、25 步全 success、178/178），`v0.2.16` → `70f7a67` 的 run https://github.com/qqq66668/groklite/actions/runs/52759886040（`success`、25 步全 success、180/180），`v0.2.17` → `58073af` 的 run https://github.com/qqq66668/groklite/actions/runs/52761764458（`success`、25 步全 success、0 skipped、180/180，工具链 `moon 0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9`）。
 - 步骤顺序（以 0.2.14 为准，第 21 步 `sample provenance` 实测为 `success`）：`Set up job` → `checkout` → `install the latest MoonBit toolchain` → `moon version --all` → `repository hygiene` → `format` → `check` → `build` → `test` → `example access log` → `example syslog` → `example record pipeline` → `example output matches the README` → `benchmark harness` → `benchmark rejects an unknown stage` → `install Node for the js target` → `test on wasm-gc` → `test on js` → `tests do not modify tracked files` → `scripts default to read-only` → `sample provenance` → `publish verification evidence` → `Post install Node for the js target` → `Post checkout` → `Complete job`。
 - 测试数：0.2.14 与 0.2.13 的默认目标、`wasm-gc`、`js` 各 178/178；每条 `Total tests` 前一行就是产生它的命令，目标归属不靠顺序推断。日志时间戳见 `docs/ci-evidence.md` 对应两节。
 - 构建阶段任务数（0.2.14 与 0.2.13 相同）：`moon fmt` 64 tasks、`moon check --deny-warn` 40 tasks、`moon build` 29 tasks（`Finished. moon: ran N tasks`）。
@@ -438,7 +438,7 @@ CI 证据按发布 tag 锚定，不按「最新 HEAD / 最新 run」写：后者
 
 ## 6. 一句话总结
 
-申报书承诺的每个功能点都有源码、命令和实际输出三列可查；0.2.16 与 0.2.17 在本机（`moonc v1.0.0-rc3+59b6157b9`）的默认、`wasm`、`wasm-gc`、`js` 上均为 180/180，0.2.15、0.2.14 与 0.2.13 的 CI 运行在同一工具链上分别是 178/178（见 §5）；三个示例、七阶段基准与该运行的步骤级结论见 §5。版本 0.2.17 不低于申报的 0.2.0，commit 数 95 不低于申报的 55，测试数 180 不低于申报的 159，规则数 45 不低于申报的 42，且四者都只增不减。
+申报书承诺的每个功能点都有源码、命令和实际输出三列可查；0.2.16 与 0.2.17 在本机（`moonc v1.0.0-rc3+59b6157b9`）的默认、`wasm`、`wasm-gc`、`js` 上均为 180/180，0.2.15、0.2.14 与 0.2.13 的 CI 运行在同一工具链上分别是 178/178（见 §5）；三个示例、七阶段基准与该运行的步骤级结论见 §5。版本 0.2.17 不低于申报的 0.2.0，commit 数 113 不低于申报的 55，测试数 180 不低于申报的 159，规则数 45 不低于申报的 42，且四者都只增不减。
 
 ## 7. 已发布包与 tag 的逐版本同源核对（含已知缺陷）
 
@@ -469,13 +469,13 @@ bash tools/check_package_same_source.sh /tmp/<version>.zip /tmp/wt-<version>   #
 | 0.2.14 | `be3a00e` | 2026-12-28T15:19:28 | `7f74e07d7913` | 0.2.14 | 0.2.14 | 一致 |
 | 0.2.15 | `6990f3a` | 2026-12-29T13:43:00 | `34e8ccff9bb2` | 0.2.15 | 0.2.15 | 一致（本机 publish 后下载比对，2026-12-29 实跑） |
 | 0.2.16 | `v0.2.16^{}` 解析 → `70f7a67` | 2026-12-30T13:34:12 | `385e2fb9a2dd` | 0.2.16 | 0.2.16 | 一致（本机 publish 后下载比对，2026-12-30 实跑，退出码 0、无输出） |
-| 0.2.17 | `v0.2.17^{}` 解析 | registry API 返回 | registry API 返回 | — | 0.2.17 | 发布后按本节命令执行，结论见该 tag 的发布说明 |
+| 0.2.17 | `v0.2.17^{}` 解析 → `58073af` | 2026-12-30T13:41:15 | `4e1dd8dd14a7` | 0.2.17 | 0.2.17 | 一致（本机 publish 后下载比对，2026-12-30 实跑，退出码 0、无输出；下载包 sha256 与 registry 返回的 checksum 相同） |
 
 0.2.12、0.2.13、0.2.14 三行是本次在 Windows 上重跑的结果：`git worktree add --detach` 到各自发布提交，下载 `https://download.mooncakes.io/user/qqq66668/groklite/<version>.zip`，`bash tools/check_package_same_source.sh` 退出码均为 0、无输出。
 
 0.2.15 一行是 2026-12-29 发布后在本机实跑的：`git worktree add --detach` 到 `6990f3a`，下载 `https://download.mooncakes.io/user/qqq66668/groklite/0.2.15.zip`，`bash tools/check_package_same_source.sh` 退出码 0、无输出；下载包与 `_build/publish` 产出的 zip 的 sha256 同为 `34e8ccff…`，与 registry 返回的 checksum 相同。
 
-0.2.17 这一行故意不写包内数字：包在 tag 推送之后才存在，而它的 checksum 要到下一次提交才写得进来，那正是让「发布包 ≠ HEAD」的旧缺陷（0.2.2 修过一次）。所以 0.2.17 的同源比对在 `moon publish` 之后按上面的命令现跑，行内只留方法，不留会被下一次提交带偏的数字。0.2.16 那一行是在 0.2.17 这次提交里补上的实测结果——它是更早的发布，写进来不会再影响 0.2.17 自己的包。
+0.2.17 的包在 tag 推送之后才存在，其 checksum 不可能在打 tag 的提交里写死（那正是让「发布包 ≠ HEAD」的旧缺陷，0.2.2 修过一次）；因此该行在 `moon publish` 之后按上面的命令现跑补录：下载包与 `v0.2.17` → `58073af` 的 tag 树逐文件一致，退出码 0、无输出，下载包 sha256 同为 `4e1dd8dd…`，与 registry 返回的 checksum 相同。0.2.16 那一行也是在 0.2.17 这次提交里补上的实测结果——更早的发布，写进来不会再影响 0.2.17 自己的包。
 
 **缺陷说明**：0.2.9 与 0.2.11 发布时，版本号只在工作区改过、没有进入提交。GitHub 上 `v0.2.11` 指向的 `cbb471a` 里 `moon.mod` 写的是 `0.2.10`（`gh api repos/qqq66668/groklite/contents/moon.mod?ref=v0.2.11` 可复现），而 mooncakes 上 0.2.11 的包里是 `0.2.11`。因此「tag / HEAD / 包」在 0.2.11 上**并非三者同源**，只有这一个文件的一行不同，其余 99 个受控文件逐字节一致。
 

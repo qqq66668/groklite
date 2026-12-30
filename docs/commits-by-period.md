@@ -1,13 +1,13 @@
 # Commits by contest period
 
-- Generated at `HEAD = b5da44f` by `python tools/commits_by_period.py`.
+- Generated at `HEAD = 58073af` by `python tools/commits_by_period.py`.
 - Period baseline: 2026-12-01 through 2026-12-31 (natural-month baseline).
   Official page wording: "十二月赛"; second quarter "2026-11 至 2027-01";
   registration and acceptance dates "以官方通知为准".
   https://moonbitlang.github.io/Hackathon2026/
 - This table does not claim 2026-12-31 is the official cutoff; it applies
   the natural-month baseline above.
-- Rows in this table: 95; prior accumulation: 54; current period: 41.
+- Rows in this table: 113; prior accumulation: 54; current period: 59.
 
 | # | commit | date | layer | subject |
 |---:|---|---|---|---|
@@ -106,3 +106,21 @@
 | 93 | `634df8f` | 2026-12-17 | 本期新增 | docs: re-sync evidence baseline to current checkout and re-run gates |
 | 94 | `a063125` | 2026-12-17 | 本期新增 | docs: fix baseline sha, transcript placeholder and demo version facts |
 | 95 | `b5da44f` | 2026-12-25 | 本期新增 | feat: record_pipeline emits JSON records and joins Caused by continuation |
+| 96 | `149c1a7` | 2026-12-25 | 本期新增 | docs: re-record demo GIF on the 0.2.12 b5da44f tree and sync README demo |
+| 97 | `6079ef8` | 2026-12-25 | 本期新增 | docs: record clean-HOME rerun, refresh evidence baseline and Tier 2 recheck |
+| 98 | `98f6fa7` | 2026-12-25 | 本期新增 | docs: record 0.2.12 empty-HOME rerun and clarify post-baseline commit rows |
+| 99 | `51954ed` | 2026-12-25 | 本期新增 | docs: record green CI run 51733989521 and current toolchain on 98f6fa7 |
+| 100 | `7e0b91e` | 2026-12-25 | 本期新增 | docs: record HEAD green CI run on 51954ed |
+| 101 | `51e1cff` | 2026-12-25 | 本期新增 | docs: record HEAD green CI run on 7e0b91e |
+| 102 | `f137d83` | 2026-12-25 | 本期新增 | docs: sync CI evidence to green run 51735495967 on 51e1cff |
+| 103 | `2035db5` | 2026-12-25 | 本期新增 | docs: record green run 51737029546 on f137d83 and exempt commit SHAs |
+| 104 | `15d33ad` | 2026-12-25 | 本期新增 | docs: record green run 51737782358 on 2035db5 |
+| 105 | `0e5bf72` | 2026-12-25 | 本期新增 | docs: record green run 51738233311 on 15d33ad |
+| 106 | `af80bf1` | 2026-12-25 | 本期新增 | docs: record green run 51738674654 on 0e5bf72 |
+| 107 | `a9f31fb` | 2026-12-25 | 本期新增 | docs: record green run 51739115445 on af80bf1 |
+| 108 | `b00c439` | 2026-12-25 | 本期新增 | docs: record green run 51739548416 on a9f31fb |
+| 109 | `0ef9418` | 2026-12-25 | 本期新增 | release: 0.2.13 package the post-0.2.12 example and demo work |
+| 110 | `be3a00e` | 2026-12-28 | 本期新增 | release: 0.2.14 fix stale release line in acceptance docs |
+| 111 | `6990f3a` | 2026-12-29 | 本期新增 | docs: anchor CI evidence to releases and record 0.2.15 toolchain |
+| 112 | `70f7a67` | 2026-12-30 | 本期新增 | feat: add NONNEGINT, UNIXPATH and URIPARAM to the built-in registry |
+| 113 | `58073af` | 2026-12-30 | 本期新增 | test: cover every built-in rule in the corpus sample table |
